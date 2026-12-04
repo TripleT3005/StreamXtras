@@ -1260,9 +1260,11 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 name = "streamxtras"
 version = "1.4.2"
 dependencies = [
+ "httparse",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
+ "percent-encoding",
  "serde",
  "serde_json",
  "tray-icon",

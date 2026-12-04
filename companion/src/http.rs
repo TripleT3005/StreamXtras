@@ -1,9 +1,13 @@
 use std::collections::HashMap;
 use std::fmt::{self, Write as _};
-use std::io::{self, BufRead, BufReader, Read, Write};
+use std::io::{self, Read, Write};
 
 // Constants
 const MAX_HEAD_BYTES: usize = 16 * 1024;
+const MAX_HEADERS: usize = 64;
+const READ_CHUNK_BYTES: usize = 4096;
+// A second Host, Origin or Content-Length could slip past the origin check or the size limit.
+const SINGLE_HEADERS: [&str; 4] = ["host", "content-length", "content-type", "origin"];
 pub const MAX_BODY_BYTES: usize = 64 * 1024;
 pub const MAX_UPLOAD_BYTES: usize = 50 * 1024 * 1024;
 
@@ -88,72 +92,99 @@ pub fn read_request(
     stream: impl Read,
     body_limit: impl Fn(&str) -> usize,
 ) -> Result<Request, ParseError> {
-    let mut reader = BufReader::new(stream.take((MAX_HEAD_BYTES + MAX_UPLOAD_BYTES) as u64));
-    let mut head_bytes = 0;
-
-    let request_line = read_line(&mut reader, &mut head_bytes)?;
-    let mut parts = request_line.split(' ');
-    let (Some(method), Some(target), Some(version), None) =
-        (parts.next(), parts.next(), parts.next(), parts.next())
-    else {
-        return Err(ParseError::Malformed);
-    };
-    if !version.starts_with("HTTP/1.") || !target.starts_with('/') {
-        return Err(ParseError::Malformed);
-    }
-
-    let mut headers = HashMap::new();
-    loop {
-        let line = read_line(&mut reader, &mut head_bytes)?;
-        if line.is_empty() {
-            break;
+    let mut stream = stream.take((MAX_HEAD_BYTES + MAX_UPLOAD_BYTES) as u64);
+    let mut buffer = Vec::with_capacity(READ_CHUNK_BYTES);
+    let mut chunk = [0; READ_CHUNK_BYTES];
+    let (head, head_length) = loop {
+        let read = stream.read(&mut chunk).map_err(ParseError::Io)?;
+        if read == 0 {
+            return Err(ParseError::Malformed);
         }
-        let (name, value) = line.split_once(':').ok_or(ParseError::Malformed)?;
-        headers.insert(name.trim().to_ascii_lowercase(), value.trim().to_owned());
+        buffer.extend_from_slice(&chunk[..read]);
+        if let Some(parsed) = parse_head(&buffer)? {
+            break parsed;
+        }
+        if buffer.len() >= MAX_HEAD_BYTES {
+            return Err(ParseError::TooLarge);
+        }
+    };
+    if head_length > MAX_HEAD_BYTES {
+        return Err(ParseError::TooLarge);
     }
 
-    let content_length = match headers.get("content-length") {
+    let content_length = match head.headers.get("content-length") {
         Some(value) => value.parse::<usize>().map_err(|_| ParseError::Malformed)?,
         None => 0,
     };
-    let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    if content_length > body_limit(path).min(MAX_UPLOAD_BYTES) {
+    if content_length > body_limit(&head.path).min(MAX_UPLOAD_BYTES) {
         return Err(ParseError::TooLarge);
     }
-    let mut body = vec![0; content_length];
-    reader.read_exact(&mut body).map_err(ParseError::Io)?;
+    let mut body = buffer.split_off(head_length);
+    body.truncate(content_length);
+    let received = body.len();
+    body.resize(content_length, 0);
+    stream
+        .read_exact(&mut body[received..])
+        .map_err(ParseError::Io)?;
 
     Ok(Request {
-        method: match method {
-            "GET" => Method::Get,
-            "PUT" => Method::Put,
-            "DELETE" => Method::Delete,
-            _ => Method::Other,
-        },
-        path: path.to_owned(),
-        query: query.to_owned(),
-        headers,
+        method: head.method,
+        path: head.path,
+        query: head.query,
+        headers: head.headers,
         body,
     })
 }
 
-fn read_line(reader: &mut impl BufRead, head_bytes: &mut usize) -> Result<String, ParseError> {
-    let mut line = Vec::new();
-    let read = reader
-        .by_ref()
-        .take((MAX_HEAD_BYTES - *head_bytes) as u64)
-        .read_until(b'\n', &mut line)
-        .map_err(ParseError::Io)?;
-    *head_bytes += read;
-    if !line.ends_with(b"\n") {
-        return Err(if *head_bytes >= MAX_HEAD_BYTES {
-            ParseError::TooLarge
-        } else {
-            ParseError::Malformed
-        });
+struct Head {
+    method: Method,
+    path: String,
+    query: String,
+    headers: HashMap<String, String>,
+}
+
+fn parse_head(buffer: &[u8]) -> Result<Option<(Head, usize)>, ParseError> {
+    let mut header_slots = [httparse::EMPTY_HEADER; MAX_HEADERS];
+    let mut request = httparse::Request::new(&mut header_slots);
+    let head_length = match request.parse(buffer) {
+        Ok(httparse::Status::Complete(length)) => length,
+        Ok(httparse::Status::Partial) => return Ok(None),
+        Err(httparse::Error::TooManyHeaders) => return Err(ParseError::TooLarge),
+        Err(_) => return Err(ParseError::Malformed),
+    };
+    let target = request.path.ok_or(ParseError::Malformed)?;
+    if !target.starts_with('/') {
+        return Err(ParseError::Malformed);
     }
-    let line = String::from_utf8(line).map_err(|_| ParseError::Malformed)?;
-    Ok(line.trim_end_matches(['\r', '\n']).to_owned())
+    let mut headers = HashMap::new();
+    for header in request.headers.iter() {
+        let name = header.name.to_ascii_lowercase();
+        let value = std::str::from_utf8(header.value)
+            .map_err(|_| ParseError::Malformed)?
+            .trim()
+            .to_owned();
+        // Chunked bodies are not supported; reading them as raw bytes would mix up requests.
+        if name == "transfer-encoding"
+            || (headers.insert(name.clone(), value).is_some()
+                && SINGLE_HEADERS.contains(&name.as_str()))
+        {
+            return Err(ParseError::Malformed);
+        }
+    }
+    let (path, query) = target.split_once('?').unwrap_or((target, ""));
+    let method = match request.method {
+        Some("GET") => Method::Get,
+        Some("PUT") => Method::Put,
+        Some("DELETE") => Method::Delete,
+        _ => Method::Other,
+    };
+    let head = Head {
+        method,
+        path: path.to_owned(),
+        query: query.to_owned(),
+        headers,
+    };
+    Ok(Some((head, head_length)))
 }
 
 // Writing
@@ -308,6 +339,66 @@ mod tests {
         assert!(matches!(
             read_request(big_body.as_bytes(), |_| MAX_BODY_BYTES),
             Err(ParseError::TooLarge)
+        ));
+    }
+
+    #[test]
+    fn rejects_repeated_security_headers_and_chunked_bodies() {
+        for raw in [
+            &b"GET / HTTP/1.1\r\nHost: 127.0.0.1:1\r\nHost: evil.example\r\n\r\n"[..],
+            b"GET / HTTP/1.1\r\nOrigin: http://127.0.0.1:1\r\nOrigin: http://evil.example\r\n\r\n",
+            b"PUT / HTTP/1.1\r\nContent-Length: 1\r\nContent-Length: 2\r\n\r\nab",
+            b"PUT / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n\r\n",
+            b"GET / HTTP/1.1\r\nX: \xff\r\n\r\n",
+        ] {
+            assert!(
+                matches!(
+                    read_request(raw, |_| MAX_BODY_BYTES),
+                    Err(ParseError::Malformed)
+                ),
+                "{raw:?}"
+            );
+        }
+        let repeated = read_request(
+            &b"GET / HTTP/1.1\r\nAccept: a\r\nAccept: b\r\n\r\n"[..],
+            |_| MAX_BODY_BYTES,
+        )
+        .unwrap();
+        assert_eq!(repeated.header("accept"), Some("b"));
+    }
+
+    #[test]
+    fn rejects_too_many_headers() {
+        let raw = format!(
+            "GET / HTTP/1.1\r\n{}\r\n",
+            "X: a\r\n".repeat(MAX_HEADERS + 1)
+        );
+        assert!(matches!(
+            read_request(raw.as_bytes(), |_| MAX_BODY_BYTES),
+            Err(ParseError::TooLarge)
+        ));
+    }
+
+    #[test]
+    fn reads_requests_that_arrive_in_pieces() {
+        struct OneByte<'a>(&'a [u8]);
+        impl Read for OneByte<'_> {
+            fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+                let Some((first, rest)) = self.0.split_first() else {
+                    return Ok(0);
+                };
+                buffer[0] = *first;
+                self.0 = rest;
+                Ok(1)
+            }
+        }
+        let raw = b"PUT /api/x HTTP/1.1\r\nContent-Length: 4\r\n\r\nbody";
+        let request = read_request(OneByte(raw), |_| MAX_BODY_BYTES).unwrap();
+        assert_eq!(request.body, b"body");
+        let truncated = b"PUT /api/x HTTP/1.1\r\nContent-Length: 9\r\n\r\nbody";
+        assert!(matches!(
+            read_request(OneByte(truncated), |_| MAX_BODY_BYTES),
+            Err(ParseError::Io(_))
         ));
     }
 

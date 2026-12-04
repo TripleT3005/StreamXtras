@@ -7,6 +7,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
+use percent_encoding::percent_decode_str;
+
 use crate::alert_control::{AlertAction, AlertControl};
 use crate::config::{self, Config};
 use crate::events::EventBroadcaster;
@@ -259,11 +261,7 @@ fn upload_media(request: &Request, state: &AppState) -> Response {
     if !is_local_origin(request.header("origin"), state.port, "http://") {
         return Response::text(403, "Forbidden");
     }
-    let name = request
-        .query
-        .split('&')
-        .find_map(|pair| pair.strip_prefix("name="))
-        .map_or_else(|| "file".to_owned(), percent_decode);
+    let name = query_value(&request.query, "name").unwrap_or_else(|| "file".to_owned());
     match media::store(&state.config_dir, &name, &request.body) {
         Ok(stored) => Response::json(201, &stored),
         Err(MediaError::UnsupportedFormat) => Response::text(
@@ -277,31 +275,16 @@ fn upload_media(request: &Request, state: &AppState) -> Response {
     }
 }
 
-fn percent_decode(value: &str) -> String {
-    let bytes = value.as_bytes();
-    let mut decoded = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        let hex = bytes
-            .get(index + 1..index + 3)
-            .and_then(|pair| std::str::from_utf8(pair).ok())
-            .and_then(|pair| u8::from_str_radix(pair, 16).ok());
-        match (bytes[index], hex) {
-            (b'%', Some(byte)) => {
-                decoded.push(byte);
-                index += 3;
-            }
-            (b'+', _) => {
-                decoded.push(b' ');
-                index += 1;
-            }
-            (byte, _) => {
-                decoded.push(byte);
-                index += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&decoded).into_owned()
+fn query_value(query: &str, key: &str) -> Option<String> {
+    query
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find(|(name, _)| *name == key)
+        .map(|(_, value)| decode_component(&value.replace('+', " ")))
+}
+
+fn decode_component(value: &str) -> String {
+    percent_decode_str(value).decode_utf8_lossy().into_owned()
 }
 
 fn delete_media(request: &Request, state: &AppState, file: &str) -> Response {
@@ -383,7 +366,7 @@ fn twitch_data(state: &AppState, path: &str) -> Response {
     } else if let Some(id) = resource.strip_prefix("badges/channel/") {
         state.helix.channel_badges(id)
     } else if let Some(login) = resource.strip_prefix("logins/") {
-        state.helix.user_by_login(&percent_decode(login))
+        state.helix.user_by_login(&decode_component(login))
     } else if let Some(id) = resource.strip_prefix("users/") {
         state.helix.user(id)
     } else {
@@ -579,6 +562,18 @@ mod tests {
             Outcome::Reply(response) => response,
             Outcome::EventStream => panic!("unexpected event stream"),
         }
+    }
+
+    #[test]
+    fn decodes_query_values_and_path_segments() {
+        assert_eq!(
+            query_value("x=1&name=a%20b+c%2B.png", "name").as_deref(),
+            Some("a b c+.png")
+        );
+        assert_eq!(query_value("rename=a.png", "name"), None);
+        assert_eq!(query_value("", "name"), None);
+        assert_eq!(decode_component("j%C3%A4ger"), "jäger");
+        assert_eq!(decode_component("bad%zz"), "bad%zz");
     }
 
     #[test]
