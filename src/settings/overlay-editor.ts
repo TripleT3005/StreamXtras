@@ -1,4 +1,4 @@
-import { fetchOverlaySettings, saveOverlaySettings, type ConfigSource } from "../shared/config.ts";
+import { type ConfigSource, fetchOverlaySettings, saveOverlaySettings } from "../shared/config.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewOverflowMessage, previewSettingsMessage } from "../shared/preview-messages.ts";
@@ -104,10 +104,15 @@ export async function createOverlayEditor<S extends SettingsSchema>(options: Ove
     status.textContent = message;
   };
 
-  const settingsForm = createSettingsForm(schema, overlayId, () => {
-    updateDirtyState();
-    schedulePreview();
-  }, { media: options.media, onSectionChange: options.onSectionChange });
+  const settingsForm = createSettingsForm(
+    schema,
+    overlayId,
+    () => {
+      updateDirtyState();
+      schedulePreview();
+    },
+    { media: options.media, onSectionChange: options.onSectionChange },
+  );
   fields.replaceChildren(settingsForm.element);
   settingsForm.setValues(readSettings(schema, stored));
 

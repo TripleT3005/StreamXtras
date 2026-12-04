@@ -26,15 +26,18 @@ describe("buildFragments", () => {
   });
 
   test("replaces third-party emote words and keeps whitespace", () => {
-    assert.deepEqual(describeFragments(buildFragments("hi catJAM there", [], lookup)), [
-      "text:hi ",
-      "emote:7tv:catJAM",
-      "text: there",
-    ]);
+    assert.deepEqual(describeFragments(buildFragments("hi catJAM there", [], lookup)), ["text:hi ", "emote:7tv:catJAM", "text: there"]);
   });
 
   test("uses Twitch emote positions counted in code points", () => {
-    const fragments = buildFragments("😀 Kappa 😀 Kappa", [{ id: "25", start: 2, end: 6 }, { id: "25", start: 10, end: 14 }], lookup);
+    const fragments = buildFragments(
+      "😀 Kappa 😀 Kappa",
+      [
+        { id: "25", start: 2, end: 6 },
+        { id: "25", start: 10, end: 14 },
+      ],
+      lookup,
+    );
     assert.deepEqual(describeFragments(fragments), ["text:😀 ", "emote:twitch:Kappa", "text: 😀 ", "emote:twitch:Kappa"]);
     const first = fragments[1];
     assert.ok(first?.kind === "emote");
@@ -50,23 +53,26 @@ describe("buildFragments", () => {
   });
 
   test("attaches zero-width emotes to Twitch emotes", () => {
-    assert.deepEqual(describeFragments(buildFragments("Kappa RainTime", [{ id: "25", start: 0, end: 4 }], lookup)), [
-      "emote:twitch:Kappa+RainTime",
-    ]);
+    assert.deepEqual(describeFragments(buildFragments("Kappa RainTime", [{ id: "25", start: 0, end: 4 }], lookup)), ["emote:twitch:Kappa+RainTime"]);
   });
 
   test("shows zero-width emotes on their own without a previous emote", () => {
-    assert.deepEqual(describeFragments(buildFragments("RainTime hello RainTime", [], lookup)), [
-      "emote:7tv:RainTime",
-      "text: hello ",
-      "emote:7tv:RainTime",
-    ]);
+    assert.deepEqual(describeFragments(buildFragments("RainTime hello RainTime", [], lookup)), ["emote:7tv:RainTime", "text: hello ", "emote:7tv:RainTime"]);
   });
 
   test("ignores invalid or overlapping Twitch positions", () => {
     assert.deepEqual(describeFragments(buildFragments("Kappa", [{ id: "1", start: 0, end: 9 }], lookup)), ["emote:bttv:Kappa"]);
     assert.deepEqual(
-      describeFragments(buildFragments("abc", [{ id: "1", start: 0, end: 1 }, { id: "2", start: 1, end: 2 }], lookup)),
+      describeFragments(
+        buildFragments(
+          "abc",
+          [
+            { id: "1", start: 0, end: 1 },
+            { id: "2", start: 1, end: 2 },
+          ],
+          lookup,
+        ),
+      ),
       ["emote:twitch:ab", "text:c"],
     );
   });

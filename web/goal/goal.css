@@ -89,6 +89,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .goal-fill {
     transition: none;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must also stop animations from custom CSS */
     animation: none !important;
   }
 }

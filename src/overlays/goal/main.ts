@@ -2,8 +2,8 @@ import { applyAppearance } from "../../shared/appearance.ts";
 import { fetchOverlaySettings, subscribeToSettings } from "../../shared/config.ts";
 import { isRecord } from "../../shared/json.ts";
 import { onPreviewMessage, previewSettingsMessage, reportPreviewOverflow } from "../../shared/preview-messages.ts";
-import { fetchStats, parseStats, subscribeToStats, type StreamStats } from "../../shared/stats.ts";
-import { goalOverlayId, goalProgress, goalState, readGoalConfig, readGoalKind, type GoalConfig, type GoalKind } from "./goal-config.ts";
+import { fetchStats, parseStats, type StreamStats, subscribeToStats } from "../../shared/stats.ts";
+import { type GoalConfig, type GoalKind, goalOverlayId, goalProgress, goalState, readGoalConfig, readGoalKind } from "./goal-config.ts";
 
 // Rendering
 function render(root: HTMLElement, config: GoalConfig, kind: GoalKind, stats: StreamStats): void {

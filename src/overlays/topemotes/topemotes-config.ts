@@ -7,9 +7,9 @@ import {
   multiChoiceSetting,
   numberSetting,
   readSettings,
-  textSetting,
   type SettingsSchema,
   type SettingsValues,
+  textSetting,
 } from "../../shared/settings.ts";
 
 // Constants

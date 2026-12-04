@@ -36,9 +36,7 @@ describe("parseBadgeSets", () => {
 
 describe("BadgeLibrary", () => {
   test("prefers channel badges over global and built-in badges", async () => {
-    const library = new BadgeLibrary(
-      loader({ "/api/twitch/badges/global": globalBadges, "/api/twitch/badges/channel/42": channelBadges }),
-    );
+    const library = new BadgeLibrary(loader({ "/api/twitch/badges/global": globalBadges, "/api/twitch/badges/channel/42": channelBadges }));
     await library.loadGlobal();
     await library.loadChannel("42");
     assert.equal(library.resolve({ set: "subscriber", version: "12" }, "42")?.url, "https://cdn/channel-sub-12");

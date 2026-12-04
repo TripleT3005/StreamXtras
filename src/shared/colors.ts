@@ -16,7 +16,13 @@ export function parseHexColor(value: string): Rgb | null {
 }
 
 export function toHexColor(rgb: Rgb): string {
-  return `#${rgb.map((channel) => Math.round(Math.min(255, Math.max(0, channel))).toString(16).padStart(2, "0")).join("")}`;
+  return `#${rgb
+    .map((channel) =>
+      Math.round(Math.min(255, Math.max(0, channel)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 // Contrast
@@ -59,11 +65,7 @@ export function labToRgb(lab: Lab): [number, number, number] {
   const z = (referenceWhite[2] * (fy - b / 200) ** 3) / 100;
   const yRatio = y / 100;
 
-  return [
-    3.2406 * x - 1.5372 * yRatio - 0.4986 * z,
-    -0.9689 * x + 1.8758 * yRatio + 0.0415 * z,
-    0.0557 * x - 0.204 * yRatio + 1.057 * z,
-  ].map((value) => {
+  return [3.2406 * x - 1.5372 * yRatio - 0.4986 * z, -0.9689 * x + 1.8758 * yRatio + 0.0415 * z, 0.0557 * x - 0.204 * yRatio + 1.057 * z].map((value) => {
     const encoded = value > 0.0031308 ? 1.055 * value ** (1 / 2.4) - 0.055 : value * 12.92;
     return Math.min(Math.max(0, encoded), 1) * 255;
   }) as [number, number, number];

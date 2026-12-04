@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    // The SVG files are images shown with an alt text, not markup to lint; actionlint checks the workflows.
+    "includes": ["**", "!**/*.svg", "!**/*.md", "!**/*.yml"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 160
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        // tsconfig.json sets noPropertyAccessFromIndexSignature, which requires the bracket notation.
+        "useLiteralKeys": "off"
+      },
+      "style": {
+        // The style sheets group rules by component; reordering them by specificity would split those groups.
+        "noDescendingSpecificity": "off"
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

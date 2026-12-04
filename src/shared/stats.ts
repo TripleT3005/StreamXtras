@@ -1,4 +1,4 @@
-import { isAlertType, isSubTier, type AlertType, type SubTier } from "./alerts.ts";
+import { type AlertType, isAlertType, isSubTier, type SubTier } from "./alerts.ts";
 import { subscribeToCompanionEvent } from "./companion-events.ts";
 import { fetchJson } from "./http.ts";
 import { asArray, isRecord } from "./json.ts";
@@ -35,7 +35,10 @@ export function parseStats(data: unknown): StreamStats {
   if (isRecord(source["recent"])) {
     for (const [type, entries] of Object.entries(source["recent"])) {
       if (isAlertType(type)) {
-        recent.set(type, asArray(entries).flatMap((entry) => parseEntry(type, entry)));
+        recent.set(
+          type,
+          asArray(entries).flatMap((entry) => parseEntry(type, entry)),
+        );
       }
     }
   }

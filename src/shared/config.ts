@@ -105,5 +105,8 @@ export function readStringList(source: ConfigSource, key: string, fallback: read
   if (items === null) {
     return fallback;
   }
-  return items.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter((item) => item !== "");
+  return items
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter((item) => item !== "");
 }

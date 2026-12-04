@@ -1,8 +1,6 @@
 import { fontSettings, shadowSettings, sizeSettings } from "../../shared/appearance.ts";
 import type { ConfigSource } from "../../shared/config.ts";
-import { streamerOption } from "./chat-filter.ts";
 import type { ThirdPartyEmoteProviderName } from "../../shared/emotes/emote.ts";
-import type { ThirdPartyBadgeProviderName } from "../../shared/twitch/third-party-badges.ts";
 import {
   booleanSetting,
   choiceSetting,
@@ -10,10 +8,12 @@ import {
   multiChoiceSetting,
   numberSetting,
   readSettings,
-  textSetting,
   type SettingsSchema,
   type SettingsValues,
+  textSetting,
 } from "../../shared/settings.ts";
+import type { ThirdPartyBadgeProviderName } from "../../shared/twitch/third-party-badges.ts";
+import { streamerOption } from "./chat-filter.ts";
 
 // Constants
 export const chatboxOverlayId = "chatbox";

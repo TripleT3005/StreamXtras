@@ -9,10 +9,10 @@ import { BadgeLibrary } from "../../shared/twitch/badge-library.ts";
 import { ThirdPartyBadgeLibrary } from "../../shared/twitch/third-party-badges.ts";
 import { TwitchChatSource } from "../../shared/twitch/twitch-chat-source.ts";
 import { UserLibrary } from "../../shared/twitch/user-library.ts";
-import { createChatFilter, type ChatFilter } from "./chat-filter.ts";
-import type { ChatboxConfig } from "./chatbox-config.ts";
+import { type ChatFilter, createChatFilter } from "./chat-filter.ts";
 import { ChatList } from "./chat-list.ts";
-import { renderMessage, replaceThirdPartyBadges, type MessageContext } from "./message-view.ts";
+import type { ChatboxConfig } from "./chatbox-config.ts";
+import { type MessageContext, renderMessage, replaceThirdPartyBadges } from "./message-view.ts";
 
 // Constants
 const emoteRefreshIntervalMs = 10 * 60_000;

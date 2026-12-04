@@ -1,12 +1,12 @@
-import { fetchAlertControl, subscribeToAlertControl, type AlertControlStatus } from "../../shared/alert-control.ts";
+import { type AlertControlStatus, fetchAlertControl, subscribeToAlertControl } from "../../shared/alert-control.ts";
+import { type OverlayAlert, parseAlert } from "../../shared/alerts.ts";
 import { subscribeToCompanionEvent } from "../../shared/companion-events.ts";
 import { fetchOverlaySettings, readStringList, subscribeToSettings } from "../../shared/config.ts";
 import { isRecord } from "../../shared/json.ts";
 import { onPreviewMessage, previewAlertMessage, previewSettingsMessage } from "../../shared/preview-messages.ts";
-import { parseAlert, type OverlayAlert } from "../../shared/alerts.ts";
 import { AlertQueue } from "./alert-queue.ts";
 import { applyAlertboxStyle, showAlert } from "./alert-view.ts";
-import { alertboxOverlayId, readAlertboxConfig, type AlertboxConfig } from "./alertbox-config.ts";
+import { type AlertboxConfig, alertboxOverlayId, readAlertboxConfig } from "./alertbox-config.ts";
 
 // Constants
 const previewAlertDefaults = { type: "follow", userName: "StreamXtras", userLogin: "streamxtras", test: true };

@@ -38,10 +38,13 @@ function schemaTexts(schema: SettingsSchema): string[] {
 describe("language files", () => {
   test("parses keys, comments and line breaks", () => {
     const texts = parseLanguageFile("﻿# Comment\n; Comment\ntray.quit = Quit \r\nbroken\nempty =\nmulti = One\\nTwo\n");
-    assert.deepEqual([...texts], [
-      ["tray.quit", "Quit"],
-      ["multi", "One\nTwo"],
-    ]);
+    assert.deepEqual(
+      [...texts],
+      [
+        ["tray.quit", "Quit"],
+        ["multi", "One\nTwo"],
+      ],
+    );
   });
 
   test("translates keys, keeps names and fills placeholders", () => {

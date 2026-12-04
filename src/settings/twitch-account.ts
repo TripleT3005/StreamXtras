@@ -25,9 +25,7 @@ function parseStatus(data: unknown): TwitchStatus | null {
         ? { state: "pending", userCode: data["userCode"], verificationUri: data["verificationUri"], expiresAt: data["expiresAt"] }
         : null;
     case "loggedIn":
-      return typeof data["login"] === "string"
-        ? { state: "loggedIn", login: data["login"], missingScopes: data["missingScopes"] === true }
-        : null;
+      return typeof data["login"] === "string" ? { state: "loggedIn", login: data["login"], missingScopes: data["missingScopes"] === true } : null;
     case "error":
       return { state: "error", message: typeof data["message"] === "string" ? data["message"] : t("twitch.unknown_error") };
     default:
@@ -76,7 +74,10 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
         );
         break;
       case "error":
-        container.replaceChildren(paragraph(status.message, "status error"), button(t("twitch.login"), "", () => run("login")));
+        container.replaceChildren(
+          paragraph(status.message, "status error"),
+          button(t("twitch.login"), "", () => run("login")),
+        );
         break;
       case "pending": {
         const code = document.createElement("p");
@@ -107,7 +108,10 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
       case "loggedIn": {
         const elements: HTMLElement[] = [paragraph(t("twitch.logged_in", { login: status.login }), "status ok")];
         if (status.missingScopes) {
-          elements.push(paragraph(t("twitch.missing_scopes"), "hint"), button(t("twitch.login_again"), "", () => run("login")));
+          elements.push(
+            paragraph(t("twitch.missing_scopes"), "hint"),
+            button(t("twitch.login_again"), "", () => run("login")),
+          );
         }
         elements.push(button(t("twitch.logout"), "secondary", () => run("logout")));
         container.replaceChildren(...elements);

@@ -22,7 +22,9 @@ body {
   padding: 32px 20px;
   background: var(--color-background);
   color: var(--color-text);
-  font: 15px/1.5 system-ui, sans-serif;
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
 }
 
 h1,
@@ -623,12 +625,14 @@ button[hidden] {
   margin: 0;
 }
 
-
 .device-code {
   padding: 2px 12px;
   border: 1px dashed var(--color-accent);
   border-radius: 8px;
-  font: 700 1.3rem/1.4 ui-monospace, Consolas, monospace;
+  font:
+    700 1.3rem / 1.4 ui-monospace,
+    Consolas,
+    monospace;
   letter-spacing: 0.15em;
 }
 

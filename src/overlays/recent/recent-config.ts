@@ -7,9 +7,9 @@ import {
   numberSetting,
   prefixed,
   readSettings,
-  textSetting,
   type SettingsSchema,
   type SettingsValues,
+  textSetting,
 } from "../../shared/settings.ts";
 
 // Types

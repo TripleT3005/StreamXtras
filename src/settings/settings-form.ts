@@ -1,5 +1,5 @@
-import type { BooleanSetting, ListSetting, Setting, SettingsSchema } from "../shared/settings.ts";
 import { t } from "../shared/i18n.ts";
+import type { BooleanSetting, ListSetting, Setting, SettingsSchema } from "../shared/settings.ts";
 import { defaultSettings } from "../shared/settings.ts";
 import { button } from "./elements.ts";
 import {
@@ -75,7 +75,12 @@ export function createSettingsForm(schema: SettingsSchema, idPrefix: string, onC
     sectionButton.id = `${id}-tab`;
     sectionButton.setAttribute("role", "tab");
     sectionButton.setAttribute("aria-controls", `${id}-panel`);
-    sectionButton.addEventListener("keydown", (event) => moveSectionFocus(event, [...sections.values()].map((view) => view.button)));
+    sectionButton.addEventListener("keydown", (event) =>
+      moveSectionFocus(
+        event,
+        [...sections.values()].map((view) => view.button),
+      ),
+    );
     tab.append(sectionButton);
     const panel = document.createElement("div");
     panel.id = `${id}-panel`;
@@ -142,7 +147,7 @@ function moveSectionFocus(event: KeyboardEvent, buttons: readonly HTMLButtonElem
     return;
   }
   event.preventDefault();
-  const index = buttons.findIndex((candidate) => candidate === event.currentTarget);
+  const index = event.currentTarget instanceof HTMLButtonElement ? buttons.indexOf(event.currentTarget) : -1;
   const next = buttons[(index + (event.key === "ArrowDown" ? 1 : buttons.length - 1)) % buttons.length];
   next?.focus();
   next?.click();

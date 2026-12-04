@@ -3,8 +3,8 @@ import type { MessageFragment } from "../../shared/emotes/fragments.ts";
 import type { ChatMessageEvent } from "../../shared/events.ts";
 import type { BadgeResolver, ResolvedBadge } from "../../shared/twitch/badge-library.ts";
 import type { ThirdPartyBadgeResolver } from "../../shared/twitch/third-party-badges.ts";
-import type { AvatarResolver } from "../../shared/twitch/user-library.ts";
 import { getDefaultUserColor, toReadableColor } from "../../shared/twitch/user-colors.ts";
+import type { AvatarResolver } from "../../shared/twitch/user-library.ts";
 
 // Types
 export interface MessageViewOptions {

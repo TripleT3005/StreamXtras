@@ -12,9 +12,7 @@ export class EmoteLibrary implements EmoteLookup {
   #emotes: ReadonlyMap<string, Emote> = new Map();
 
   constructor(providers: readonly EmoteProvider[]) {
-    this.#providers = [...providers].sort(
-      (first, second) => providerPrecedence.indexOf(first.name) - providerPrecedence.indexOf(second.name),
-    );
+    this.#providers = [...providers].sort((first, second) => providerPrecedence.indexOf(first.name) - providerPrecedence.indexOf(second.name));
   }
 
   get size(): number {
@@ -39,11 +37,7 @@ export class EmoteLibrary implements EmoteLookup {
     this.#rebuild();
   }
 
-  async #loadInto(
-    target: Map<ThirdPartyEmoteProviderName, readonly Emote[]>,
-    provider: EmoteProvider,
-    load: () => Promise<readonly Emote[]>,
-  ): Promise<void> {
+  async #loadInto(target: Map<ThirdPartyEmoteProviderName, readonly Emote[]>, provider: EmoteProvider, load: () => Promise<readonly Emote[]>): Promise<void> {
     try {
       target.set(provider.name, await load());
     } catch (error: unknown) {

@@ -1,6 +1,6 @@
-import { OverlayEventEmitter, type ConnectionState, type OverlayEventListener, type OverlayEventSource } from "../events.ts";
+import { type ConnectionState, OverlayEventEmitter, type OverlayEventListener, type OverlayEventSource } from "../events.ts";
 import { mapChatEvent } from "./chat-events.ts";
-import { parseIrcMessage, type IrcMessage } from "./irc-message.ts";
+import { type IrcMessage, parseIrcMessage } from "./irc-message.ts";
 
 // Types
 export interface TwitchChatSourceOptions {

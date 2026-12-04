@@ -6,9 +6,9 @@ import {
   generalSection,
   numberSetting,
   readSettings,
-  textSetting,
   type SettingsSchema,
   type SettingsValues,
+  textSetting,
 } from "../../shared/settings.ts";
 import type { StreamStats, TwitchGoal } from "../../shared/stats.ts";
 
@@ -52,7 +52,13 @@ export const goalSettings = {
   ...sizeSettings(generalSection, 600, 120),
 
   followersSource: sourceSetting(goalSections.followers, "goal.followers.source_hint"),
-  followersTitle: textSetting({ label: "setting.title", group: "group.goal", section: goalSections.followers, default: "Follower goal", placeholder: "Follower goal" }),
+  followersTitle: textSetting({
+    label: "setting.title",
+    group: "group.goal",
+    section: goalSections.followers,
+    default: "Follower goal",
+    placeholder: "Follower goal",
+  }),
   followersTarget: numberSetting({ label: "goal.target", group: "group.goal", section: goalSections.followers, default: 100, min: 1, max: 100_000_000 }),
 
   subsSource: sourceSetting(goalSections.subs, "goal.subs.source_hint"),
