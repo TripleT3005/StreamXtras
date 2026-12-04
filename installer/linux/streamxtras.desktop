@@ -6,6 +6,6 @@ Comment[de]=Selbst betriebene Chatbox, Alerts und mehr für OBS
 Exec=streamxtras
 Icon=streamxtras
 Terminal=false
-Categories=AudioVideo;Video;Network;
+Categories=AudioVideo;Video;
 Keywords=OBS;Twitch;Overlay;Chat;Alerts;Stream;
 StartupNotify=false

@@ -6,15 +6,12 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
-      - CHANGELOG.md
-      - assets/icons/**
       - installer/**
-      - tools/dependency_updates.py
-      - tools/third_party_licenses.py
+      - companion/build.rs
+      - assets/icons/**
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -23,91 +20,92 @@ concurrency:
 jobs:
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
-      exists: ${{ steps.check.outputs.exists }}
+      exists: ${{ steps.version.outputs.exists }}
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
-      - name: Read version
+      - name: Read version and check changelog
         id: version
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' companion/Cargo.toml | head -n 1)
-          if [ -z "$version" ]; then
-            echo "::error::companion/Cargo.toml has no package version"
-            exit 1
-          fi
-          for found in \
-            "package.json=$(jq -r .version package.json)" \
-            "package-lock.json=$(jq -r .version package-lock.json)" \
-            "package-lock.json (root package)=$(jq -r '.packages[""].version' package-lock.json)" \
-            "CHANGELOG.md (newest section)=$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | grep -vx Unreleased | head -n 1)"; do
-            if [ "${found#*=}" != "$version" ]; then
-              echo "::error::${found%%=*} has version ${found#*=}, but companion/Cargo.toml has $version"
-              exit 1
-            fi
-          done
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+        uses: TripleT3005/TripleT3005/actions/release-version@main
+        with:
+          manifest-path: companion/Cargo.toml
 
-      - name: Check for existing release
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          exists=false
-          if gh release view "${{ steps.version.outputs.tag }}" --repo "${{ github.repository }}" > /dev/null 2>&1; then
-            exists=true
-          fi
-          if [ "$exists" = false ] && awk '/^## \[Unreleased\]/ { found = 1; next } /^## \[/ { found = 0 } found && NF' CHANGELOG.md | grep -q .; then
-            echo "::error::CHANGELOG.md still has entries under [Unreleased]; move them into the section for ${{ steps.version.outputs.version }}"
-            exit 1
-          fi
-          echo "exists=$exists" >> "$GITHUB_OUTPUT"
+      - name: Install Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Check versions of all package files
+        working-directory: companion
+        run: cargo test --locked release_check
 
       - name: Check dependency updates in changelog
-        if: steps.check.outputs.exists == 'false'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          rustup toolchain install stable --profile minimal && rustup default stable
-          if ! python3 tools/dependency_updates.py --manifest-path companion/Cargo.toml --check "$VERSION" \
-            --platform x86_64-pc-windows-msvc --platform x86_64-unknown-linux-gnu --platform aarch64-apple-darwin; then
-            echo "::error::CHANGELOG.md does not mention every Dependabot update since the last release; add them to the section for $VERSION"
-            exit 1
-          fi
+        if: steps.version.outputs.exists == 'false'
+        uses: TripleT3005/TripleT3005/actions/dependency-updates@main
+        with:
+          version: ${{ steps.version.outputs.version }}
+          manifest-path: companion/Cargo.toml
+          platforms: |
+            x86_64-pc-windows-msvc
+            x86_64-unknown-linux-gnu
+            aarch64-apple-darwin
 
   build:
     needs: version
     if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             platform: windows-x64
-            suffix: -portable
-            binary: streamxtras.exe
-            packaged: StreamXtras.exe
             target: x86_64-pc-windows-msvc
+            container: ''
           - os: ubuntu-latest
             platform: linux-x64
-            suffix: ""
-            binary: streamxtras
-            packaged: streamxtras
             target: x86_64-unknown-linux-gnu
+            container: ubuntu:22.04
           - os: macos-latest
             platform: macos-arm64
-            suffix: ""
-            binary: streamxtras
-            packaged: StreamXtras
             target: aarch64-apple-darwin
+            container: ''
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    container: ${{ matrix.container }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GLIBC_MAX: '2.35'
     steps:
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential binutils pkg-config \
+            dpkg-dev desktop-file-utils rpm cpio python3 dbus
+
+      - name: Install rustup
+        if: runner.os == 'Linux'
+        run: |
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -124,50 +122,64 @@ jobs:
 
       - name: Build companion
         working-directory: companion
-        shell: bash
         env:
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
         run: |
-          if [ -z "$TWITCH_CLIENT_ID" ] && [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ -z "$TWITCH_CLIENT_ID" ] && [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
             echo "::error::The repository secret TWITCH_CLIENT_ID is missing; releases need it for the Twitch login"
             exit 1
           fi
           cargo build --release --locked
 
       - name: Collect third-party licenses
-        working-directory: companion
-        shell: bash
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          python=python3
-          command -v python3 > /dev/null || python=python
-          "$python" ../tools/third_party_licenses.py --title "StreamXtras $VERSION" \
-            --rust-std --platform "${{ matrix.target }}" --output ../THIRD-PARTY-LICENSES.txt
+        uses: TripleT3005/TripleT3005/actions/third-party-licenses@main
+        with:
+          manifest-path: companion/Cargo.toml
+          title: StreamXtras ${{ env.VERSION }}
+          rust-std: "true"
+          project-license: MIT
+          platforms: ${{ matrix.target }}
+          output: THIRD-PARTY-LICENSES.txt
 
       - name: Package
         if: runner.os != 'macOS'
-        shell: bash
         run: |
-          name="StreamXtras-${{ needs.version.outputs.version }}-${{ matrix.platform }}${{ matrix.suffix }}"
+          name="StreamXtras-$VERSION-${{ matrix.platform }}"
+          if [ "$RUNNER_OS" = Windows ]; then
+            name="$name-portable"
+            binary=companion/target/release/streamxtras.exe
+            packaged=StreamXtras.exe
+          else
+            binary=companion/target/release/streamxtras
+            packaged=streamxtras
+          fi
           mkdir -p "dist/$name"
-          cp "companion/target/release/${{ matrix.binary }}" "dist/$name/${{ matrix.packaged }}"
+          cp "$binary" "dist/$name/$packaged"
           cp -R web "dist/$name/web"
           cp LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md "dist/$name/"
           cd dist
-          case "${{ runner.os }}" in
-            Windows) 7z a -tzip -bso0 "$name.zip" "$name" && archive="$name.zip" ;;
-            *) tar -czf "$name.tar.gz" "$name" && archive="$name.tar.gz" ;;
-          esac
-          sha256sum "$archive" > "$archive.sha256"
+          if [ "$RUNNER_OS" = Windows ]; then
+            archive="$name.zip"
+            7z a -tzip -bso0 "$archive" "$name"
+            contents=$(7z l -ba -slt "$archive" | sed -n 's/^Path = //p' | tr '\134' /)
+          else
+            archive="$name.tar.gz"
+            tar -czf "$archive" "$name"
+            contents=$(tar -tzf "$archive")
+          fi
+          for file in "$packaged" LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md web/settings/index.html web/scripts/settings/main.js; do
+            if ! grep -qxF "$name/$file" <<< "$contents"; then
+              echo "::error::$archive does not contain $file"
+              exit 1
+            fi
+          done
+          rm -r "$name"
 
-      - name: Package Linux packages
+      - name: Stage Linux package files
         if: runner.os == 'Linux'
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          package_version="${VERSION//-/\~}"
-          stage="$RUNNER_TEMP/package/root"
+          stage=companion/target/linux-package/root
+          rm -rf "$stage"
           mkdir -p "$stage/usr/bin" "$stage/usr/share/streamxtras" "$stage/usr/share/applications" "$stage/usr/share/doc/streamxtras"
           install -m 755 companion/target/release/streamxtras "$stage/usr/bin/streamxtras"
           cp -R web "$stage/usr/share/streamxtras/web"
@@ -177,86 +189,104 @@ jobs:
           done
           install -D -m 644 assets/icons/icon.svg "$stage/usr/share/icons/hicolor/scalable/apps/streamxtras.svg"
           install -m 644 LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md installer/linux/copyright "$stage/usr/share/doc/streamxtras/"
+          desktop-file-validate "$stage/usr/share/applications/streamxtras.desktop"
 
-          deb="dist/streamxtras_${package_version}_amd64.deb"
-          deb_root="$RUNNER_TEMP/package/deb"
-          mkdir -p "$deb_root/DEBIAN"
-          cp -R "$stage/." "$deb_root/"
-          size=$(du -sk "$deb_root" | cut -f 1)
-          sed -e "s/APP_VERSION/$package_version/" -e "s/INSTALLED_SIZE/$size/" installer/linux/control > "$deb_root/DEBIAN/control"
-          dpkg-deb --root-owner-group --build "$deb_root" "$deb"
-
-          sudo apt-get install -y --no-install-recommends rpm > /dev/null
-          rpm_top="$RUNNER_TEMP/package/rpmbuild"
-          sed "s/APP_VERSION/$package_version/" installer/linux/streamxtras.spec > "$RUNNER_TEMP/package/streamxtras.spec"
-          rpmbuild -bb --quiet --define "_topdir $rpm_top" --define "_sourcedir $RUNNER_TEMP/package" "$RUNNER_TEMP/package/streamxtras.spec"
-          cp "$rpm_top"/RPMS/x86_64/*.rpm dist/
-
-          cd dist
-          for package in *.deb *.rpm; do
-            sha256sum "$package" > "$package.sha256"
-          done
+      - name: Package Linux packages
+        id: linux-packages
+        if: runner.os == 'Linux'
+        uses: TripleT3005/TripleT3005/actions/linux-packages@main
+        with:
+          name: streamxtras
+          version: ${{ env.VERSION }}
+          stage: companion/target/linux-package/root
+          control: installer/linux/control
+          spec: installer/linux/streamxtras.spec
+          linked-binaries: usr/bin/streamxtras
+          glibc-max: ${{ env.GLIBC_MAX }}
+          check-files: companion/target/release/streamxtras
 
       - name: Check Linux packages
         if: runner.os == 'Linux'
+        env:
+          package_version: ${{ steps.linux-packages.outputs.package-version }}
+          deb: ${{ steps.linux-packages.outputs.deb }}
+          rpm: ${{ steps.linux-packages.outputs.rpm }}
         run: |
-          dpkg-deb --info dist/*.deb
-          rpm -qpi dist/*.rpm
-          rpm -qlp dist/*.rpm | grep -q '^/usr/share/streamxtras/web/settings/index.html$'
-          sudo apt-get install -y ./dist/*.deb
-          test -x /usr/bin/streamxtras
-          test -f /usr/share/applications/streamxtras.desktop
-          desktop-file-validate /usr/share/applications/streamxtras.desktop || true
+          dpkg-deb --info "$deb"
+          if [ "$(dpkg-deb --field "$deb" Version)" != "$package_version" ]; then
+            echo "::error::$deb does not have the version $package_version"
+            exit 1
+          fi
+          rpm -qpi "$rpm"
+          if [ "$(rpm -qp --queryformat '%{VERSION}' "$rpm")" != "$package_version" ]; then
+            echo "::error::$rpm does not have the version $package_version"
+            exit 1
+          fi
+          files=$(rpm -qlp "$rpm")
+          for file in /usr/bin/streamxtras /usr/share/streamxtras/web/settings/index.html /usr/share/icons/hicolor/256x256/apps/streamxtras.png /usr/share/doc/streamxtras/THIRD-PARTY-LICENSES.txt; do
+            if ! grep -qxF "$file" <<< "$files"; then
+              echo "::error::$rpm does not contain $file"
+              exit 1
+            fi
+          done
+          rm -f /etc/dpkg/dpkg.cfg.d/excludes
+          apt-get install -y "$deb"
+          for file in /usr/share/applications/streamxtras.desktop /usr/share/streamxtras/web/settings/index.html /usr/share/doc/streamxtras/THIRD-PARTY-LICENSES.txt; do
+            if [ ! -s "$file" ]; then
+              echo "::error::The installed $deb has no $file"
+              exit 1
+            fi
+          done
+          if ldd /usr/bin/streamxtras | grep 'not found'; then
+            echo "::error::/usr/bin/streamxtras has missing libraries"
+            exit 1
+          fi
           mkdir -p ~/.config/streamxtras
           echo '{}' > ~/.config/streamxtras/config.json
           (dbus-run-session -- timeout 10 streamxtras > "$RUNNER_TEMP/streamxtras.log" 2>&1 &)
-          for attempt in 1 2 3 4 5; do
+          for _ in 1 2 3 4 5; do
             sleep 1
             if curl --fail --silent http://127.0.0.1:47820/settings/ > /dev/null; then
               echo "The installed companion app serves the settings page"
+              apt-get purge -y streamxtras
               exit 0
             fi
           done
           cat "$RUNNER_TEMP/streamxtras.log"
+          echo "::error::The installed companion app does not serve the settings page"
           exit 1
 
       - name: Package macOS app
         if: runner.os == 'macOS'
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
           name="StreamXtras-$VERSION-${{ matrix.platform }}"
           app="dist/$name/StreamXtras.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-          cp "companion/target/release/${{ matrix.binary }}" "$app/Contents/MacOS/StreamXtras"
+          cp companion/target/release/streamxtras "$app/Contents/MacOS/StreamXtras"
           cp companion/target/release/StreamXtras.icns "$app/Contents/Resources/StreamXtras.icns"
           cp -R web "$app/Contents/Resources/web"
           sed "s/APP_VERSION/$VERSION/g" installer/macos/Info.plist > "$app/Contents/Info.plist"
           plutil -lint "$app/Contents/Info.plist"
+          if [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" != "$VERSION" ]; then
+            echo "::error::Info.plist does not have the version $VERSION"
+            exit 1
+          fi
           codesign --force --deep --sign - "$app"
           codesign --verify --deep --strict "$app"
           cp LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md "dist/$name/"
           ln -s /Applications "dist/$name/Applications"
           hdiutil create -volname StreamXtras -srcfolder "dist/$name" -ov -format UDZO "dist/$name.dmg"
-          cd dist
-          shasum -a 256 "$name.dmg" > "$name.dmg.sha256"
+          rm -rf "dist/$name"
 
       - name: Build installer
         if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          $compiler = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $compiler)) {
-            choco install innosetup --no-progress -y
-          }
-          & $compiler /Qp "/DAppVersion=$env:VERSION" installer\StreamXtras.iss
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Set-Location dist
-          $setup = "StreamXtras-$env:VERSION-windows-x64-setup.exe"
-          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash *$setup" | Out-File -Encoding ascii -NoNewline "$setup.sha256"
+        uses: TripleT3005/TripleT3005/actions/inno-setup@main
+        with:
+          script: installer/StreamXtras.iss
+          version: ${{ env.VERSION }}
+          check-files: |
+            dist/StreamXtras-${{ env.VERSION }}-windows-x64-setup.exe
+            companion/target/release/streamxtras.exe
 
       - uses: actions/upload-artifact@v7
         with:
@@ -268,18 +298,21 @@ jobs:
             dist/*.dmg
             dist/*.deb
             dist/*.rpm
-            dist/*.sha256
           if-no-files-found: error
 
   release:
     needs: [version, build]
-    if: github.event_name != 'pull_request' && needs.version.outputs.exists == 'false'
+    if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
 
@@ -288,68 +321,32 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VT_API_KEY: ${{ secrets.VT_API_KEY }}
-          TAG: ${{ needs.version.outputs.tag }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          awk -v heading="## [$VERSION]" '
-            index($0, heading) == 1 { found = 1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md | sed '/./,$!d' > "$RUNNER_TEMP/changelog.md"
-          if [ ! -s "$RUNNER_TEMP/changelog.md" ]; then
-            echo "::error::CHANGELOG.md has no text for version $VERSION"
-            exit 1
-          fi
-
-          cd dist
-          prerelease=""
-          case "$VERSION" in 0.*|*-*) prerelease="--prerelease" ;; esac
-
-          gh release create "$TAG" ./* \
-            --repo "${{ github.repository }}" \
-            --target "${{ github.sha }}" \
-            --title "$TAG" \
-            --notes-file "$RUNNER_TEMP/changelog.md" \
-            $prerelease
-
-          if [ -z "$VT_API_KEY" ]; then
-            echo "::warning::The repository secret VT_API_KEY is not set, so the release has no VirusTotal scan"
-            exit 0
-          fi
-
-          {
-            gh release view "$TAG" --repo "${{ github.repository }}" --json body -q .body
-            echo
-            echo "---"
-            echo
-            echo "### VirusTotal Scan Report"
-            echo "Scanned on: $(date -u +%Y-%m-%d)"
-            echo
-            for archive in *.zip *.tar.gz *.exe *.dmg *.deb *.rpm; do
-              [ -e "$archive" ] || continue
-              curl --fail --silent --show-error \
-                --header "x-apikey: $VT_API_KEY" \
-                --form "file=@$archive" \
-                https://www.virustotal.com/api/v3/files > /dev/null
-              hash=$(cut -d ' ' -f 1 "$archive.sha256")
-              echo "- **$archive:** [Scan Report](https://www.virustotal.com/gui/file/$hash)"
-            done
-          } > notes.md
-
-          gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md
+      - name: Publish release
+        uses: TripleT3005/TripleT3005/actions/publish-release@main
+        with:
+          version: ${{ needs.version.outputs.version }}
+          tag: ${{ needs.version.outputs.tag }}
+          title: StreamXtras ${{ needs.version.outputs.version }}
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+            dist/*.rpm
+          vt-api-key: ${{ secrets.VT_API_KEY }}
+          dry-run: ${{ github.event_name == 'pull_request' }}
 
   discord:
     needs: [version, release]
+    if: ${{ github.event_name != 'pull_request' && !cancelled() && needs.release.result == 'success' }}
+    permissions:
+      contents: read
     uses: TripleT3005/TripleT3005/.github/workflows/discord-release.yml@main
     with:
       title: StreamXtras ${{ needs.version.outputs.version }}
       version: ${{ needs.version.outputs.version }}
-      tag: v${{ needs.version.outputs.version }}
-      changelog: CHANGELOG.md
+      tag: ${{ needs.version.outputs.tag }}
       page: streamxtras
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
