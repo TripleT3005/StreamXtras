@@ -3,7 +3,7 @@ import { asArray, asString, isRecord } from "../json.ts";
 import type { Emote, EmoteProvider } from "./emote.ts";
 
 // Constants
-const apiBaseUrl = "https://api.betterttv.net/3/cached";
+export const bttvApiUrl = "https://api.betterttv.net/3/cached";
 const zeroWidthCodes: ReadonlySet<string> = new Set(["SoSnowy", "IceCold", "SantaHat", "TopHat", "ReinDeer", "CandyCane", "cvMask", "cvHazmat"]);
 
 // Parsing
@@ -40,10 +40,10 @@ export const bttvProvider: EmoteProvider = {
   name: "bttv",
 
   async loadGlobal(): Promise<readonly Emote[]> {
-    return parseBttvEmotes(await fetchJson(`${apiBaseUrl}/emotes/global`));
+    return parseBttvEmotes(await fetchJson(`${bttvApiUrl}/emotes/global`));
   },
 
   async loadChannel(channelId: string): Promise<readonly Emote[]> {
-    return parseBttvChannel(await fetchJson(`${apiBaseUrl}/users/twitch/${encodeURIComponent(channelId)}`));
+    return parseBttvChannel(await fetchJson(`${bttvApiUrl}/users/twitch/${encodeURIComponent(channelId)}`));
   },
 };

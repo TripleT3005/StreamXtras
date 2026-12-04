@@ -1,3 +1,6 @@
+import { bttvApiUrl } from "../emotes/bttv.ts";
+import { ffzApiUrl } from "../emotes/ffz.ts";
+import { sevenTvApiUrl } from "../emotes/seven-tv.ts";
 import { fetchJson } from "../http.ts";
 import { asArray, asString, isRecord } from "../json.ts";
 import type { ResolvedBadge } from "./badge-library.ts";
@@ -15,11 +18,11 @@ type Loader = (url: string) => Promise<unknown>;
 
 // Constants
 const listUrls: Readonly<Record<Exclude<ThirdPartyBadgeProviderName, "7tv">, string>> = {
-  bttv: "https://api.betterttv.net/3/cached/badges/twitch",
-  ffz: "https://api.frankerfacez.com/v1/badges/ids",
+  bttv: `${bttvApiUrl}/badges/twitch`,
+  ffz: `${ffzApiUrl}/badges/ids`,
   chatterino: "https://api.chatterino.com/badges",
 };
-const sevenTvUserUrl = "https://7tv.io/v3/users/twitch/";
+const sevenTvUserUrl = `${sevenTvApiUrl}/users/twitch/`;
 const sevenTvBadgeUrl = "https://cdn.7tv.app/badge/";
 const maxSevenTvUsers = 2000;
 

@@ -1,4 +1,11 @@
+import { bttvProvider } from "../shared/emotes/bttv.ts";
+import type { EmoteProvider } from "../shared/emotes/emote.ts";
+import { ffzProvider } from "../shared/emotes/ffz.ts";
+import { sevenTvProvider } from "../shared/emotes/seven-tv.ts";
+import { fetchJson } from "../shared/http.ts";
 import { loadLanguage, t, translatePage } from "../shared/i18n.ts";
+import { isRecord } from "../shared/json.ts";
+import { twitchChatUrl } from "../shared/twitch/twitch-chat-source.ts";
 
 // Types
 interface Check {
@@ -8,7 +15,6 @@ interface Check {
 
 // Constants
 const requestTimeoutMs = 10_000;
-const twitchChatUrl = "wss://irc-ws.chat.twitch.tv:443";
 
 // Checks
 const parameters = new URLSearchParams(location.search);
@@ -19,9 +25,9 @@ const checks: readonly Check[] = [
   { label: "diagnostics.location", run: async () => location.href },
   { label: "diagnostics.parameters", run: async () => describeParameters() },
   { label: "diagnostics.local_json", run: async () => describeLocalJson() },
-  { label: "7TV API", run: async () => countSevenTvGlobalEmotes() },
-  { label: "BetterTTV API", run: async () => countBttvGlobalEmotes() },
-  { label: "FrankerFaceZ API", run: async () => countFfzGlobalEmotes() },
+  { label: "7TV API", run: async () => countGlobalEmotes(sevenTvProvider) },
+  { label: "BetterTTV API", run: async () => countGlobalEmotes(bttvProvider) },
+  { label: "FrankerFaceZ API", run: async () => countGlobalEmotes(ffzProvider) },
   { label: "diagnostics.chat", run: () => connectToTwitchChat() },
 ];
 
@@ -34,28 +40,15 @@ function describeParameters(): string {
 }
 
 async function describeLocalJson(): Promise<string> {
-  const data = await fetchJson(new URL("probe.json", location.href).href);
+  const data = await fetchJson(new URL("probe.json", location.href).href, requestTimeoutMs);
   if (!isRecord(data) || data["ok"] !== true) {
     throw new Error(t("diagnostics.unexpected"));
   }
   return t("diagnostics.readable");
 }
 
-async function countSevenTvGlobalEmotes(): Promise<string> {
-  const data = await fetchJson("https://7tv.io/v3/emote-sets/global");
-  return describeCount(isRecord(data) ? data["emotes"] : undefined);
-}
-
-async function countBttvGlobalEmotes(): Promise<string> {
-  const data = await fetchJson("https://api.betterttv.net/3/cached/emotes/global");
-  return describeCount(data);
-}
-
-async function countFfzGlobalEmotes(): Promise<string> {
-  const data = await fetchJson("https://api.frankerfacez.com/v1/set/global");
-  const sets = isRecord(data) && isRecord(data["sets"]) ? Object.values(data["sets"]) : [];
-  const emotes = sets.flatMap((set) => (isRecord(set) && Array.isArray(set["emoticons"]) ? set["emoticons"] : []));
-  return describeCount(emotes);
+async function countGlobalEmotes(provider: EmoteProvider): Promise<string> {
+  return describeCount(await provider.loadGlobal());
 }
 
 function connectToTwitchChat(): Promise<string> {
@@ -101,18 +94,6 @@ function connectToTwitchChat(): Promise<string> {
 }
 
 // Helpers
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(requestTimeoutMs) });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
-  return response.json();
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function describeCount(value: unknown): string {
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error(t("diagnostics.no_emotes"));

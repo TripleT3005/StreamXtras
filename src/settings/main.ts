@@ -10,6 +10,7 @@ import { fetchAlertControl, sendAlertAction, subscribeToAlertControl, type Alert
 import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewAlertMessage } from "../shared/preview-messages.ts";
 import { normalizeChannel } from "../shared/twitch/twitch-chat-source.ts";
+import { button } from "./elements.ts";
 import { MediaLibrary } from "./media-library.ts";
 import { createOverlayEditor, type OverlayEditor } from "./overlay-editor.ts";
 import { setupTwitchAccount } from "./twitch-account.ts";
@@ -28,17 +29,6 @@ function getElement<T extends HTMLElement>(id: string, type: new () => T): T {
   if (!(element instanceof type)) {
     throw new Error(`Element #${id} is missing`);
   }
-  return element;
-}
-
-function button(label: string, className: string, onClick: () => void): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.textContent = label;
-  if (className !== "") {
-    element.className = className;
-  }
-  element.addEventListener("click", onClick);
   return element;
 }
 

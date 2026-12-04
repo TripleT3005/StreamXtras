@@ -1,6 +1,7 @@
 import { subscribeToCompanionEvent } from "../shared/companion-events.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
+import { button } from "./elements.ts";
 
 // Types
 type TwitchStatus =
@@ -71,11 +72,11 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
       case "loggedOut":
         container.replaceChildren(
           paragraph(t("twitch.logged_out"), "hint"),
-          button(t("twitch.login"), () => run("login")),
+          button(t("twitch.login"), "", () => run("login")),
         );
         break;
       case "error":
-        container.replaceChildren(paragraph(status.message, "status error"), button(t("twitch.login"), () => run("login")));
+        container.replaceChildren(paragraph(status.message, "status error"), button(t("twitch.login"), "", () => run("login")));
         break;
       case "pending": {
         const code = document.createElement("p");
@@ -98,7 +99,7 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
           paragraph(t("twitch.confirm"), "hint"),
           code,
           open,
-          button(t("twitch.cancel"), () => run("logout"), "secondary"),
+          button(t("twitch.cancel"), "secondary", () => run("logout")),
           remaining,
         );
         break;
@@ -106,9 +107,9 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
       case "loggedIn": {
         const elements: HTMLElement[] = [paragraph(t("twitch.logged_in", { login: status.login }), "status ok")];
         if (status.missingScopes) {
-          elements.push(paragraph(t("twitch.missing_scopes"), "hint"), button(t("twitch.login_again"), () => run("login")));
+          elements.push(paragraph(t("twitch.missing_scopes"), "hint"), button(t("twitch.login_again"), "", () => run("login")));
         }
-        elements.push(button(t("twitch.logout"), () => run("logout"), "secondary"));
+        elements.push(button(t("twitch.logout"), "secondary", () => run("logout")));
         container.replaceChildren(...elements);
         break;
       }
@@ -146,16 +147,5 @@ function paragraph(text: string, className: string): HTMLParagraphElement {
   const element = document.createElement("p");
   element.className = className;
   element.textContent = text;
-  return element;
-}
-
-function button(label: string, onClick: () => void, className = ""): HTMLButtonElement {
-  const element = document.createElement("button");
-  element.type = "button";
-  element.textContent = label;
-  if (className !== "") {
-    element.className = className;
-  }
-  element.addEventListener("click", onClick);
   return element;
 }

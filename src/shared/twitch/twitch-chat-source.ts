@@ -9,7 +9,7 @@ export interface TwitchChatSourceOptions {
 }
 
 // Constants
-const defaultUrl = "wss://irc-ws.chat.twitch.tv:443";
+export const twitchChatUrl = "wss://irc-ws.chat.twitch.tv:443";
 const channelPattern = /^[a-z0-9_]{1,25}$/;
 const minReconnectDelayMs = 1_000;
 const maxReconnectDelayMs = 30_000;
@@ -36,7 +36,7 @@ export class TwitchChatSource implements OverlayEventSource {
       throw new Error(`Invalid Twitch channel name: "${options.channel}"`);
     }
     this.#channel = channel;
-    this.#url = options.url ?? defaultUrl;
+    this.#url = options.url ?? twitchChatUrl;
   }
 
   subscribe(listener: OverlayEventListener): () => void {
