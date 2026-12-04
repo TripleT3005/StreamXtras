@@ -1,7 +1,6 @@
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::account::TwitchAccount;
 use super::auth::tests::FakeHttp;
@@ -30,11 +29,7 @@ pub fn account_fixture(name: &str, logged_in: bool, responses: &[(u16, &str)]) -
     fs::create_dir_all(&directory).unwrap();
     let http = Arc::new(FakeHttp::default());
     if logged_in {
-        let expires_at = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs()
-            + 10_000;
+        let expires_at = crate::clock::unix_seconds() + 10_000;
         fs::write(
             directory.join("twitch-token.json"),
             format!(

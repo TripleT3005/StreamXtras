@@ -1,0 +1,545 @@
+use std::fs;
+
+use super::media::query_value;
+use super::*;
+use crate::config;
+use crate::twitch::auth::tests::FakeHttp;
+
+const PORT: u16 = 47_820;
+
+struct TestState {
+    state: AppState,
+    root: PathBuf,
+}
+
+impl Drop for TestState {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+
+fn test_state(name: &str) -> TestState {
+    let root =
+        std::env::temp_dir().join(format!("streamxtras-server-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let web_root = root.join("web");
+    fs::create_dir_all(web_root.join("chatbox")).unwrap();
+    fs::write(web_root.join("chatbox").join("index.html"), "<p>chat</p>").unwrap();
+    fs::write(web_root.join("chatbox").join("chatbox.css"), "p{}").unwrap();
+    fs::write(root.join("secret.txt"), "secret").unwrap();
+    let twitch = TwitchAccount::new(
+        Arc::new(FakeHttp::default()),
+        None,
+        &root,
+        Arc::new(EventBroadcaster::default()),
+    );
+    TestState {
+        state: AppState {
+            port: PORT,
+            web_root,
+            config_dir: root.join("config"),
+            config: Mutex::new(Config::default()),
+            events: Arc::new(EventBroadcaster::default()),
+            twitch: twitch.clone(),
+            helix: Arc::new(HelixClient::new(
+                Arc::new(FakeHttp::default()),
+                twitch.clone(),
+            )),
+            stats: Stats::new(
+                &root,
+                Arc::new(EventBroadcaster::default()),
+                twitch.clone(),
+                Arc::new(HelixClient::new(Arc::new(FakeHttp::default()), twitch)),
+            ),
+            alert_control: AlertControl::new(Arc::new(EventBroadcaster::default())),
+            update: Arc::new(UpdateChecker::new(
+                Arc::new(FakeHttp::default()),
+                &std::env::temp_dir(),
+                "0.0.0",
+            )),
+        },
+        root,
+    }
+}
+
+fn request(raw: &str) -> Request {
+    http::read_request(raw.as_bytes(), body_limit).unwrap()
+}
+
+fn get(path: &str) -> Request {
+    request(&format!(
+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\n\r\n"
+    ))
+}
+
+fn put(path: &str, origin: &str, content_type: &str, body: &str) -> Request {
+    request(&format!(
+        "PUT {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: {origin}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    ))
+}
+
+fn reply(request: &Request, state: &AppState) -> Response {
+    match route(request, state) {
+        Outcome::Reply(response) => response,
+        Outcome::EventStream => panic!("unexpected event stream"),
+    }
+}
+
+#[test]
+fn decodes_query_values_and_path_segments() {
+    assert_eq!(
+        query_value("x=1&name=a%20b+c%2B.png", "name").as_deref(),
+        Some("a b c+.png")
+    );
+    assert_eq!(query_value("rename=a.png", "name"), None);
+    assert_eq!(query_value("", "name"), None);
+    assert_eq!(decode_component("j%C3%A4ger"), "jäger");
+    assert_eq!(decode_component("bad%zz"), "bad%zz");
+}
+
+#[test]
+fn rejects_foreign_hosts() {
+    let test = test_state("host");
+    let foreign = request("GET /api/health HTTP/1.1\r\nHost: evil.example:47820\r\n\r\n");
+    assert_eq!(reply(&foreign, &test.state).status, 421);
+    let missing = request("GET /api/health HTTP/1.1\r\n\r\n");
+    assert_eq!(reply(&missing, &test.state).status, 421);
+    assert_eq!(reply(&get("/api/health"), &test.state).status, 200);
+}
+
+#[test]
+fn serves_static_files_and_redirects_directories() {
+    let test = test_state("static");
+    let page = reply(&get("/chatbox/"), &test.state);
+    assert_eq!(
+        (page.status, page.content_type, page.body.as_slice()),
+        (200, "text/html; charset=utf-8", &b"<p>chat</p>"[..])
+    );
+    assert_eq!(
+        reply(&get("/chatbox/chatbox.css?v=1"), &test.state).content_type,
+        "text/css; charset=utf-8"
+    );
+    let redirect = reply(&get("/chatbox"), &test.state);
+    assert_eq!(redirect.status, 302);
+    assert_eq!(redirect.headers, vec![("Location", "/chatbox/".to_owned())]);
+    assert_eq!(
+        reply(&get("/"), &test.state).headers,
+        vec![("Location", "/settings/".to_owned())]
+    );
+}
+
+#[test]
+fn serves_the_favicon_from_the_logo() {
+    let test = test_state("favicon");
+    let favicon = reply(&get("/favicon.svg"), &test.state);
+    assert_eq!(
+        (
+            favicon.status,
+            favicon.content_type,
+            favicon.body.as_slice()
+        ),
+        (200, "image/svg+xml", FAVICON)
+    );
+}
+
+#[test]
+fn blocks_paths_outside_the_web_root() {
+    let test = test_state("traversal");
+    for path in [
+        "/../secret.txt",
+        "/chatbox/../../secret.txt",
+        "/%2e%2e/secret.txt",
+        "/..\\secret.txt",
+        "/.hidden",
+        "/C:/Windows/win.ini",
+        "/missing.js",
+    ] {
+        assert_eq!(reply(&get(path), &test.state).status, 404, "{path}");
+    }
+}
+
+#[test]
+fn stores_and_returns_overlay_settings() {
+    let test = test_state("settings");
+    let events = test.state.events.subscribe();
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let saved = reply(
+        &put(
+            "/api/overlays/chatbox/settings",
+            &origin,
+            "application/json",
+            r#"{"channel":"test"}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(saved.status, 200);
+    let loaded = reply(&get("/api/overlays/chatbox/settings"), &test.state);
+    assert_eq!(loaded.body, br#"{"channel":"test"}"#);
+    assert!(
+        events
+            .try_recv()
+            .unwrap()
+            .contains(r#""overlay":"chatbox""#)
+    );
+    let (stored, _) = config::load_or_create(&test.state.config_dir).unwrap();
+    assert_eq!(stored.overlays["chatbox"]["channel"], "test");
+    assert_eq!(
+        reply(&get("/api/overlays/unknown/settings"), &test.state).body,
+        b"{}"
+    );
+}
+
+#[test]
+fn protects_settings_against_foreign_pages() {
+    let test = test_state("csrf");
+    let path = "/api/overlays/chatbox/settings";
+    let origin = format!("http://localhost:{PORT}");
+    assert_eq!(
+        reply(
+            &put(path, "https://evil.example", "application/json", "{}"),
+            &test.state
+        )
+        .status,
+        403
+    );
+    assert_eq!(
+        reply(&put(path, &origin, "text/plain", "{}"), &test.state).status,
+        415
+    );
+    assert_eq!(
+        reply(&put(path, &origin, "application/json", "[1]"), &test.state).status,
+        400
+    );
+    let no_origin = request(&format!(
+        "PUT {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{{}}"
+    ));
+    assert_eq!(reply(&no_origin, &test.state).status, 403);
+}
+
+#[test]
+fn validates_overlay_ids() {
+    assert_eq!(
+        overlay_settings_id("/api/overlays/chatbox/settings"),
+        Some("chatbox")
+    );
+    assert_eq!(
+        overlay_settings_id("/api/overlays/alert-box-2/settings"),
+        Some("alert-box-2")
+    );
+    assert_eq!(overlay_settings_id("/api/overlays//settings"), None);
+    assert_eq!(overlay_settings_id("/api/overlays/Chat/settings"), None);
+    assert_eq!(overlay_settings_id("/api/overlays/a/b/settings"), None);
+}
+
+#[test]
+fn exposes_the_twitch_status_and_protects_login() {
+    let test = test_state("twitch");
+    let status = reply(&get("/api/twitch"), &test.state);
+    assert_eq!(status.body, br#"{"state":"notConfigured"}"#);
+    let origin = format!("http://127.0.0.1:{PORT}");
+    assert_eq!(
+        reply(
+            &put(
+                "/api/twitch/login",
+                "https://evil.example",
+                "application/json",
+                "{}"
+            ),
+            &test.state
+        )
+        .status,
+        403
+    );
+    let login = reply(
+        &put("/api/twitch/login", &origin, "application/json", "{}"),
+        &test.state,
+    );
+    assert_eq!(
+        (login.status, login.body.as_slice()),
+        (200, &br#"{"state":"notConfigured"}"#[..])
+    );
+    assert_eq!(
+        reply(
+            &put("/api/twitch/logout", &origin, "text/plain", "{}"),
+            &test.state
+        )
+        .status,
+        415
+    );
+}
+
+#[test]
+fn serves_twitch_data_only_when_logged_in() {
+    let test = test_state("twitch-data");
+    let badges = reply(&get("/api/twitch/badges/global"), &test.state);
+    assert_eq!(
+        (badges.status, badges.body.as_slice()),
+        (503, &br#"{"error":"notLoggedIn"}"#[..])
+    );
+    assert_eq!(
+        reply(&get("/api/twitch/users/abc"), &test.state).status,
+        404
+    );
+    assert_eq!(reply(&get("/api/twitch/unknown"), &test.state).status, 404);
+}
+
+#[test]
+fn controls_alerts_from_the_settings_page_only() {
+    let test = test_state("control");
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let control = |origin: &str, body: &str| {
+        reply(
+            &put("/api/alerts/control", origin, "application/json", body),
+            &test.state,
+        )
+    };
+    assert_eq!(
+        control("https://evil.example", r#"{"action":"pause"}"#).status,
+        403
+    );
+    assert_eq!(control(&origin, r#"{"action":"stop"}"#).status, 400);
+    assert_eq!(control(&origin, r#"{"action":"replay"}"#).status, 409);
+    let paused = control(&origin, r#"{"action":"pause"}"#);
+    assert_eq!(paused.status, 200);
+    assert!(
+        reply(&get("/api/alerts/control"), &test.state)
+            .body
+            .starts_with(br#"{"hasLastAlert":false,"paused":true}"#)
+    );
+}
+
+#[test]
+fn speaks_only_for_local_pages() {
+    let test = test_state("speech");
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let speak = |origin: &str, body: &str| {
+        reply(
+            &put("/api/tts", origin, "application/json", body),
+            &test.state,
+        )
+    };
+    assert_eq!(
+        speak("https://evil.example", r#"{"text":"Hi"}"#).status,
+        403
+    );
+    assert_eq!(speak(&origin, r#"{"text":"  "}"#).status, 400);
+    if cfg!(windows) {
+        let spoken = speak(&origin, r#"{"text":"Hi"}"#);
+        assert_eq!((spoken.status, spoken.content_type), (200, "audio/wav"));
+    }
+    assert!(
+        reply(&get("/api/tts/voices"), &test.state)
+            .body
+            .starts_with(b"[")
+    );
+}
+
+#[test]
+fn sends_test_alerts_from_the_settings_page_only() {
+    let test = test_state("test-alert");
+    let alerts = test.state.events.subscribe();
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let sent = reply(
+        &put(
+            "/api/alerts/test",
+            &origin,
+            "application/json",
+            r#"{"type":"follow"}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(sent.status, 200);
+    assert!(alerts.try_recv().unwrap().starts_with(
+        "event: alert
+"
+    ));
+    assert_eq!(
+        reply(
+            &put(
+                "/api/alerts/test",
+                &origin,
+                "application/json",
+                r#"{"type":"host"}"#
+            ),
+            &test.state
+        )
+        .status,
+        400
+    );
+    let cheer = reply(
+        &put(
+            "/api/alerts/test",
+            &origin,
+            "application/json",
+            r#"{"type":"cheer","amount":67,"userName":"Friend"}"#,
+        ),
+        &test.state,
+    );
+    let cheer: serde_json::Value = serde_json::from_slice(&cheer.body).unwrap();
+    assert_eq!(
+        (&cheer["amount"], &cheer["userName"], &cheer["userLogin"]),
+        (
+            &serde_json::json!(67),
+            &serde_json::json!("Friend"),
+            &serde_json::json!("friend")
+        )
+    );
+    assert_eq!(
+        reply(
+            &put(
+                "/api/alerts/test",
+                "https://evil.example",
+                "application/json",
+                r#"{"type":"follow"}"#
+            ),
+            &test.state
+        )
+        .status,
+        403
+    );
+}
+
+fn upload(origin: &str, name: &str, body: &[u8]) -> Request {
+    let mut raw = format!(
+        "PUT /api/media?name={name} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: {origin}\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\n\r\n",
+        body.len()
+    )
+    .into_bytes();
+    raw.extend_from_slice(body);
+    http::read_request(raw.as_slice(), body_limit).unwrap()
+}
+
+#[test]
+fn uploads_lists_serves_and_deletes_media() {
+    let test = test_state("media");
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR";
+    let uploaded = reply(&upload(&origin, "My%20Image.png", png), &test.state);
+    assert_eq!(uploaded.status, 201);
+    let stored: serde_json::Value = serde_json::from_slice(&uploaded.body).unwrap();
+    let file = stored["file"].as_str().unwrap().to_owned();
+    assert!(file.starts_with("my-image-"));
+
+    let listed = reply(&get("/api/media"), &test.state);
+    assert!(String::from_utf8(listed.body).unwrap().contains(&file));
+    let served = reply(&get(&format!("/media/{file}")), &test.state);
+    assert_eq!(
+        (served.status, served.content_type, served.body.as_slice()),
+        (200, "image/png", &png[..])
+    );
+
+    let delete = request(&format!(
+        "DELETE /api/media/{file} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: {origin}\r\n\r\n"
+    ));
+    assert_eq!(reply(&delete, &test.state).status, 204);
+    assert_eq!(
+        reply(&get(&format!("/media/{file}")), &test.state).status,
+        404
+    );
+}
+
+#[test]
+fn rejects_unsafe_media_requests() {
+    let test = test_state("media-reject");
+    let origin = format!("http://127.0.0.1:{PORT}");
+    assert_eq!(
+        reply(
+            &upload(&origin, "x.svg", b"<svg onload=alert(1)>"),
+            &test.state
+        )
+        .status,
+        415
+    );
+    assert_eq!(
+        reply(
+            &upload("https://evil.example", "x.png", b"\x89PNG\r\n\x1a\n"),
+            &test.state
+        )
+        .status,
+        403
+    );
+    assert_eq!(
+        reply(&get("/media/..%2Fconfig.json"), &test.state).status,
+        404
+    );
+    assert_eq!(
+        reply(&get("/media/twitch-token.json"), &test.state).status,
+        404
+    );
+    let foreign_delete = request(&format!(
+        "DELETE /api/media/a-1.png HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: https://evil.example\r\n\r\n"
+    ));
+    assert_eq!(reply(&foreign_delete, &test.state).status, 403);
+}
+
+#[test]
+fn starts_event_streams() {
+    let test = test_state("events");
+    assert!(matches!(
+        route(&get("/api/events"), &test.state),
+        Outcome::EventStream
+    ));
+}
+
+#[test]
+fn switches_the_language_from_the_settings_page_only() {
+    let test = test_state("language");
+    let lang = test.state.web_root.join("lang");
+    fs::create_dir_all(&lang).unwrap();
+    fs::write(
+        lang.join("de.lang"),
+        "language.name = Deutsch
+tray.quit = Beenden
+",
+    )
+    .unwrap();
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let rejected = reply(
+        &put(
+            "/api/language",
+            "http://evil.example",
+            "application/json",
+            r#"{"language":"de"}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(rejected.status, 403);
+    let unknown = reply(
+        &put(
+            "/api/language",
+            &origin,
+            "application/json",
+            r#"{"language":"xx"}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(unknown.status, 400);
+    let switched = reply(
+        &put(
+            "/api/language",
+            &origin,
+            "application/json",
+            r#"{"language":"DE"}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(switched.status, 200);
+    assert_eq!(lock(&test.state.config).language.as_deref(), Some("de"));
+    let status: serde_json::Value =
+        serde_json::from_slice(&reply(&get("/api/language"), &test.state).body).unwrap();
+    assert_eq!(status["code"], "de");
+    assert_eq!(status["texts"]["tray.quit"], "Beenden");
+    assert!(status["texts"]["tray.open"].is_string());
+    let automatic = reply(
+        &put(
+            "/api/language",
+            &origin,
+            "application/json",
+            r#"{"language":""}"#,
+        ),
+        &test.state,
+    );
+    assert_eq!(automatic.status, 200);
+    assert_eq!(lock(&test.state.config).language, None);
+}

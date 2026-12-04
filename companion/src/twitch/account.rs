@@ -2,14 +2,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
 use super::auth::{self, AuthError, PollResult, TokenGrant};
-use super::http::TwitchHttp;
+use crate::clock;
 use crate::config;
 use crate::events::EventBroadcaster;
+use crate::http_client::HttpClient;
 
 // Constants
 pub const SCOPES: &[&str] = &[
@@ -75,7 +76,7 @@ struct Inner {
 }
 
 pub struct TwitchAccount {
-    http: Arc<dyn TwitchHttp>,
+    http: Arc<dyn HttpClient>,
     client_id: Option<String>,
     token_path: PathBuf,
     events: Arc<EventBroadcaster>,
@@ -86,7 +87,7 @@ pub struct TwitchAccount {
 // Account
 impl TwitchAccount {
     pub fn new(
-        http: Arc<dyn TwitchHttp>,
+        http: Arc<dyn HttpClient>,
         client_id: Option<String>,
         config_dir: &Path,
         events: Arc<EventBroadcaster>,
@@ -95,7 +96,7 @@ impl TwitchAccount {
     }
 
     pub fn with_time_unit(
-        http: Arc<dyn TwitchHttp>,
+        http: Arc<dyn HttpClient>,
         client_id: Option<String>,
         config_dir: &Path,
         events: Arc<EventBroadcaster>,
@@ -151,7 +152,7 @@ impl TwitchAccount {
         let scopes = SCOPES.join(" ");
         match auth::request_device_code(self.http.as_ref(), &client_id, &scopes) {
             Ok(code) => {
-                let expires_at = now() + code.expires_in;
+                let expires_at = clock::unix_seconds() + code.expires_in;
                 self.set_status_if_current(
                     attempt,
                     AuthStatus::Pending {
@@ -240,7 +241,7 @@ impl TwitchAccount {
             if self.lock().attempt != attempt {
                 return;
             }
-            if now() >= expires_at {
+            if clock::unix_seconds() >= expires_at {
                 self.set_status_if_current(
                     attempt,
                     error("The code expired. Please start the login again."),
@@ -282,7 +283,7 @@ impl TwitchAccount {
             client_id: client_id.to_owned(),
             access_token: grant.access_token,
             refresh_token: grant.refresh_token,
-            expires_at: now() + grant.expires_in,
+            expires_at: clock::unix_seconds() + grant.expires_in,
             login: info.login,
             user_id: info.user_id,
             scopes: grant.scope,
@@ -298,7 +299,7 @@ impl TwitchAccount {
         } else {
             inner.status = logged_in(&token);
             inner.token = Some(token);
-            inner.last_validated = now();
+            inner.last_validated = clock::unix_seconds();
         }
         drop(inner);
         self.publish();
@@ -313,7 +314,7 @@ impl TwitchAccount {
                 None => return,
             }
         };
-        let current_time = now();
+        let current_time = clock::unix_seconds();
         if token.expires_at <= current_time + REFRESH_MARGIN_SECONDS {
             self.refresh(attempt, &token);
         } else if current_time.saturating_sub(last_validated) >= VALIDATE_INTERVAL_SECONDS {
@@ -339,7 +340,7 @@ impl TwitchAccount {
                 let refreshed = StoredToken {
                     access_token: grant.access_token,
                     refresh_token: grant.refresh_token,
-                    expires_at: now() + grant.expires_in,
+                    expires_at: clock::unix_seconds() + grant.expires_in,
                     scopes: if grant.scope.is_empty() {
                         token.scopes.clone()
                     } else {
@@ -351,7 +352,7 @@ impl TwitchAccount {
                 if inner.attempt == attempt && inner.token.is_some() {
                     let _ = save_token(&self.token_path, &refreshed);
                     inner.token = Some(refreshed);
-                    inner.last_validated = now();
+                    inner.last_validated = clock::unix_seconds();
                 }
             }
             Err(AuthError::Rejected(_)) => {
@@ -412,12 +413,6 @@ fn error_status(error: &AuthError) -> AuthStatus {
     AuthStatus::Error {
         message: error.to_string(),
     }
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |duration| duration.as_secs())
 }
 
 fn load_token(path: &Path) -> Option<StoredToken> {
@@ -573,7 +568,7 @@ mod tests {
         let fixture = fixture("logout", &[(200, "")]);
         save_token(
             &fixture.directory.join(TOKEN_FILE),
-            &stored_token(now() + 10_000),
+            &stored_token(clock::unix_seconds() + 10_000),
         )
         .unwrap();
         let account = account(&fixture, Some("client"));
@@ -597,7 +592,7 @@ mod tests {
         let fixture = fixture("other-client", &[]);
         save_token(
             &fixture.directory.join(TOKEN_FILE),
-            &stored_token(now() + 10_000),
+            &stored_token(clock::unix_seconds() + 10_000),
         )
         .unwrap();
         assert_eq!(
@@ -611,7 +606,7 @@ mod tests {
         let fixture = fixture("refresh", &[(200, GRANT)]);
         save_token(
             &fixture.directory.join(TOKEN_FILE),
-            &stored_token(now() + 60),
+            &stored_token(clock::unix_seconds() + 60),
         )
         .unwrap();
         let account = account(&fixture, Some("client"));
@@ -637,7 +632,7 @@ mod tests {
         );
         save_token(
             &fixture.directory.join(TOKEN_FILE),
-            &stored_token(now() + 60),
+            &stored_token(clock::unix_seconds() + 60),
         )
         .unwrap();
         let account = account(&fixture, Some("client"));
@@ -652,7 +647,7 @@ mod tests {
 
     #[test]
     fn detects_missing_scopes() {
-        let mut token = stored_token(now() + 10_000);
+        let mut token = stored_token(clock::unix_seconds() + 10_000);
         token.scopes.pop();
         assert_eq!(
             logged_in(&token),

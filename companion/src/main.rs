@@ -2,10 +2,12 @@
 
 mod alert_control;
 mod browser;
+mod clock;
 mod config;
 mod event_loop;
 mod events;
 mod http;
+mod http_client;
 mod i18n;
 mod icon;
 mod instance;
@@ -28,11 +30,11 @@ use std::process::ExitCode;
 use std::sync::{Arc, Mutex};
 
 use events::EventBroadcaster;
+use http_client::UreqHttp;
 use server::AppState;
 use twitch::account::TwitchAccount;
 use twitch::eventsub::{EVENTSUB_URL, EventSubClient};
 use twitch::helix::HelixClient;
-use twitch::http::UreqHttp;
 
 // Entry point
 fn main() -> ExitCode {

@@ -4,10 +4,11 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 
+use crate::clock;
 use crate::events::{EventBroadcaster, event_data, is_real_alert};
 use crate::twitch::account::TwitchAccount;
 use crate::twitch::helix::HelixClient;
@@ -96,7 +97,11 @@ impl Stats {
             {
                 *followers += 1;
             }
-            push_recent(&mut data.recent, &kind, recent_entry(alert, now()));
+            push_recent(
+                &mut data.recent,
+                &kind,
+                recent_entry(alert, clock::unix_seconds()),
+            );
         }
         if kind == "sub" || kind == "gift" {
             let _ = refresh.send(());
@@ -195,12 +200,6 @@ impl Stats {
 }
 
 // Helpers
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |duration| duration.as_secs())
-}
-
 fn load_history(path: &Path) -> StatsData {
     let stored = fs::read_to_string(path)
         .ok()
