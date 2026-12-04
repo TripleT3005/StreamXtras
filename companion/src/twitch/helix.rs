@@ -7,7 +7,7 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 use super::account::TwitchAccount;
-use super::http::{HttpResponse, TwitchHttp};
+use crate::http_client::{HttpClient, HttpResponse};
 
 // Constants
 const API_URL: &str = "https://api.twitch.tv/helix";
@@ -71,14 +71,14 @@ struct CacheEntry {
 }
 
 pub struct HelixClient {
-    http: Arc<dyn TwitchHttp>,
+    http: Arc<dyn HttpClient>,
     account: Arc<TwitchAccount>,
     cache: Mutex<HashMap<String, CacheEntry>>,
 }
 
 // Client
 impl HelixClient {
-    pub fn new(http: Arc<dyn TwitchHttp>, account: Arc<TwitchAccount>) -> Self {
+    pub fn new(http: Arc<dyn HttpClient>, account: Arc<TwitchAccount>) -> Self {
         Self {
             http,
             account,
@@ -388,11 +388,7 @@ mod tests {
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         if logged_in {
-            let expires_at = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs()
-                + 10_000;
+            let expires_at = crate::clock::unix_seconds() + 10_000;
             fs::write(
                 directory.join("twitch-token.json"),
                 format!(

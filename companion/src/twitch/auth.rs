@@ -2,7 +2,7 @@ use std::fmt;
 
 use serde::Deserialize;
 
-use super::http::{HttpResponse, TwitchHttp};
+use crate::http_client::{HttpClient, HttpResponse};
 
 // Constants
 const DEVICE_URL: &str = "https://id.twitch.tv/oauth2/device";
@@ -72,7 +72,7 @@ struct ErrorBody {
 
 // Requests
 pub fn request_device_code(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     client_id: &str,
     scopes: &str,
 ) -> Result<DeviceAuthorization, AuthError> {
@@ -85,7 +85,7 @@ pub fn request_device_code(
 }
 
 pub fn poll_token(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     client_id: &str,
     scopes: &str,
     device_code: &str,
@@ -112,7 +112,7 @@ pub fn poll_token(
 }
 
 pub fn refresh_token(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     client_id: &str,
     refresh_token: &str,
 ) -> Result<TokenGrant, AuthError> {
@@ -129,7 +129,7 @@ pub fn refresh_token(
 }
 
 pub fn validate_token(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     access_token: &str,
 ) -> Result<Option<TokenInfo>, AuthError> {
     let authorization = format!("OAuth {access_token}");
@@ -143,7 +143,7 @@ pub fn validate_token(
 }
 
 pub fn revoke_token(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     client_id: &str,
     access_token: &str,
 ) -> Result<(), AuthError> {
@@ -161,7 +161,7 @@ pub fn revoke_token(
 
 // Helpers
 fn post(
-    http: &dyn TwitchHttp,
+    http: &dyn HttpClient,
     url: &str,
     form: &[(&str, &str)],
 ) -> Result<HttpResponse, AuthError> {
@@ -224,7 +224,7 @@ pub mod tests {
         }
     }
 
-    impl TwitchHttp for FakeHttp {
+    impl HttpClient for FakeHttp {
         fn post_form(&self, url: &str, form: &[(&str, &str)]) -> Result<HttpResponse, String> {
             let fields: Vec<String> = form
                 .iter()

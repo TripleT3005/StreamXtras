@@ -1,0 +1,196 @@
+mod alerts;
+mod events;
+mod language;
+mod media;
+mod settings;
+mod speech;
+mod static_files;
+#[cfg(test)]
+mod tests;
+mod twitch;
+
+use std::io;
+use std::net::{TcpListener, TcpStream};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+use percent_encoding::percent_decode_str;
+
+use crate::alert_control::AlertControl;
+use crate::config::Config;
+use crate::events::EventBroadcaster;
+use crate::http::{self, Method, ParseError, Request, Response};
+use crate::stats::Stats;
+use crate::tts;
+use crate::twitch::account::TwitchAccount;
+use crate::twitch::helix::HelixClient;
+use crate::update::UpdateChecker;
+
+// Constants
+pub const APP_NAME: &str = "streamxtras";
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+const READ_TIMEOUT: Duration = Duration::from_secs(10);
+const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
+const MAX_OVERLAY_ID_LENGTH: usize = 40;
+const FAVICON: &[u8] = include_bytes!("../../../assets/icons/icon.svg");
+
+// Types
+pub struct AppState {
+    pub port: u16,
+    pub web_root: PathBuf,
+    pub config_dir: PathBuf,
+    pub config: Mutex<Config>,
+    pub events: Arc<EventBroadcaster>,
+    pub twitch: Arc<TwitchAccount>,
+    pub helix: Arc<HelixClient>,
+    pub stats: Arc<Stats>,
+    pub alert_control: Arc<AlertControl>,
+    pub update: Arc<UpdateChecker>,
+}
+
+enum Outcome {
+    Reply(Response),
+    EventStream,
+}
+
+// Server
+pub fn start(listener: TcpListener, state: Arc<AppState>) -> io::Result<()> {
+    thread::Builder::new()
+        .name("http".to_owned())
+        .spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let state = Arc::clone(&state);
+                let _ = thread::Builder::new()
+                    .name("http-connection".to_owned())
+                    .spawn(move || handle_connection(&stream, &state));
+            }
+        })?;
+    Ok(())
+}
+
+fn handle_connection(stream: &TcpStream, state: &AppState) {
+    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
+    let outcome = match http::read_request(stream, body_limit) {
+        Ok(request) => route(&request, state),
+        Err(ParseError::TooLarge) => Outcome::Reply(Response::text(413, "Request too large")),
+        Err(ParseError::Malformed) => Outcome::Reply(Response::text(400, "Bad request")),
+        Err(ParseError::Io(_)) => return,
+    };
+    match outcome {
+        Outcome::Reply(response) => {
+            let _ = http::write_response(stream, &response);
+        }
+        Outcome::EventStream => events::stream_events(stream, state),
+    }
+}
+
+fn body_limit(path: &str) -> usize {
+    if path == "/api/media" {
+        http::MAX_UPLOAD_BYTES
+    } else {
+        http::MAX_BODY_BYTES
+    }
+}
+
+// Routing
+fn route(request: &Request, state: &AppState) -> Outcome {
+    if !is_local_origin(request.header("host"), state.port, "") {
+        return Outcome::Reply(Response::text(421, "Misdirected request"));
+    }
+    let path = request.path.as_str();
+    let overlay_id = overlay_settings_id(path);
+    let response = match (request.method, path, overlay_id) {
+        (Method::Get, "/", _) => Response::redirect("/settings/"),
+        (Method::Get, "/favicon.svg", _) => Response::new(200, "image/svg+xml", FAVICON),
+        (Method::Get, "/api/health", _) => Response::json(
+            200,
+            &serde_json::json!({ "name": APP_NAME, "version": VERSION }),
+        ),
+        (Method::Get, "/api/events", _) => return Outcome::EventStream,
+        (Method::Get, "/api/twitch", _) => twitch::twitch_status(&state.twitch.status()),
+        (Method::Put, "/api/twitch/login", _) => check_write_request(request, state)
+            .unwrap_or_else(|| twitch::twitch_status(&state.twitch.login())),
+        (Method::Put, "/api/twitch/logout", _) => check_write_request(request, state)
+            .unwrap_or_else(|| twitch::twitch_status(&state.twitch.logout())),
+        (Method::Put, "/api/alerts/test", _) => check_write_request(request, state)
+            .unwrap_or_else(|| alerts::send_test_alert(request, state)),
+        (Method::Get, "/api/update", _) => Response::json(200, &state.update.status()),
+        (Method::Get, "/api/alerts/control", _) => {
+            Response::json(200, &state.alert_control.status())
+        }
+        (Method::Put, "/api/alerts/control", _) => check_write_request(request, state)
+            .unwrap_or_else(|| alerts::control_alerts(request, state)),
+        (Method::Get, "/api/language", _) => language::language_status(state),
+        (Method::Put, "/api/language", _) => check_write_request(request, state)
+            .unwrap_or_else(|| language::set_language(request, state)),
+        (Method::Get, "/api/stats", _) => Response::json(200, &state.stats.snapshot()),
+        (Method::Get, "/api/tts/voices", _) => {
+            Response::json(200, &serde_json::json!(tts::voices()))
+        }
+        (Method::Put, "/api/tts", _) => {
+            check_write_request(request, state).unwrap_or_else(|| speech::speak(request))
+        }
+        (Method::Get, "/api/media", _) => media::list_media(state),
+        (Method::Put, "/api/media", _) => media::upload_media(request, state),
+        (Method::Delete, _, _) if path.starts_with("/api/media/") => {
+            media::delete_media(request, state, &path["/api/media/".len()..])
+        }
+        (Method::Get, _, None) if path.starts_with("/media/") => {
+            media::serve_media(state, &path["/media/".len()..])
+        }
+        (Method::Get, _, Some(id)) => settings::get_overlay_settings(state, id),
+        (Method::Put, _, Some(id)) => settings::put_overlay_settings(request, state, id),
+        (Method::Get, _, None) if path.starts_with("/api/twitch/") => {
+            twitch::twitch_data(state, path)
+        }
+        (Method::Get, _, None) if path.starts_with("/api/") => Response::text(404, "Not found"),
+        (Method::Get, _, None) => static_files::serve_static(&state.web_root, path),
+        _ => Response::text(405, "Method not allowed"),
+    };
+    Outcome::Reply(response)
+}
+
+fn is_local_origin(value: Option<&str>, port: u16, scheme: &str) -> bool {
+    value.is_some_and(|value| {
+        let value = value.to_ascii_lowercase();
+        value == format!("{scheme}127.0.0.1:{port}") || value == format!("{scheme}localhost:{port}")
+    })
+}
+
+fn overlay_settings_id(path: &str) -> Option<&str> {
+    let id = path
+        .strip_prefix("/api/overlays/")?
+        .strip_suffix("/settings")?;
+    let is_valid = !id.is_empty()
+        && id.len() <= MAX_OVERLAY_ID_LENGTH
+        && id
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-');
+    is_valid.then_some(id)
+}
+
+// Helpers
+fn check_write_request(request: &Request, state: &AppState) -> Option<Response> {
+    if !is_local_origin(request.header("origin"), state.port, "http://") {
+        return Some(Response::text(403, "Forbidden"));
+    }
+    if !request
+        .header("content-type")
+        .is_some_and(|value| value.starts_with("application/json"))
+    {
+        return Some(Response::text(415, "Expected application/json"));
+    }
+    None
+}
+
+fn decode_component(value: &str) -> String {
+    percent_decode_str(value).decode_utf8_lossy().into_owned()
+}
+
+fn lock(config: &Mutex<Config>) -> std::sync::MutexGuard<'_, Config> {
+    config
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}

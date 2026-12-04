@@ -1,11 +1,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 
-use crate::twitch::http::TwitchHttp;
+use crate::clock;
+use crate::http_client::HttpClient;
 
 // Constants
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
@@ -22,7 +22,7 @@ struct Release {
 }
 
 pub struct UpdateChecker {
-    http: Arc<dyn TwitchHttp>,
+    http: Arc<dyn HttpClient>,
     path: PathBuf,
     current: String,
     lock: Mutex<()>,
@@ -30,7 +30,7 @@ pub struct UpdateChecker {
 
 // Checker
 impl UpdateChecker {
-    pub fn new(http: Arc<dyn TwitchHttp>, config_dir: &Path, current: &str) -> Self {
+    pub fn new(http: Arc<dyn HttpClient>, config_dir: &Path, current: &str) -> Self {
         Self {
             http,
             path: config_dir.join(STATE_FILE),
@@ -41,9 +41,7 @@ impl UpdateChecker {
 
     pub fn status(&self) -> Value {
         let _guard = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |duration| duration.as_secs());
+        let now = clock::unix_seconds();
         let stored = fs::read_to_string(&self.path)
             .ok()
             .and_then(|content| serde_json::from_str::<Value>(&content).ok())

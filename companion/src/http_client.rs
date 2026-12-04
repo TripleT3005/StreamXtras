@@ -10,7 +10,7 @@ pub struct HttpResponse {
     pub body: String,
 }
 
-pub trait TwitchHttp: Send + Sync {
+pub trait HttpClient: Send + Sync {
     fn post_form(&self, url: &str, form: &[(&str, &str)]) -> Result<HttpResponse, String>;
     fn get(&self, url: &str, headers: &[(&str, &str)]) -> Result<HttpResponse, String>;
     fn post_json(
@@ -38,7 +38,7 @@ impl UreqHttp {
     }
 }
 
-impl TwitchHttp for UreqHttp {
+impl HttpClient for UreqHttp {
     fn post_form(&self, url: &str, form: &[(&str, &str)]) -> Result<HttpResponse, String> {
         let response = self
             .agent
