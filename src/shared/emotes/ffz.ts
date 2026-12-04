@@ -3,7 +3,7 @@ import { asArray, asString, isRecord } from "../json.ts";
 import type { Emote, EmoteProvider } from "./emote.ts";
 
 // Constants
-const apiBaseUrl = "https://api.frankerfacez.com/v1";
+export const ffzApiUrl = "https://api.frankerfacez.com/v1";
 const preferredSizes = ["2", "1", "4"];
 
 // Parsing
@@ -60,10 +60,10 @@ export const ffzProvider: EmoteProvider = {
   name: "ffz",
 
   async loadGlobal(): Promise<readonly Emote[]> {
-    return parseFfzGlobal(await fetchJson(`${apiBaseUrl}/set/global`));
+    return parseFfzGlobal(await fetchJson(`${ffzApiUrl}/set/global`));
   },
 
   async loadChannel(channelId: string): Promise<readonly Emote[]> {
-    return parseFfzRoom(await fetchJson(`${apiBaseUrl}/room/id/${encodeURIComponent(channelId)}`));
+    return parseFfzRoom(await fetchJson(`${ffzApiUrl}/room/id/${encodeURIComponent(channelId)}`));
   },
 };

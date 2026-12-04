@@ -3,7 +3,7 @@ import { asArray, asNumber, asString, isRecord } from "../json.ts";
 import type { Emote, EmoteProvider } from "./emote.ts";
 
 // Constants
-const apiBaseUrl = "https://7tv.io/v3";
+export const sevenTvApiUrl = "https://7tv.io/v3";
 const activeZeroWidthFlag = 1;
 const emoteZeroWidthFlag = 1 << 8;
 const preferredFiles = ["2x.webp", "1x.webp"];
@@ -42,11 +42,11 @@ export const sevenTvProvider: EmoteProvider = {
   name: "7tv",
 
   async loadGlobal(): Promise<readonly Emote[]> {
-    return parseSevenTvEmoteSet(await fetchJson(`${apiBaseUrl}/emote-sets/global`));
+    return parseSevenTvEmoteSet(await fetchJson(`${sevenTvApiUrl}/emote-sets/global`));
   },
 
   async loadChannel(channelId: string): Promise<readonly Emote[]> {
-    const data = await fetchJson(`${apiBaseUrl}/users/twitch/${encodeURIComponent(channelId)}`);
+    const data = await fetchJson(`${sevenTvApiUrl}/users/twitch/${encodeURIComponent(channelId)}`);
     return parseSevenTvEmoteSet(isRecord(data) ? data["emote_set"] : null);
   },
 };

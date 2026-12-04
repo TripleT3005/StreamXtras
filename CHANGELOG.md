@@ -14,6 +14,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Changed
 - The Linux packages and the Linux archive run on older distributions too (glibc 2.35 or newer, e.g. Ubuntu 22.04, Debian 12, Fedora 36); the `.deb` takes its library dependencies from the program.
 - The setup shows the version without a fourth digit in its file properties.
+- The diagnostics page checks 7TV, BetterTTV and FrankerFaceZ with the same code as the overlays and counts the global emotes they actually show, without modifiers and hidden emotes.
 
 #### Fixed
 - StreamXtras appears only once in the Linux application menu.
@@ -29,6 +30,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Linux-Pakete und Linux-Archiv laufen auch auf älteren Distributionen (glibc 2.35 oder neuer, z. B. Ubuntu 22.04, Debian 12, Fedora 36); das `.deb` übernimmt seine Bibliotheksabhängigkeiten aus dem Programm.
 - Das Setup zeigt in seinen Dateieigenschaften die Version ohne vierte Stelle.
+- Die Diagnoseseite prüft 7TV, BetterTTV und FrankerFaceZ mit demselben Code wie die Overlays und zählt die globalen Emotes, die dort tatsächlich erscheinen, ohne Modifier und versteckte Emotes.
 
 #### Behoben
 - StreamXtras erscheint im Linux-Anwendungsmenü nur noch einmal.
