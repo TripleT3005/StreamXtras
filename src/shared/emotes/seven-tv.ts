@@ -21,8 +21,7 @@ export function parseSevenTvEmoteSet(data: unknown): Emote[] {
     if (name === null || url === null) {
       return [];
     }
-    const zeroWidth =
-      (asNumber(entry["flags"], 0) & activeZeroWidthFlag) !== 0 || (asNumber(emoteData["flags"], 0) & emoteZeroWidthFlag) !== 0;
+    const zeroWidth = (asNumber(entry["flags"], 0) & activeZeroWidthFlag) !== 0 || (asNumber(emoteData["flags"], 0) & emoteZeroWidthFlag) !== 0;
     return [{ name, provider: "7tv", url, zeroWidth }];
   });
 }

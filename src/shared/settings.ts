@@ -1,4 +1,4 @@
-import { readBoolean, readColor, readInteger, readMediaReference, readString, readStringList, type ConfigSource } from "./config.ts";
+import { type ConfigSource, readBoolean, readColor, readInteger, readMediaReference, readString, readStringList } from "./config.ts";
 import { isRecord } from "./json.ts";
 
 // Types
@@ -210,9 +210,10 @@ export function listSetting<S extends SettingsSchema>(
 }
 
 export function prefixed<P extends string, S extends SettingsSchema>(prefix: P, schema: S): Prefixed<P, S> {
-  return Object.fromEntries(
-    Object.entries(schema).map(([key, setting]) => [`${prefix}${key.charAt(0).toUpperCase()}${key.slice(1)}`, setting]),
-  ) as Prefixed<P, S>;
+  return Object.fromEntries(Object.entries(schema).map(([key, setting]) => [`${prefix}${key.charAt(0).toUpperCase()}${key.slice(1)}`, setting])) as Prefixed<
+    P,
+    S
+  >;
 }
 
 // Reading

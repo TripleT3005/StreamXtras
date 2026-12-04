@@ -40,11 +40,7 @@ export class BadgeLibrary implements BadgeResolver {
 
   resolve(badge: ChatBadge, channelId: string | null): ResolvedBadge | null {
     const channelSets = channelId === null ? undefined : this.#sets.get(channelId);
-    return (
-      channelSets?.get(badge.set)?.get(badge.version) ??
-      this.#sets.get("global")?.get(badge.set)?.get(badge.version) ??
-      builtInBadge(badge)
-    );
+    return channelSets?.get(badge.set)?.get(badge.version) ?? this.#sets.get("global")?.get(badge.set)?.get(badge.version) ?? builtInBadge(badge);
   }
 
   async #request(key: string, url: string): Promise<void> {

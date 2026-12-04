@@ -1,7 +1,7 @@
-import { isVideoReference, mediaUrl } from "../../shared/config.ts";
-import { applyAppearance } from "../../shared/appearance.ts";
 import { formatAlertText, type OverlayAlert } from "../../shared/alerts.ts";
-import { alertSpeech, alertStyle, type AlertboxConfig, type AlertStyle } from "./alertbox-config.ts";
+import { applyAppearance } from "../../shared/appearance.ts";
+import { isVideoReference, mediaUrl } from "../../shared/config.ts";
+import { type AlertboxConfig, type AlertStyle, alertSpeech, alertStyle } from "./alertbox-config.ts";
 
 // Constants
 const leaveDurationMs = 500;
@@ -54,9 +54,7 @@ export async function showAlert(container: HTMLElement, alert: OverlayAlert, con
   const speech = alertSpeech(config, alert, style.text);
   const spoken = speech === "" ? Promise.resolve() : speak(speech, config, sound, signal);
   const video = visual instanceof HTMLVideoElement ? visual : null;
-  const shown = visibleDuration(style.durationMs, video).then((visibleMs) =>
-    Promise.all([wait(visibleMs - (performance.now() - startedAt)), spoken]),
-  );
+  const shown = visibleDuration(style.durationMs, video).then((visibleMs) => Promise.all([wait(visibleMs - (performance.now() - startedAt)), spoken]));
   await Promise.race([shown, aborted(signal)]);
   if (signal.aborted) {
     sound?.pause();

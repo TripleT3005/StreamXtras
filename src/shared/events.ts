@@ -63,12 +63,7 @@ export interface ConnectionStateEvent {
   readonly state: ConnectionState;
 }
 
-export type OverlayEvent =
-  | ChatMessageEvent
-  | ChatDeleteEvent
-  | ChatClearEvent
-  | ChannelJoinedEvent
-  | ConnectionStateEvent;
+export type OverlayEvent = ChatMessageEvent | ChatDeleteEvent | ChatClearEvent | ChannelJoinedEvent | ConnectionStateEvent;
 
 export type OverlayEventListener = (event: OverlayEvent) => void;
 

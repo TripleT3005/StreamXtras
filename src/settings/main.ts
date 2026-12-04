@@ -1,14 +1,14 @@
-import { subTiers, tierLabel, type AlertType } from "../shared/alerts.ts";
 import { alertboxOverlayId, alertboxSettings, alertTypeDefinitions, alertTypeForSection } from "../overlays/alertbox/alertbox-config.ts";
 import { chatboxOverlayId, chatboxSettings } from "../overlays/chatbox/chatbox-config.ts";
 import { goalKindForSection, goalOverlayId, goalSettings } from "../overlays/goal/goal-config.ts";
 import { recentOverlayId, recentSettings, recentTypeForSection } from "../overlays/recent/recent-config.ts";
 import { topEmotesOverlayId, topEmotesSettings } from "../overlays/topemotes/topemotes-config.ts";
-import { loadLanguage, saveLanguage, t, translatePage, type LanguageStatus } from "../shared/i18n.ts";
-import { generalSection } from "../shared/settings.ts";
-import { fetchAlertControl, sendAlertAction, subscribeToAlertControl, type AlertAction, type AlertControlStatus } from "../shared/alert-control.ts";
+import { type AlertAction, type AlertControlStatus, fetchAlertControl, sendAlertAction, subscribeToAlertControl } from "../shared/alert-control.ts";
+import { type AlertType, subTiers, tierLabel } from "../shared/alerts.ts";
+import { type LanguageStatus, loadLanguage, saveLanguage, t, translatePage } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewAlertMessage } from "../shared/preview-messages.ts";
+import { generalSection } from "../shared/settings.ts";
 import { normalizeChannel } from "../shared/twitch/twitch-chat-source.ts";
 import { button } from "./elements.ts";
 import { MediaLibrary } from "./media-library.ts";
@@ -249,9 +249,7 @@ async function setupAlertboxEditor(media: MediaLibrary): Promise<void> {
       body: JSON.stringify(testAlert()),
     }).then(
       (response) =>
-        response.ok
-          ? editor.showStatus("ok", t("test.sent"))
-          : editor.showStatus("error", t("test.failed", { error: `HTTP ${response.status}` })),
+        response.ok ? editor.showStatus("ok", t("test.sent")) : editor.showStatus("error", t("test.failed", { error: `HTTP ${response.status}` })),
       (error: unknown) => editor.showStatus("error", t("test.failed", { error: error instanceof Error ? error.message : String(error) })),
     );
   });
@@ -394,13 +392,7 @@ async function start(): Promise<void> {
   void showUpdate();
   const media = new MediaLibrary();
   await media.refresh().catch(() => undefined);
-  await Promise.all([
-    setupChatboxEditor(media),
-    setupAlertboxEditor(media),
-    setupGoalsEditor(media),
-    setupRecentEditor(media),
-    setupTopEmotesEditor(media),
-  ]);
+  await Promise.all([setupChatboxEditor(media), setupAlertboxEditor(media), setupGoalsEditor(media), setupRecentEditor(media), setupTopEmotesEditor(media)]);
   fillOwnChannel();
 }
 

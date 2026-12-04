@@ -10,8 +10,8 @@ import { isRecord } from "../../shared/json.ts";
 import { onPreviewMessage, previewSettingsMessage, reportPreviewOverflow } from "../../shared/preview-messages.ts";
 import { hasStructuralChange } from "../../shared/settings.ts";
 import { normalizeChannel, TwitchChatSource } from "../../shared/twitch/twitch-chat-source.ts";
-import { EmoteCounter, type EmoteCount } from "./emote-counter.ts";
-import { readTopEmotesConfig, topEmotesOverlayId, topEmotesSettings, type TopEmotesConfig } from "./topemotes-config.ts";
+import { type EmoteCount, EmoteCounter } from "./emote-counter.ts";
+import { readTopEmotesConfig, type TopEmotesConfig, topEmotesOverlayId, topEmotesSettings } from "./topemotes-config.ts";
 
 // Constants
 const renderIntervalMs = 2000;

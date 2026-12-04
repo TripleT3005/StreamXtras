@@ -8,9 +8,12 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
+    "check": "biome ci --error-on-warnings",
+    "format": "biome check --write",
     "test": "tsc -p tests && node --test \"tests/**/*.test.ts\""
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "typescript": "^7.0.2"
   }
 }

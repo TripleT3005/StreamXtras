@@ -11,10 +11,7 @@ const levelUpNotes = [523.25, 659.25, 783.99, 1046.5];
 
 // Sounds
 const sounds = {
-  chime: () =>
-    render(0.95, (time) =>
-      note(time, 0, 1318.5, 0.45) + note(time, 0.12, 1975.5, 0.55),
-    ),
+  chime: () => render(0.95, (time) => note(time, 0, 1318.5, 0.45) + note(time, 0.12, 1975.5, 0.55)),
   pop: () =>
     render(0.22, (time) => {
       const frequency = 520 + 900 * Math.min(1, time / 0.06);
@@ -23,14 +20,12 @@ const sounds = {
   bell: () =>
     render(1.6, (time) =>
       [1, 2.01, 2.76, 5.4].reduce(
-        (sum, ratio, index) => sum + Math.sin(2 * Math.PI * 880 * ratio * time) * Math.exp(-time * (2.2 + index * 1.6)) / (index + 1),
+        (sum, ratio, index) => sum + (Math.sin(2 * Math.PI * 880 * ratio * time) * Math.exp(-time * (2.2 + index * 1.6))) / (index + 1),
         0,
       ),
     ),
-  coin: () =>
-    render(0.6, (time) => voice(time, 0, 0.08, 988, square, 0.05) + voice(time, 0.08, 0.5, 1318.5, square, 0.22)),
-  "level-up": () =>
-    render(0.75, (time) => levelUpNotes.reduce((sum, frequency, index) => sum + voice(time, index * 0.09, 0.4, frequency, triangle, 0.14), 0)),
+  coin: () => render(0.6, (time) => voice(time, 0, 0.08, 988, square, 0.05) + voice(time, 0.08, 0.5, 1318.5, square, 0.22)),
+  "level-up": () => render(0.75, (time) => levelUpNotes.reduce((sum, frequency, index) => sum + voice(time, index * 0.09, 0.4, frequency, triangle, 0.14), 0)),
   fanfare: () =>
     render(1.2, (time) =>
       [
@@ -43,8 +38,7 @@ const sounds = {
         0,
       ),
     ),
-  sparkle: () =>
-    render(1, (time) => sparkleNotes.reduce((sum, frequency, index) => sum + voice(time, index * 0.06, 0.6, frequency, Math.sin, 0.12), 0)),
+  sparkle: () => render(1, (time) => sparkleNotes.reduce((sum, frequency, index) => sum + voice(time, index * 0.06, 0.6, frequency, Math.sin, 0.12), 0)),
   whoosh: () => {
     const random = seededRandom(7);
     const count = Math.round(0.75 * sampleRate);
@@ -62,8 +56,7 @@ const sounds = {
     }
     return normalize(samples);
   },
-  bubble: () =>
-    render(0.32, (time) => glide(time, 0, 0.12, 300, 700) + 0.8 * glide(time, 0.13, 0.15, 450, 1000)),
+  bubble: () => render(0.32, (time) => glide(time, 0, 0.12, 300, 700) + 0.8 * glide(time, 0.13, 0.15, 450, 1000)),
   "drum-hit": () => {
     const random = seededRandom(11);
     return render(0.5, (time) => {
@@ -126,7 +119,7 @@ function note(time, start, frequency, decay) {
   }
   const attack = Math.min(1, local / 0.005);
   const tone = Math.sin(2 * Math.PI * frequency * local) + 0.25 * Math.sin(4 * Math.PI * frequency * local);
-  return attack * tone * Math.exp(-local / decay * 4);
+  return attack * tone * Math.exp((-local / decay) * 4);
 }
 
 // Rendering
@@ -161,7 +154,9 @@ function toWav(samples) {
   buffer.writeUInt16LE(16, 34);
   buffer.write("data", 36);
   buffer.writeUInt32LE(dataSize, 40);
-  samples.forEach((value, index) => buffer.writeInt16LE(Math.round(value * 32_767), 44 + index * 2));
+  for (const [index, value] of samples.entries()) {
+    buffer.writeInt16LE(Math.round(value * 32_767), 44 + index * 2);
+  }
   return buffer;
 }
 

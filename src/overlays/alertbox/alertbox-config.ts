@@ -1,21 +1,21 @@
+import { type AlertType, type OverlayAlert, plainAlertText, type SubTier, subTiers, tierLabel } from "../../shared/alerts.ts";
 import { appearanceSettings, sizeSettings } from "../../shared/appearance.ts";
 import type { ConfigSource } from "../../shared/config.ts";
 import {
   booleanSetting,
-  generalSection,
   choiceSetting,
+  generalSection,
   listSetting,
   mediaSetting,
   multiChoiceSetting,
   numberSetting,
   prefixed,
   readSettings,
-  textSetting,
   type SettingOption,
   type SettingsSchema,
   type SettingsValues,
+  textSetting,
 } from "../../shared/settings.ts";
-import { plainAlertText, subTiers, tierLabel, type AlertType, type OverlayAlert, type SubTier } from "../../shared/alerts.ts";
 
 // Types
 interface AlertTypeDefinition {
@@ -253,8 +253,26 @@ export const alertboxSettings = {
       { value: "slide", label: "setting.animation.slide" },
     ],
   }),
-  imageSize: numberSetting({ label: "alertbox.image_size", group: "group.appearance", section: generalSection, default: 160, min: 40, max: 600, step: 10, unit: "px" }),
-  videoWidth: numberSetting({ label: "alertbox.video_width", group: "group.appearance", section: generalSection, default: 480, min: 100, max: 1920, step: 10, unit: "px" }),
+  imageSize: numberSetting({
+    label: "alertbox.image_size",
+    group: "group.appearance",
+    section: generalSection,
+    default: 160,
+    min: 40,
+    max: 600,
+    step: 10,
+    unit: "px",
+  }),
+  videoWidth: numberSetting({
+    label: "alertbox.video_width",
+    group: "group.appearance",
+    section: generalSection,
+    default: 480,
+    min: 100,
+    max: 1920,
+    step: 10,
+    unit: "px",
+  }),
   ...appearanceSettings(generalSection, 36),
 
   ttsVoice: textSetting({

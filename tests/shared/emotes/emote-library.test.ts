@@ -7,12 +7,7 @@ function emote(name: string, provider: ThirdPartyEmoteProviderName, tag: string)
   return { name, provider, url: `${provider}/${tag}`, zeroWidth: false };
 }
 
-function fakeProvider(
-  name: ThirdPartyEmoteProviderName,
-  global: readonly Emote[],
-  channel: readonly Emote[] | Error,
-  calls: string[] = [],
-): EmoteProvider {
+function fakeProvider(name: ThirdPartyEmoteProviderName, global: readonly Emote[], channel: readonly Emote[] | Error, calls: string[] = []): EmoteProvider {
   return {
     name,
     async loadGlobal() {

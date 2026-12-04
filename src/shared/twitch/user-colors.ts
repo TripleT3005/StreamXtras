@@ -1,4 +1,4 @@
-import { contrastRatio, labToRgb, parseHexColor, rgbToLab, toHexColor, type Rgb } from "../colors.ts";
+import { contrastRatio, labToRgb, parseHexColor, type Rgb, rgbToLab, toHexColor } from "../colors.ts";
 
 // Constants
 export const defaultUserColors: readonly string[] = [

@@ -1,17 +1,17 @@
 import type { EmoteLookup } from "../../shared/emotes/emote.ts";
 import { buildFragments } from "../../shared/emotes/fragments.ts";
 import type { AnnouncementColor, ChatBadge, ChatMessageEvent, EmotePlacement } from "../../shared/events.ts";
-import { onPreviewMessage, previewSettingsMessage } from "../../shared/preview-messages.ts";
 import { isRecord } from "../../shared/json.ts";
+import { onPreviewMessage, previewSettingsMessage } from "../../shared/preview-messages.ts";
 import { hasStructuralChange } from "../../shared/settings.ts";
-import { normalizeChannel } from "../../shared/twitch/twitch-chat-source.ts";
-import { Chatbox } from "./chatbox.ts";
-import { chatboxSettings, missingChannelMessage, readChatboxConfig, type ChatboxConfig } from "./chatbox-config.ts";
-import { applyChatboxStyle } from "./chatbox-style.ts";
-import { ChatList } from "./chat-list.ts";
 import { BadgeLibrary } from "../../shared/twitch/badge-library.ts";
+import { normalizeChannel } from "../../shared/twitch/twitch-chat-source.ts";
 import { createChatFilter } from "./chat-filter.ts";
-import { renderMessage, type MessageContext } from "./message-view.ts";
+import { ChatList } from "./chat-list.ts";
+import { Chatbox } from "./chatbox.ts";
+import { type ChatboxConfig, chatboxSettings, missingChannelMessage, readChatboxConfig } from "./chatbox-config.ts";
+import { applyChatboxStyle } from "./chatbox-style.ts";
+import { type MessageContext, renderMessage } from "./message-view.ts";
 
 // Types
 interface DemoMessage {
@@ -36,12 +36,32 @@ const demoContext: MessageContext = { badges: demoBadges, thirdPartyBadges: null
 
 const demoMessages: readonly DemoMessage[] = [
   { name: "StreamerName", color: "#9146FF", badges: ["broadcaster/1"], text: "Welcome to the stream Kappa", emotes: [{ id: "25", start: 22, end: 26 }] },
-  { name: "ModeratorName", color: "#1E90FF", badges: ["moderator/1", "subscriber/12"], text: "Remember to stay friendly in chat <3", emotes: [{ id: "9", start: 34, end: 35 }] },
-  { name: "dark_blue_viewer", color: "#0000FF", badges: ["subscriber/3", "premium/1"], text: "Dark colors are lightened when readable name colors are enabled" },
+  {
+    name: "ModeratorName",
+    color: "#1E90FF",
+    badges: ["moderator/1", "subscriber/12"],
+    text: "Remember to stay friendly in chat <3",
+    emotes: [{ id: "9", start: 34, end: 35 }],
+  },
+  {
+    name: "dark_blue_viewer",
+    color: "#0000FF",
+    badges: ["subscriber/3", "premium/1"],
+    text: "Dark colors are lightened when readable name colors are enabled",
+  },
   { name: "NewViewer", color: null, badges: [], text: "hello everyone, first time here!" },
   { name: "VipName", color: "#FF69B4", badges: ["vip/1"], text: "dances happily", isAction: true },
   { name: "ModeratorName", color: "#1E90FF", badges: ["moderator/1"], text: "Giveaway starts in five minutes!", announcement: "purple" },
-  { name: "LongMessageWriter", color: "#00FF7F", badges: ["turbo/1"], text: "This is a longer message to show how text wraps inside the chat box when it does not fit into a single line Kappa Kappa", emotes: [{ id: "25", start: 108, end: 112 }, { id: "25", start: 114, end: 118 }] },
+  {
+    name: "LongMessageWriter",
+    color: "#00FF7F",
+    badges: ["turbo/1"],
+    text: "This is a longer message to show how text wraps inside the chat box when it does not fit into a single line Kappa Kappa",
+    emotes: [
+      { id: "25", start: 108, end: 112 },
+      { id: "25", start: 114, end: 118 },
+    ],
+  },
   { name: "GoldenViewer", color: "#DAA520", badges: ["founder/0"], text: "GG that was close" },
   { name: "Nightbot", color: "#7C7CE1", badges: ["moderator/1"], text: "Join the community Discord with !discord" },
 ];

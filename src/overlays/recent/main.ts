@@ -1,10 +1,10 @@
-import { formatAlertText, isAlertType, type AlertType } from "../../shared/alerts.ts";
+import { type AlertType, formatAlertText, isAlertType } from "../../shared/alerts.ts";
 import { applyAppearance } from "../../shared/appearance.ts";
 import { fetchOverlaySettings, subscribeToSettings } from "../../shared/config.ts";
 import { isRecord } from "../../shared/json.ts";
 import { onPreviewMessage, previewSettingsMessage, reportPreviewOverflow } from "../../shared/preview-messages.ts";
-import { fetchStats, parseStats, subscribeToStats, type RecentEntry, type StreamStats } from "../../shared/stats.ts";
-import { readRecentConfig, recentOverlayId, type RecentConfig } from "./recent-config.ts";
+import { fetchStats, parseStats, type RecentEntry, type StreamStats, subscribeToStats } from "../../shared/stats.ts";
+import { type RecentConfig, readRecentConfig, recentOverlayId } from "./recent-config.ts";
 
 // Constants
 const demoNames = ["NightOwl", "PixelPanda", "LunaLoops", "CaptainCozy", "ByteBard", "MossyMoss", "StarSprout", "TeaTimeTom", "QuietQuasar", "ZigZagZoe"];

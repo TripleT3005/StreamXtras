@@ -84,9 +84,7 @@ describe("FrankerFaceZ", () => {
       room: { set: 42 },
       sets: { "42": { emoticons: [{ name: "Anim", urls, animated: { "1": "//cdn.frankerfacez.com/emote/1/animated/1" } }] } },
     });
-    assert.deepEqual(emotes, [
-      { name: "Anim", provider: "ffz", url: "https://cdn.frankerfacez.com/emote/1/animated/1", zeroWidth: false },
-    ]);
+    assert.deepEqual(emotes, [{ name: "Anim", provider: "ffz", url: "https://cdn.frankerfacez.com/emote/1/animated/1", zeroWidth: false }]);
     assert.deepEqual(parseFfzRoom(null), []);
   });
 });

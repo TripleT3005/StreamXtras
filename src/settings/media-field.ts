@@ -1,6 +1,6 @@
-import type { MediaKind, MediaSetting } from "../shared/settings.ts";
 import { isVideoReference, mediaUrl } from "../shared/config.ts";
 import { t } from "../shared/i18n.ts";
+import type { MediaKind, MediaSetting } from "../shared/settings.ts";
 import { button } from "./elements.ts";
 import { createLabeledField, type Field } from "./form-fields.ts";
 import type { MediaLibrary } from "./media-library.ts";
@@ -36,9 +36,15 @@ export function createMediaField(id: string, setting: MediaSetting, media: Media
   let current = setting.default;
 
   const renderOptions = (): void => {
-    const included = optionGroup(t("form.media.included"), setting.builtIns.map((option) => new Option(t(option.label), option.value)));
+    const included = optionGroup(
+      t("form.media.included"),
+      setting.builtIns.map((option) => new Option(t(option.label), option.value)),
+    );
     const uploaded = media.files.filter((file) => shows(file.kind));
-    const own = optionGroup(t("form.media.own"), uploaded.map((file) => new Option(file.file, file.value)));
+    const own = optionGroup(
+      t("form.media.own"),
+      uploaded.map((file) => new Option(file.file, file.value)),
+    );
     const isKnown = current === "" || setting.builtIns.some((option) => option.value === current) || uploaded.some((file) => file.value === current);
     const missing = isKnown ? [] : [new Option(t("form.media.missing", { file: current }), current)];
     select.replaceChildren(new Option(t("form.media.none"), ""), included, ...(own.children.length > 0 ? [own] : []), ...missing);

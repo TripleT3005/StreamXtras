@@ -4,10 +4,7 @@ import { getGlobalBadgeUrl } from "../../../src/shared/twitch/badges.ts";
 
 describe("getGlobalBadgeUrl", () => {
   test("returns the image of known global badges for every version", () => {
-    assert.equal(
-      getGlobalBadgeUrl({ set: "moderator", version: "1" }),
-      "https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/2",
-    );
+    assert.equal(getGlobalBadgeUrl({ set: "moderator", version: "1" }), "https://static-cdn.jtvnw.net/badges/v1/3267646d-33f0-4b17-b3df-f923a41db1d0/2");
     assert.equal(getGlobalBadgeUrl({ set: "subscriber", version: "3012" }), getGlobalBadgeUrl({ set: "subscriber", version: "0" }));
   });
 

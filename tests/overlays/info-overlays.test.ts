@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { createTwitchEmote } from "../../src/shared/emotes/emote.ts";
-import type { MessageFragment } from "../../src/shared/emotes/fragments.ts";
-import { parseStats } from "../../src/shared/stats.ts";
 import { goalKindForSection, goalProgress, goalState, readGoalConfig, readGoalKind } from "../../src/overlays/goal/goal-config.ts";
 import { readRecentConfig, recentTypeForSection } from "../../src/overlays/recent/recent-config.ts";
 import { EmoteCounter } from "../../src/overlays/topemotes/emote-counter.ts";
+import { createTwitchEmote } from "../../src/shared/emotes/emote.ts";
+import type { MessageFragment } from "../../src/shared/emotes/fragments.ts";
+import { parseStats } from "../../src/shared/stats.ts";
 
 // Helpers
 function fragments(...names: string[]): MessageFragment[] {
-  return names.map((name) =>
-    name.startsWith(":") ? { kind: "text", text: name } : { kind: "emote", emote: createTwitchEmote(name, name), overlays: [] },
-  );
+  return names.map((name) => (name.startsWith(":") ? { kind: "text", text: name } : { kind: "emote", emote: createTwitchEmote(name, name), overlays: [] }));
 }
 
 // Tests

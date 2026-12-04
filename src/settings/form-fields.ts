@@ -1,5 +1,5 @@
-import type { BooleanSetting, ChoiceSetting, ColorSetting, FontSetting, MultiChoiceSetting, NumberSetting, Setting, TextSetting } from "../shared/settings.ts";
 import { t } from "../shared/i18n.ts";
+import type { BooleanSetting, ChoiceSetting, ColorSetting, FontSetting, MultiChoiceSetting, NumberSetting, Setting, TextSetting } from "../shared/settings.ts";
 
 // Types
 interface LocalFontData {
@@ -234,7 +234,10 @@ export function createColorField(id: string, setting: ColorSetting): Field {
   control.append(color, opacity, output);
   return {
     element: wrapper,
-    read: () => `${color.value}${Math.round((Number(opacity.value) / 100) * 255).toString(16).padStart(2, "0")}`,
+    read: () =>
+      `${color.value}${Math.round((Number(opacity.value) / 100) * 255)
+        .toString(16)
+        .padStart(2, "0")}`,
     write: (value) => {
       const text = typeof value === "string" && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value) ? value : setting.default;
       color.value = text.slice(0, 7);

@@ -13,9 +13,7 @@ describe("parseIrcMessage", () => {
   });
 
   test("parses tags, prefix and parameters", () => {
-    const message = parseIrcMessage(
-      "@color=#FF4500;display-name=Tester;user-id=42 :tester!tester@tester.tmi.twitch.tv PRIVMSG #channel :hello there :)",
-    );
+    const message = parseIrcMessage("@color=#FF4500;display-name=Tester;user-id=42 :tester!tester@tester.tmi.twitch.tv PRIVMSG #channel :hello there :)");
     assert.ok(message);
     assert.equal(message.command, "PRIVMSG");
     assert.equal(message.prefix, "tester!tester@tester.tmi.twitch.tv");

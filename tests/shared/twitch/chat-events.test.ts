@@ -87,10 +87,7 @@ describe("mapChatEvent", () => {
 
   test("ignores other user notices such as subscriptions", () => {
     assert.equal(map("@id=sub-1;login=fan;msg-id=resub;user-id=2 :tmi.twitch.tv USERNOTICE #channel :Great stream"), null);
-    assert.equal(
-      map("@id=sub-2;login=fan;msg-id=sharedchatnotice;source-msg-id=sub;user-id=2 :tmi.twitch.tv USERNOTICE #channel"),
-      null,
-    );
+    assert.equal(map("@id=sub-2;login=fan;msg-id=sharedchatnotice;source-msg-id=sub;user-id=2 :tmi.twitch.tv USERNOTICE #channel"), null);
   });
 
   test("prefers the source badges of shared chat messages and keeps the source channel", () => {
