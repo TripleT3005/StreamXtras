@@ -15,8 +15,11 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -38,14 +41,27 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: companion
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            companion/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('companion/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
 
       - name: Check formatting
         run: cargo fmt --check
@@ -63,3 +79,23 @@ jobs:
       - name: Check third-party licenses
         if: runner.os == 'Linux'
         run: python3 ../tools/third_party_licenses.py --rust-std --platform x86_64-pc-windows-msvc --platform x86_64-unknown-linux-gnu --platform aarch64-apple-darwin
+
+  minimum-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: companion
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the minimum Rust version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 --locked | python3 -c "import json, sys; print(json.load(sys.stdin)['packages'][0]['rust_version'])")
+          rustup toolchain install "$version" --profile minimal
+          echo "MINIMUM_RUST=$version" >> "$GITHUB_ENV"
+
+      - name: Check with the minimum Rust version
+        run: cargo "+$MINIMUM_RUST" check --all-targets --locked
