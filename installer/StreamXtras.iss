@@ -7,9 +7,11 @@
 #else
   #define NumericVersion AppVersion
 #endif
+#ifndef AppUrl
+  #error Pass the repository address from Cargo.toml with /DAppUrl=<address>
+#endif
 #define AppName "StreamXtras"
 #define AppExe "StreamXtras.exe"
-#define AppUrl "https://github.com/TripleT3005/StreamXtras"
 
 ; Setup
 [Setup]

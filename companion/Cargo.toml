@@ -5,6 +5,7 @@ edition = "2024"
 rust-version = "1.90"
 description = "Companion app for StreamXtras: serves the overlays and connects them to Twitch"
 license = "MIT"
+repository = "https://github.com/TripleT3005/StreamXtras"
 publish = false
 
 [dependencies]

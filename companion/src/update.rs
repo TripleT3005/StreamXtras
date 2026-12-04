@@ -8,9 +8,9 @@ use serde_json::{Value, json};
 use crate::twitch::http::TwitchHttp;
 
 // Constants
-const RELEASES_URL: &str =
-    "https://api.github.com/repos/TripleT3005/StreamXtras/releases?per_page=10";
-const RELEASE_PAGE_PREFIX: &str = "https://github.com/TripleT3005/StreamXtras/releases/";
+const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+const GITHUB_PREFIX: &str = "https://github.com/";
+const RELEASE_PAGE_PREFIX: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/");
 const CHECK_INTERVAL_SECONDS: u64 = 24 * 60 * 60;
 const STATE_FILE: &str = "update-check.json";
 
@@ -79,7 +79,7 @@ impl UpdateChecker {
             ("Accept", "application/vnd.github+json"),
             ("User-Agent", "StreamXtras"),
         ];
-        match self.http.get(RELEASES_URL, &headers) {
+        match self.http.get(&releases_url(), &headers) {
             Ok(response) if response.status == 200 => latest_release(&response.body),
             Ok(response) => {
                 eprintln!("Checking for updates failed: HTTP {}", response.status);
@@ -91,6 +91,14 @@ impl UpdateChecker {
             }
         }
     }
+}
+
+// Addresses
+fn releases_url() -> String {
+    let repository = REPOSITORY
+        .strip_prefix(GITHUB_PREFIX)
+        .expect("the repository in Cargo.toml is on GitHub");
+    format!("https://api.github.com/repos/{repository}/releases?per_page=10")
 }
 
 // Parsing
@@ -155,6 +163,14 @@ mod tests {
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         path
+    }
+
+    #[test]
+    fn asks_the_github_api_of_the_repository() {
+        assert_eq!(
+            releases_url(),
+            "https://api.github.com/repos/TripleT3005/StreamXtras/releases?per_page=10"
+        );
     }
 
     #[test]
