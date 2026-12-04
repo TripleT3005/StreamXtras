@@ -6,6 +6,30 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Added
+- Every release file comes with a build provenance attestation, verifiable with `gh attestation verify`.
+
+#### Changed
+- The Linux packages and the Linux archive run on older distributions too (glibc 2.35 or newer, e.g. Ubuntu 22.04, Debian 12, Fedora 36); the `.deb` takes its library dependencies from the program.
+- The setup shows the version without a fourth digit in its file properties.
+
+#### Fixed
+- StreamXtras appears only once in the Linux application menu.
+
+### Deutsch
+
+#### Neu
+- Jede Release-Datei hat einen Herkunftsnachweis, prüfbar mit `gh attestation verify`.
+
+#### Geändert
+- Linux-Pakete und Linux-Archiv laufen auch auf älteren Distributionen (glibc 2.35 oder neuer, z. B. Ubuntu 22.04, Debian 12, Fedora 36); das `.deb` übernimmt seine Bibliotheksabhängigkeiten aus dem Programm.
+- Das Setup zeigt in seinen Dateieigenschaften die Version ohne vierte Stelle.
+
+#### Behoben
+- StreamXtras erscheint im Linux-Anwendungsmenü nur noch einmal.
+
 ## [1.4.2] – 2026-11-24
 
 ### English
