@@ -7,7 +7,7 @@ Depends: LINKED_LIBRARIES
 Recommends: espeak-ng
 Section: video
 Priority: optional
-Homepage: https://github.com/TripleT3005/StreamXtras
+Homepage: APP_URL
 Description: Self-hosted chat box, alerts and more for OBS
  A small companion app runs in the system tray, serves stream overlays
  (chat box, alerts, goals, recent events, top emotes) and a settings page

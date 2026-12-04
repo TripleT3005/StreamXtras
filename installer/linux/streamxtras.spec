@@ -5,7 +5,7 @@ Version: APP_VERSION
 Release: 1
 Summary: Self-hosted chat box, alerts and more for OBS
 License: MIT
-URL: https://github.com/TripleT3005/StreamXtras
+URL: APP_URL
 Recommends: espeak-ng
 
 %description

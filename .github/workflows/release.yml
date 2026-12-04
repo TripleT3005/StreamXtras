@@ -44,7 +44,7 @@ jobs:
 
       - name: Check versions of all package files
         working-directory: companion
-        run: cargo test --locked release_check
+        run: cargo test --locked --test version
 
       - name: Check dependency updates in changelog
         if: steps.version.outputs.exists == 'false'
@@ -120,6 +120,13 @@ jobs:
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable
 
+      - name: Read repository address
+        run: |
+          python=python3
+          command -v python3 > /dev/null || python=python
+          address=$(cargo metadata --manifest-path companion/Cargo.toml --no-deps --format-version 1 --locked | "$python" -c "import json, sys; print(json.load(sys.stdin)['packages'][0]['repository'])")
+          echo "REPOSITORY_URL=$address" >> "$GITHUB_ENV"
+
       - name: Build companion
         working-directory: companion
         env:
@@ -188,7 +195,9 @@ jobs:
             install -D -m 644 "assets/icons/icon-$size.png" "$stage/usr/share/icons/hicolor/${size}x${size}/apps/streamxtras.png"
           done
           install -D -m 644 assets/icons/icon.svg "$stage/usr/share/icons/hicolor/scalable/apps/streamxtras.svg"
-          install -m 644 LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md installer/linux/copyright "$stage/usr/share/doc/streamxtras/"
+          install -m 644 LICENSE THIRD-PARTY-LICENSES.txt README.md CHANGELOG.md "$stage/usr/share/doc/streamxtras/"
+          sed "s|APP_URL|$REPOSITORY_URL|" installer/linux/copyright > "$stage/usr/share/doc/streamxtras/copyright"
+          chmod 644 "$stage/usr/share/doc/streamxtras/copyright"
           desktop-file-validate "$stage/usr/share/applications/streamxtras.desktop"
 
       - name: Package Linux packages
@@ -201,6 +210,7 @@ jobs:
           stage: companion/target/linux-package/root
           control: installer/linux/control
           spec: installer/linux/streamxtras.spec
+          replacements: APP_URL=${{ env.REPOSITORY_URL }}
           linked-binaries: usr/bin/streamxtras
           glibc-max: ${{ env.GLIBC_MAX }}
           check-files: companion/target/release/streamxtras
@@ -284,6 +294,7 @@ jobs:
         with:
           script: installer/StreamXtras.iss
           version: ${{ env.VERSION }}
+          defines: AppUrl=${{ env.REPOSITORY_URL }}
           check-files: |
             dist/StreamXtras-${{ env.VERSION }}-windows-x64-setup.exe
             companion/target/release/streamxtras.exe
