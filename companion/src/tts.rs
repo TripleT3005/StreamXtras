@@ -72,7 +72,7 @@ mod platform {
                 voices
                     .into_iter()
                     .filter_map(|voice| voice.DisplayName().ok())
-                    .map(|name| name.to_string())
+                    .map(|name| name.to_string_lossy())
                     .collect()
             })
             .unwrap_or_default()
