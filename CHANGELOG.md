@@ -18,6 +18,9 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Fixed
 - StreamXtras appears only once in the Linux application menu.
 
+#### Security
+- The companion app reads requests with the widely used `httparse` parser and rejects requests with a repeated `Host`, `Origin`, `Content-Type` or `Content-Length` header or a chunked body.
+
 ### Deutsch
 
 #### Neu
@@ -29,6 +32,9 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 #### Behoben
 - StreamXtras erscheint im Linux-Anwendungsmenü nur noch einmal.
+
+#### Sicherheit
+- Die Companion-App liest Anfragen mit dem verbreiteten Parser `httparse` und lehnt Anfragen mit doppeltem `Host`-, `Origin`-, `Content-Type`- oder `Content-Length`-Header oder mit Chunked-Body ab.
 
 ## [1.4.2] – 2026-11-24
 
