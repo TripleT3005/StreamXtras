@@ -1,4 +1,5 @@
 import { subscribeToCompanionEvent } from "./companion-events.ts";
+import { getLocalJson, putJson } from "./http.ts";
 import { isRecord } from "./json.ts";
 
 // Types
@@ -13,8 +14,7 @@ export async function loadOverlaySettings(overlayId: string, search: string): Pr
 
 export async function fetchOverlaySettings(overlayId: string): Promise<ConfigSource> {
   try {
-    const response = await fetch(settingsUrl(overlayId), { cache: "no-store" });
-    const data: unknown = response.ok ? await response.json() : null;
+    const data = await getLocalJson(settingsUrl(overlayId));
     return isRecord(data) ? data : {};
   } catch (error: unknown) {
     console.error(`Loading the settings of ${overlayId} failed`, error);
@@ -23,14 +23,7 @@ export async function fetchOverlaySettings(overlayId: string): Promise<ConfigSou
 }
 
 export async function saveOverlaySettings(overlayId: string, settings: ConfigSource): Promise<void> {
-  const response = await fetch(settingsUrl(overlayId), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(settings),
-  });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  await putJson(settingsUrl(overlayId), settings);
 }
 
 export function subscribeToSettings(overlayId: string, listener: (settings: ConfigSource) => void): () => void {

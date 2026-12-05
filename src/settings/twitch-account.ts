@@ -1,4 +1,5 @@
 import { subscribeToCompanionEvent } from "../shared/companion-events.ts";
+import { getLocalJson, putJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { button } from "./elements.ts";
@@ -35,19 +36,11 @@ function parseStatus(data: unknown): TwitchStatus | null {
 
 // Requests
 async function fetchStatus(): Promise<TwitchStatus | null> {
-  const response = await fetch("/api/twitch", { cache: "no-store" });
-  return parseStatus(await response.json());
+  return parseStatus(await getLocalJson("/api/twitch"));
 }
 
 async function sendCommand(command: "login" | "logout"): Promise<TwitchStatus | null> {
-  const response = await fetch(`/api/twitch/${command}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  const response = await putJson(`/api/twitch/${command}`, {});
   return parseStatus(await response.json());
 }
 
