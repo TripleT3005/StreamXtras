@@ -64,7 +64,6 @@ pub struct EventSubClient {
     url: String,
 }
 
-// Alerts
 // Parsing
 pub fn parse_message(text: &str) -> Result<EventSubMessage, String> {
     let envelope: Envelope = serde_json::from_str(text).map_err(|error| error.to_string())?;

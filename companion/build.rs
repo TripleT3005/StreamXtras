@@ -53,7 +53,7 @@ fn main() {
     fs::write(&path, resources()).expect("writing the resource file failed");
     println!("cargo:rustc-link-arg-bins={}", path.display());
     // LOAD_LIBRARY_SEARCH_SYSTEM32: resolve imports that are not KnownDLLs (e.g. comctl32,
-    // bcrypt, vcruntime140) only from System32, never from the program folder.
+    // bcrypt) only from System32, never from the program folder.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
 }
 

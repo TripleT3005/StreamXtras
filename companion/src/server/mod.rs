@@ -96,7 +96,7 @@ fn set_timeouts(stream: &TcpStream) {
 }
 
 fn body_limit(path: &str) -> usize {
-    if path == "/api/media" {
+    if path == MEDIA_UPLOAD_PATH {
         http::MAX_UPLOAD_BYTES
     } else {
         http::MAX_BODY_BYTES
