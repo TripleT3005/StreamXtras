@@ -1,3 +1,4 @@
+import { getLocalJson, putJson } from "./http.ts";
 import { isRecord } from "./json.ts";
 
 // Types
@@ -60,8 +61,7 @@ export function parseLanguageFile(content: string): Map<string, string> {
 // Loading
 export async function loadLanguage(): Promise<LanguageStatus | null> {
   try {
-    const response = await fetch("/api/language", { cache: "no-store" });
-    const status = parseStatus(response.ok ? await response.json() : null);
+    const status = parseStatus(await getLocalJson("/api/language"));
     if (status !== null) {
       document.documentElement.lang = status.code;
       document.documentElement.dir = status.direction;
@@ -80,14 +80,7 @@ export async function loadLanguage(): Promise<LanguageStatus | null> {
 }
 
 export async function saveLanguage(code: string | null): Promise<void> {
-  const response = await fetch("/api/language", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ language: code }),
-  });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
-  }
+  await putJson("/api/language", { language: code });
 }
 
 function parseStatus(data: unknown): LanguageStatus | null {

@@ -1,3 +1,4 @@
+import { getLocalJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import type { BooleanSetting, ChoiceSetting, ColorSetting, FontSetting, MultiChoiceSetting, NumberSetting, Setting, TextSetting } from "../shared/settings.ts";
 
@@ -42,8 +43,7 @@ export function createTextField(id: string, setting: TextSetting): Field {
 
 async function loadSuggestions(url: string): Promise<readonly string[]> {
   try {
-    const response = await fetch(url, { cache: "no-store" });
-    const data: unknown = response.ok ? await response.json() : [];
+    const data = await getLocalJson(url);
     return Array.isArray(data) ? data.filter((item): item is string => typeof item === "string") : [];
   } catch {
     return [];

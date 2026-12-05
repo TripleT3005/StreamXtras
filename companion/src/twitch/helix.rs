@@ -174,20 +174,20 @@ impl HelixClient {
     }
 
     pub fn post(&self, path: &str, body: &str) -> Result<HttpResponse, HelixError> {
-        let response = self.request(path, Some(body))?;
+        let (response, access_token) = self.request(path, Some(body))?;
         if response.status == 401 {
-            self.account.refresh_after_rejection();
-            return self.request(path, Some(body));
+            self.account.refresh_after_rejection(&access_token);
+            return self.request(path, Some(body)).map(|(response, _)| response);
         }
         Ok(response)
     }
 
     // Requests
     fn get(&self, path: &str) -> Result<String, HelixError> {
-        let response = self.request(path, None)?;
+        let (response, access_token) = self.request(path, None)?;
         let response = if response.status == 401 {
-            self.account.refresh_after_rejection();
-            self.request(path, None)?
+            self.account.refresh_after_rejection(&access_token);
+            self.request(path, None)?.0
         } else {
             response
         };
@@ -198,7 +198,11 @@ impl HelixClient {
         }
     }
 
-    fn request(&self, path: &str, body: Option<&str>) -> Result<HttpResponse, HelixError> {
+    fn request(
+        &self,
+        path: &str,
+        body: Option<&str>,
+    ) -> Result<(HttpResponse, String), HelixError> {
         let (client_id, access_token) =
             self.account.access_token().ok_or(HelixError::NotLoggedIn)?;
         let authorization = format!("Bearer {access_token}");
@@ -211,6 +215,7 @@ impl HelixClient {
             Some(body) => self.http.post_json(&url, &headers, body),
             None => self.http.get(&url, &headers),
         }
+        .map(|response| (response, access_token))
         .map_err(HelixError::Failed)
     }
 
@@ -367,7 +372,6 @@ mod tests {
     use crate::twitch::auth::tests::FakeHttp;
 
     const GLOBAL_BADGES: &str = r#"{"data":[{"set_id":"moderator","versions":[{"id":"1","image_url_1x":"https://cdn/mod/1","image_url_2x":"https://cdn/mod/2","image_url_4x":"https://cdn/mod/3","title":"Moderator"}]},{"set_id":"subscriber","versions":[{"id":"0","image_url_2x":"https://cdn/sub0/2","title":"Subscriber"},{"id":"12","image_url_2x":"https://cdn/sub12/2","title":"1-Year Subscriber"}]}]}"#;
-    const VALID: &str = r#"{"client_id":"client","login":"streamer","scopes":[],"user_id":"42","expires_in":10000}"#;
     const USER: &str = r#"{"data":[{"id":"42","login":"streamer","display_name":"Streamer","type":"","broadcaster_type":"partner","profile_image_url":"https://cdn/user-profile_image-300x300.png"}]}"#;
 
     struct Fixture {
@@ -397,14 +401,7 @@ mod tests {
             )
             .unwrap();
         }
-        let http = Arc::new(FakeHttp::with(if logged_in {
-            &[(200, VALID)]
-        } else {
-            &[]
-        }));
-        for (status, body) in responses {
-            http.push(*status, body);
-        }
+        let http = Arc::new(FakeHttp::with(responses));
         let account = TwitchAccount::new(
             http.clone(),
             Some("client".to_owned()),
@@ -426,10 +423,9 @@ mod tests {
         assert_eq!(badges["subscriber"]["12"]["title"], "1-Year Subscriber");
         assert_eq!(fixture.client.global_badges().unwrap(), badges);
         let requests = fixture.http.requests.lock().unwrap();
-        assert_eq!(requests.len(), 2);
-        assert!(requests[0].contains("oauth2/validate"));
+        assert_eq!(requests.len(), 1);
         assert_eq!(
-            requests[1],
+            requests[0],
             "GET https://api.twitch.tv/helix/chat/badges/global Authorization: Bearer token; Client-Id: client"
         );
     }
@@ -453,9 +449,9 @@ mod tests {
             "https://cdn/user-profile_image-300x300.png"
         );
         let requests = fixture.http.requests.lock().unwrap();
-        assert!(requests[1].contains("/chat/badges?broadcaster_id=1337"));
-        assert!(requests[2].contains("/users?id=42"));
-        assert!(requests[3].contains("/users?login=streamer"));
+        assert!(requests[0].contains("/chat/badges?broadcaster_id=1337"));
+        assert!(requests[1].contains("/users?id=42"));
+        assert!(requests[2].contains("/users?login=streamer"));
     }
 
     #[test]
@@ -480,8 +476,8 @@ mod tests {
             json!({ "total": 4, "points": 5 })
         );
         let requests = fixture.http.requests.lock().unwrap();
-        assert!(requests[1].contains("/channels/followers?broadcaster_id=42&first=20"));
-        assert!(requests[2].contains("/subscriptions?broadcaster_id=42&first=1"));
+        assert!(requests[0].contains("/channels/followers?broadcaster_id=42&first=20"));
+        assert!(requests[1].contains("/subscriptions?broadcaster_id=42&first=1"));
     }
 
     #[test]
@@ -521,8 +517,8 @@ mod tests {
         );
         assert!(fixture.client.global_badges().is_ok());
         let requests = fixture.http.requests.lock().unwrap();
-        assert!(requests[2].contains("grant_type=refresh_token"));
-        assert!(requests[3].contains("Authorization: Bearer new"));
+        assert!(requests[1].contains("grant_type=refresh_token"));
+        assert!(requests[2].contains("Authorization: Bearer new"));
     }
 
     #[test]

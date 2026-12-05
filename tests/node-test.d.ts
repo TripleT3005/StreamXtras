@@ -1,6 +1,7 @@
 declare module "node:test" {
   export function describe(name: string, fn: () => void): void;
   export function test(name: string, fn: () => void | Promise<void>): void;
+  export function afterEach(fn: () => void): void;
 }
 
 declare module "node:assert/strict" {
@@ -8,6 +9,7 @@ declare module "node:assert/strict" {
     equal(actual: unknown, expected: unknown, message?: string): void;
     deepEqual(actual: unknown, expected: unknown, message?: string): void;
     ok(value: unknown, message?: string): asserts value;
+    rejects(promise: Promise<unknown>, expected: { readonly message: string }): Promise<void>;
   };
   export default assert;
 }
