@@ -21,4 +21,9 @@ cp -a %{_sourcedir}/root/. %{buildroot}/
 %{_datadir}/streamxtras
 %{_datadir}/applications/streamxtras.desktop
 %{_datadir}/icons/hicolor/*/apps/streamxtras.*
-%{_docdir}/streamxtras
+%dir %{_docdir}/streamxtras
+%license %{_docdir}/streamxtras/LICENSE
+%license %{_docdir}/streamxtras/THIRD-PARTY-LICENSES.txt
+%license %{_docdir}/streamxtras/copyright
+%doc %{_docdir}/streamxtras/README.md
+%doc %{_docdir}/streamxtras/CHANGELOG.md
