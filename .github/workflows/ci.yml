@@ -90,19 +90,12 @@ jobs:
   minimum-rust:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: companion
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Install the minimum Rust version
-        run: |
-          version=$(cargo metadata --no-deps --format-version 1 --locked | python3 -c "import json, sys; print(json.load(sys.stdin)['packages'][0]['rust_version'])")
-          rustup toolchain install "$version" --profile minimal
-          echo "MINIMUM_RUST=$version" >> "$GITHUB_ENV"
-
       - name: Check with the minimum Rust version
-        run: cargo "+$MINIMUM_RUST" check --all-targets --locked
+        uses: TripleT3005/TripleT3005/actions/rust-minimum-version@main
+        with:
+          working-directory: companion
