@@ -34,7 +34,6 @@ pub struct TokenGrant {
 pub struct TokenInfo {
     pub login: String,
     pub user_id: String,
-    pub expires_in: u64,
 }
 
 #[derive(Debug, PartialEq, Eq)]
