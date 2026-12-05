@@ -8,10 +8,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ### English
 
+#### Changed
+- The settings page loads the list of languages faster.
+
 #### Fixed
 - The `.rpm` marks the license texts as licenses, so they stay installed on systems that skip documentation.
 
 ### Deutsch
+
+#### Geändert
+- Die Einstellungsseite lädt die Liste der Sprachen schneller.
 
 #### Behoben
 - Das `.rpm` kennzeichnet die Lizenztexte als Lizenzen, sodass sie auch auf Systemen installiert bleiben, die keine Dokumentation installieren.
