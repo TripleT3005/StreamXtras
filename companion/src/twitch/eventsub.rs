@@ -45,11 +45,6 @@ pub enum EventSubMessage {
     Other,
 }
 
-#[derive(Debug, PartialEq, Eq)]
-enum SessionEnd {
-    LoggedOut,
-}
-
 #[derive(Deserialize)]
 struct Envelope {
     metadata: Metadata,
@@ -165,8 +160,8 @@ impl EventSubClient {
                 thread::sleep(LOGGED_OUT_POLL_INTERVAL);
                 continue;
             };
-            match self.run_session(&credentials.user_id) {
-                Ok(SessionEnd::LoggedOut) => failures = 0,
+            match self.run_session(&credentials.user_id, &mut failures) {
+                Ok(()) => failures = 0,
                 Err(error) => {
                     eprintln!("EventSub: {error}");
                     failures += 1;
@@ -178,7 +173,9 @@ impl EventSubClient {
         }
     }
 
-    fn run_session(&self, user_id: &str) -> Result<SessionEnd, String> {
+    // Resets the failure count once the session is subscribed, so a session that ran
+    // and later dropped reconnects quickly.
+    fn run_session(&self, user_id: &str, failures: &mut u32) -> Result<(), String> {
         let mut socket = connect(&self.url)?;
         let mut is_subscribed = false;
         loop {
@@ -194,6 +191,7 @@ impl EventSubClient {
                     if !is_subscribed {
                         self.subscribe(&session_id, user_id)?;
                         is_subscribed = true;
+                        *failures = 0;
                     }
                 }
                 EventSubMessage::Notification {
@@ -221,7 +219,7 @@ impl EventSubClient {
                 .map(|credentials| credentials.user_id);
             if current_user.as_deref() != Some(user_id) {
                 let _ = socket.close(None);
-                return Ok(SessionEnd::LoggedOut);
+                return Ok(());
             }
         }
     }
@@ -432,7 +430,11 @@ mod tests {
             fixture.account.clone(),
         ));
         let client = EventSubClient::new(fixture.account.clone(), helix, events, &first_url);
-        let session = thread::spawn(move || client.run_session("42"));
+        let session = thread::spawn(move || {
+            let mut failures = 3;
+            let result = client.run_session("42", &mut failures);
+            (result, failures)
+        });
 
         let first = alerts.recv_timeout(Duration::from_secs(5)).unwrap();
         let second = alerts.recv_timeout(Duration::from_secs(5)).unwrap();
@@ -441,7 +443,9 @@ mod tests {
 
         first_server.join().unwrap();
         second_server.join().unwrap();
-        assert!(session.join().unwrap().is_err());
+        let (result, failures) = session.join().unwrap();
+        assert!(result.is_err());
+        assert_eq!(failures, 0);
 
         let requests = fixture.http.requests.lock().unwrap();
         let subscriptions: Vec<&String> = requests
@@ -479,8 +483,10 @@ mod tests {
             Arc::new(EventBroadcaster::default()),
             &url,
         );
-        let error = client.run_session("42").unwrap_err();
+        let mut failures = 3;
+        let error = client.run_session("42", &mut failures).unwrap_err();
         assert!(error.contains("channel.follow: the login lacks the permission"));
+        assert_eq!(failures, 3);
         server.join().unwrap();
     }
 }
