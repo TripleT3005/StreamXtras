@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- The list of recent events is no longer lost when the companion app is closed or crashes while saving it.
+
+### Deutsch
+
+#### Behoben
+- Die Liste der letzten Ereignisse geht nicht mehr verloren, wenn die Companion-App beim Speichern beendet wird oder abstürzt.
+
 ## [1.4.4] - 2026-12-05
 
 ### English
