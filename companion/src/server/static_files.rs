@@ -18,7 +18,8 @@ pub(super) fn serve_static(web_root: &Path, url_path: &str) -> Response {
 }
 
 fn resolve_static_path(web_root: &Path, url_path: &str) -> Option<PathBuf> {
-    if url_path.contains(['\\', '%', '\0', ':']) {
+    // Browsers read a redirect to //name/ as the host "name", so empty segments are not served.
+    if url_path.contains(['\\', '%', '\0', ':']) || url_path.contains("//") {
         return None;
     }
     let mut path = web_root.to_path_buf();
