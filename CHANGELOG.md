@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Security
+- On Windows, the companion app loads the system libraries it depends on only from the Windows system folder, not from its own folder.
+
+### Deutsch
+
+#### Sicherheit
+- Unter Windows lädt die Companion-App die Systembibliotheken, von denen sie abhängt, nur aus dem Windows-Systemordner, nicht aus ihrem eigenen Ordner.
+
 ## [1.4.4] - 2026-12-05
 
 ### English
