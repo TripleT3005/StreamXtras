@@ -1,6 +1,7 @@
 import { alertboxOverlayId, alertboxSettings, alertTypeDefinitions, alertTypeForSection } from "../overlays/alertbox/alertbox-config.ts";
 import { type AlertAction, type AlertControlStatus, fetchAlertControl, sendAlertAction, subscribeToAlertControl } from "../shared/alert-control.ts";
 import { type AlertType, subTiers, tierLabel } from "../shared/alerts.ts";
+import { getLocalJson, putJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewAlertMessage } from "../shared/preview-messages.ts";
@@ -56,13 +57,8 @@ export async function setupAlertboxEditor(media: MediaLibrary): Promise<OverlayE
     void lookUpUser(from.value.trim()).then((user) => postPreviewMessage(editor.frame, previewAlertMessage, { alert: { ...alert, ...user } }));
   });
   const sendTest = button(t("test.send"), "secondary", () => {
-    fetch("/api/alerts/test", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(testAlert()),
-    }).then(
-      (response) =>
-        response.ok ? editor.showStatus("ok", t("test.sent")) : editor.showStatus("error", t("test.failed", { error: `HTTP ${response.status}` })),
+    putJson("/api/alerts/test", testAlert()).then(
+      () => editor.showStatus("ok", t("test.sent")),
       (error: unknown) => editor.showStatus("error", t("test.failed", { error: error instanceof Error ? error.message : String(error) })),
     );
   });
@@ -99,8 +95,7 @@ async function lookUpUser(name: string): Promise<Readonly<Record<string, unknown
     return {};
   }
   try {
-    const response = await fetch(`/api/twitch/logins/${encodeURIComponent(name.replace(/^@/, ""))}`, { cache: "no-store" });
-    const data: unknown = response.ok ? await response.json() : null;
+    const data = await getLocalJson(`/api/twitch/logins/${encodeURIComponent(name.replace(/^@/, ""))}`);
     if (isRecord(data)) {
       return { userName: data["displayName"], userLogin: data["login"], avatarUrl: data["largeProfileImageUrl"] };
     }

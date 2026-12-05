@@ -1,3 +1,4 @@
+import { getLocalJson } from "../shared/http.ts";
 import { type LanguageStatus, loadLanguage, saveLanguage, t, translatePage } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { getElement } from "./elements.ts";
@@ -18,7 +19,7 @@ let ownChannel: string | null = null;
 async function showVersion(): Promise<void> {
   const target = getElement("version", HTMLParagraphElement);
   try {
-    const data: unknown = await (await fetch("/api/health", { cache: "no-store" })).json();
+    const data = await getLocalJson("/api/health");
     if (isRecord(data) && typeof data["version"] === "string") {
       target.textContent = t("page.version", { version: data["version"] });
     }
@@ -30,7 +31,7 @@ async function showVersion(): Promise<void> {
 async function showUpdate(): Promise<void> {
   const link = getElement("update-link", HTMLAnchorElement);
   try {
-    const data: unknown = await (await fetch("/api/update", { cache: "no-store" })).json();
+    const data = await getLocalJson("/api/update");
     if (isRecord(data) && data["available"] === true && typeof data["version"] === "string" && typeof data["url"] === "string") {
       link.href = data["url"];
       link.textContent = t("page.update", { version: data["version"] });

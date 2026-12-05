@@ -1,3 +1,4 @@
+import { getLocalJson } from "../shared/http.ts";
 import { isRecord } from "../shared/json.ts";
 import type { MediaKind } from "../shared/settings.ts";
 
@@ -23,8 +24,7 @@ export class MediaLibrary {
   }
 
   async refresh(): Promise<void> {
-    const response = await fetch("/api/media", { cache: "no-store" });
-    const data: unknown = response.ok ? await response.json() : [];
+    const data = await getLocalJson("/api/media");
     this.#files = Array.isArray(data) ? data.flatMap(parseMediaFile) : [];
     for (const listener of this.#listeners) {
       listener();

@@ -1,6 +1,7 @@
 import { formatAlertText, type OverlayAlert } from "../../shared/alerts.ts";
 import { applyAppearance } from "../../shared/appearance.ts";
 import { isVideoReference, mediaUrl } from "../../shared/config.ts";
+import { putJson } from "../../shared/http.ts";
 import { type AlertboxConfig, type AlertStyle, alertSpeech, alertStyle } from "./alertbox-config.ts";
 
 // Constants
@@ -140,20 +141,12 @@ async function speak(text: string, config: AlertboxConfig, sound: HTMLAudioEleme
   if (config.ttsVolume === 0) {
     return;
   }
+  let url: string | null = null;
   try {
-    const response = await fetch("/api/tts", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice: config.ttsVoice }),
-      signal,
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const url = URL.createObjectURL(await response.blob());
+    const response = await putJson("/api/tts", { text, voice: config.ttsVoice }, signal);
+    url = URL.createObjectURL(await response.blob());
     await finished(sound, maxSoundWaitMs);
     if (signal.aborted) {
-      URL.revokeObjectURL(url);
       return;
     }
     const audio = new Audio(url);
@@ -162,10 +155,13 @@ async function speak(text: string, config: AlertboxConfig, sound: HTMLAudioEleme
     const ended = finished(audio, maxSpeechMs);
     await audio.play();
     await Promise.race([ended, aborted(signal)]);
-    URL.revokeObjectURL(url);
   } catch (error: unknown) {
     if (!signal.aborted) {
       console.warn("Reading the alert aloud failed", error);
+    }
+  } finally {
+    if (url !== null) {
+      URL.revokeObjectURL(url);
     }
   }
 }

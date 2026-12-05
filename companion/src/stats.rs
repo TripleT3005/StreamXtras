@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Map, Value, json};
 
 use crate::clock;
+use crate::config;
 use crate::events::{EventBroadcaster, event_data, is_real_alert};
 use crate::twitch::account::TwitchAccount;
 use crate::twitch::helix::HelixClient;
@@ -34,6 +35,7 @@ struct StatsData {
 
 pub struct Stats {
     data: Mutex<StatsData>,
+    save_lock: Mutex<()>,
     path: PathBuf,
     events: Arc<EventBroadcaster>,
     account: Arc<TwitchAccount>,
@@ -52,6 +54,7 @@ impl Stats {
         let data = load_history(&path);
         Arc::new(Self {
             data: Mutex::new(data),
+            save_lock: Mutex::new(()),
             path,
             events,
             account,
@@ -184,12 +187,18 @@ impl Stats {
         self.events.publish("stats", &self.snapshot());
     }
 
+    // The alert and refresh threads both save; serializing the snapshot and the write
+    // makes the newest snapshot land last and keeps the shared temporary file intact.
     fn save(&self) {
+        let _saving = self
+            .save_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         let content = {
             let data = self.lock();
             json!({ "userId": data.user_id, "recent": data.recent }).to_string()
         };
-        if let Err(error) = fs::write(&self.path, content) {
+        if let Err(error) = config::write_private_file(&self.path, &content) {
             eprintln!("Saving the event history failed: {error}");
         }
     }
@@ -258,6 +267,7 @@ fn push_recent(recent: &mut BTreeMap<String, Vec<Value>>, kind: &str, entry: Val
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::twitch::test_support::account_fixture;
 
     #[test]
     fn reads_only_real_alerts_from_the_event_stream() {
@@ -351,5 +361,41 @@ mod tests {
                 .is_empty()
         );
         let _ = fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn saves_the_history_from_several_threads() {
+        let fixture = account_fixture("stats-save", false, &[]);
+        let helix = Arc::new(HelixClient::new(
+            fixture.http.clone(),
+            fixture.account.clone(),
+        ));
+        let stats = Stats::new(
+            &fixture.directory,
+            Arc::new(EventBroadcaster::default()),
+            fixture.account.clone(),
+            helix,
+        );
+        let threads: Vec<_> = (0..4)
+            .map(|thread_index| {
+                let stats = Arc::clone(&stats);
+                thread::spawn(move || {
+                    let (refresh, _requests) = mpsc::channel();
+                    for index in 0..10 {
+                        let alert = json!({ "type": "follow", "userName": format!("Fan{thread_index}-{index}") });
+                        stats.record(&alert, &refresh);
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+
+        let path = fixture.directory.join(HISTORY_FILE);
+        let saved = load_history(&path);
+        assert_eq!(saved.recent["follow"], stats.lock().recent["follow"]);
+        assert_eq!(saved.recent["follow"].len(), MAX_RECENT);
+        assert!(!fixture.directory.join("history.json.tmp").exists());
     }
 }

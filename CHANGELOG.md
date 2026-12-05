@@ -11,10 +11,28 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Changed
 - On Windows, the companion no longer needs the Visual C++ Redistributable, because the C runtime is now built in.
 
+#### Fixed
+- The Twitch login no longer expires mid-stream when the companion app renews it from several places at the same time.
+- After a connection drop, alerts reconnect within seconds again instead of waiting up to two minutes when earlier drops happened during the same run.
+- The list of recent events is no longer lost when the companion app is closed or crashes while saving it.
+
+#### Security
+- The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
+- On Windows, the companion app loads the system libraries it depends on only from the Windows system folder, not from its own folder.
+
 ### Deutsch
 
 #### Geändert
 - Unter Windows braucht die Companion-App das Visual C++ Redistributable nicht mehr, weil die C-Laufzeit jetzt eingebaut ist.
+
+#### Behoben
+- Der Twitch-Login läuft nicht mehr mitten im Stream ab, wenn die Companion-App ihn an mehreren Stellen gleichzeitig erneuert.
+- Nach einem Verbindungsabbruch verbinden sich die Alerts wieder innerhalb von Sekunden, statt bis zu zwei Minuten zu warten, wenn es seit dem Start schon frühere Abbrüche gab.
+- Die Liste der letzten Ereignisse geht nicht mehr verloren, wenn die Companion-App beim Speichern beendet wird oder abstürzt.
+
+#### Sicherheit
+- Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
+- Unter Windows lädt die Companion-App die Systembibliotheken, von denen sie abhängt, nur aus dem Windows-Systemordner, nicht aus ihrem eigenen Ordner.
 
 ## [1.4.4] - 2026-12-05
 

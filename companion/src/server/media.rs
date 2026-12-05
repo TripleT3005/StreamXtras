@@ -1,4 +1,4 @@
-use super::{AppState, decode_component, is_local_origin};
+use super::{AppState, decode_component};
 use crate::http::{Request, Response};
 use crate::media::{self, MediaError};
 
@@ -11,9 +11,6 @@ pub(super) fn list_media(state: &AppState) -> Response {
 }
 
 pub(super) fn upload_media(request: &Request, state: &AppState) -> Response {
-    if !is_local_origin(request.header("origin"), state.port, "http://") {
-        return Response::text(403, "Forbidden");
-    }
     let name = query_value(&request.query, "name").unwrap_or_else(|| "file".to_owned());
     match media::store(&state.config_dir, &name, &request.body) {
         Ok(stored) => Response::json(201, &stored),
@@ -36,10 +33,7 @@ pub(super) fn query_value(query: &str, key: &str) -> Option<String> {
         .map(|(_, value)| decode_component(&value.replace('+', " ")))
 }
 
-pub(super) fn delete_media(request: &Request, state: &AppState, file: &str) -> Response {
-    if !is_local_origin(request.header("origin"), state.port, "http://") {
-        return Response::text(403, "Forbidden");
-    }
+pub(super) fn delete_media(state: &AppState, file: &str) -> Response {
     match media::delete(&state.config_dir, file) {
         Ok(()) => Response::new(204, "text/plain; charset=utf-8", ""),
         Err(MediaError::NotFound) => Response::text(404, "Not found"),
