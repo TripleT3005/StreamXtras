@@ -6,7 +6,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
-## [1.4.4] – 2026-12-05
+## [1.4.4] - 2026-12-05
 
 ### English
 
@@ -24,7 +24,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Behoben
 - Das `.rpm` kennzeichnet die Lizenztexte als Lizenzen, sodass sie auch auf Systemen installiert bleiben, die keine Dokumentation installieren.
 
-## [1.4.3] – 2026-12-05
+## [1.4.3] - 2026-12-05
 
 ### English
 
@@ -60,7 +60,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Sicherheit
 - Die Companion-App liest Anfragen mit dem verbreiteten Parser `httparse` und lehnt Anfragen mit doppeltem `Host`-, `Origin`-, `Content-Type`- oder `Content-Length`-Header oder mit Chunked-Body ab.
 
-## [1.4.2] – 2026-11-24
+## [1.4.2] - 2026-11-24
 
 ### English
 
@@ -78,7 +78,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Fremdkomponenten aktualisiert: ureq 3.5.2.
 
-## [1.4.1] – 2026-11-01
+## [1.4.1] - 2026-11-01
 
 ### English
 
@@ -90,7 +90,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Programm, Setup, Pakete und das Favicon der Webseiten beziehen ihr Icon in jeder Größe aus einer einzigen Logo-Datei; es sieht aus wie bisher.
 
-## [1.4.0] – 2026-10-31
+## [1.4.0] - 2026-10-31
 
 ### English
 
@@ -104,7 +104,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Die Einstellungsseite, die Diagnoseseite und das Tray-Menü gibt es in 51 Sprachen, darunter deutsche Dialekte und ein paar Spaßsprachen. StreamXtras folgt der Anzeigesprache deines Systems, oder du wählst oben rechts auf der Einstellungsseite eine aus.
 - Eigene Übersetzungen können im Ordner `lang` neben den Einstellungen abgelegt werden.
 
-## [1.3.1] – 2026-10-31
+## [1.3.1] - 2026-10-31
 
 ### English
 
@@ -116,7 +116,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Unter Windows liegen der Twitch-Login und die Update-Prüfung jetzt in `%LOCALAPPDATA%\StreamXtras` statt im Roaming-Ordner, da sie an diesen Rechner gebunden sind. Vorhandene Dateien werden beim ersten Start verschoben, du bleibst also angemeldet.
 
-## [1.3.0] – 2026-10-31
+## [1.3.0] - 2026-10-31
 
 ### English
 
@@ -128,7 +128,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Neu
 - Linux-Pakete: `.deb` für Debian, Ubuntu und ähnliche sowie `.rpm` für Fedora, openSUSE und ähnliche, mit Eintrag im Anwendungsmenü, Icons und `espeak-ng` als empfohlenem Paket für die Sprachausgabe.
 
-## [1.2.1] – 2026-10-31
+## [1.2.1] - 2026-10-31
 
 ### English
 
@@ -140,7 +140,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Behoben
 - Der Windows-Installer beendet ein laufendes StreamXtras derselben Installation vor dem Update; bisher brach das Update ab, weil Windows die Tray-App nicht schließen konnte.
 
-## [1.2.0] – 2026-10-31
+## [1.2.0] - 2026-10-31
 
 ### English
 
@@ -158,7 +158,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Entfernt
 - Das macOS-ZIP-Archiv mit der nackten Programmdatei; das Disk-Image ersetzt es.
 
-## [1.1.1] – 2026-10-31
+## [1.1.1] - 2026-10-31
 
 ### English
 
@@ -178,7 +178,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Die letzte Seite des Installers bietet an, StreamXtras zu starten, statt das Öffnen der Einstellungen zu versprechen, was nur beim ersten Start passiert.
 - Die Deinstallation beendet nur das StreamXtras dieser Installation, nicht andere Kopien.
 
-## [1.1.0] – 2026-10-31
+## [1.1.0] - 2026-10-31
 
 ### English
 
@@ -198,7 +198,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Das Windows-Archiv heißt jetzt `…-windows-x64-portable.zip`; das Release enthält zusätzlich den Changelog.
 
-## [1.0.1] – 2026-10-26
+## [1.0.1] - 2026-10-26
 
 ### English
 
@@ -210,7 +210,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Geändert
 - Das mitgelieferte Explosionsbild ist jetzt eine Cartoon-Explosion mit Kontur.
 
-## [1.0.0] – 2026-10-26
+## [1.0.0] - 2026-10-26
 
 ### English
 
@@ -234,7 +234,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Neues Standardbild und neuer Standardsound für Abos, Geschenkabos, Cheers und Raids.
 - StreamXtras 1.0.0 ist das erste reguläre Release; frühere Versionen waren Vorabversionen.
 
-## [0.6.0] – 2026-10-26
+## [0.6.0] - 2026-10-26
 
 ### English
 
@@ -256,7 +256,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Release-Archive und Programmdatei heißen StreamXtras (unter Linux bleibt das Programm `streamxtras`).
 - Die Einstellungsseite und die mitgelieferten Bilder Herz und Funkeln nutzen das StreamXtras-Violett statt des Twitch-Lilas.
 
-## [0.5.0] – 2026-10-26
+## [0.5.0] - 2026-10-26
 
 ### English
 
@@ -272,7 +272,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Live-Steuerung aller Alertboxen: letzten Alert wiederholen, aktuellen Alert überspringen, Alerts pausieren und fortsetzen, mit Banner auf jedem Tab während der Pause.
 - Ziele können das aktive Ziel aus deinem Twitch-Creator-Dashboard nutzen, live aktualisiert. Melde dich einmal neu an, damit StreamXtras deine Ziele lesen darf.
 
-## [0.4.1] – 2026-10-26
+## [0.4.1] - 2026-10-26
 
 ### English
 
@@ -296,7 +296,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Der Diagnose-Link öffnet die Diagnose für deinen eigenen Kanal, wenn du angemeldet bist.
 - Chatbox und Alertbox teilen sich die Schrift-, Schatten- und Größeneinstellungen der anderen Overlays.
 
-## [0.4.0] – 2026-10-26
+## [0.4.0] - 2026-10-26
 
 ### English
 
@@ -314,7 +314,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Top-Emotes-Overlay mit den meistgenutzten Emotes im Chat.
 - Optionale Drittanbieter-Badges in der Chatbox von 7TV, BetterTTV, FrankerFaceZ und Chatterino, standardmäßig aus.
 
-## [0.3.0] – 2026-10-26
+## [0.3.0] - 2026-10-26
 
 ### English
 
@@ -350,7 +350,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Sicherheit
 - Die Medienauswahl der Einstellungsseite nimmt nur bekannte Dateien an.
 
-## [0.2.1] – 2026-10-25
+## [0.2.1] - 2026-10-25
 
 ### English
 
@@ -368,7 +368,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Behoben
 - Der Browser wird über Windows selbst geöffnet statt über `rundll32`, was einige Virenscanner gemeldet hatten.
 
-## [0.2.0] – 2026-10-25
+## [0.2.0] - 2026-10-25
 
 ### English
 
@@ -382,7 +382,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Alertbox für Follows mit Bild, Text, Sound und Test-Alerts.
 - Mitgelieferte Bilder und Sounds sowie Uploads eigener Dateien auf der Einstellungsseite.
 
-## [0.1.0] – 2026-10-25
+## [0.1.0] - 2026-10-25
 
 ### English
 
