@@ -113,14 +113,12 @@ pub fn available_languages(directories: &[PathBuf]) -> Vec<Language> {
     let mut languages: Vec<Language> = available_codes(directories)
         .into_iter()
         .map(|code| {
-            let name = load_texts(&code, directories)
-                .remove(LANGUAGE_NAME)
-                .unwrap_or_else(|| code.clone());
-            let category = read_category(&code, directories);
+            let contents = read_contents(&code, directories);
+            let own = contents.iter().flat_map(|content| parse(content)).collect();
             Language {
+                name: language_name(&code, &own, directories),
+                category: read_category(&code, &contents),
                 code,
-                name,
-                category,
             }
         })
         .collect();
@@ -128,11 +126,30 @@ pub fn available_languages(directories: &[PathBuf]) -> Vec<Language> {
     languages
 }
 
-fn read_category(code: &str, directories: &[PathBuf]) -> String {
-    directories
+// Only the name is needed here, so the fallback files are read only if the language itself has none.
+fn language_name(code: &str, own: &HashMap<String, String>, directories: &[PathBuf]) -> String {
+    let fallback = own
+        .get(LANGUAGE_FALLBACK)
+        .filter(|fallback| is_valid_code(fallback));
+    language_chain(code, fallback.map(String::as_str))
+        .into_iter()
+        .rev()
+        .find_map(|candidate| {
+            if candidate == code {
+                own.get(LANGUAGE_NAME).cloned()
+            } else {
+                read_language(candidate, directories).remove(LANGUAGE_NAME)
+            }
+        })
+        .or_else(|| parse(ENGLISH).remove(LANGUAGE_NAME))
+        .unwrap_or_else(|| code.to_owned())
+}
+
+fn read_category(code: &str, contents: &[String]) -> String {
+    contents
         .iter()
-        .filter_map(|directory| read_file(&directory.join(format!("{code}.{EXTENSION}"))))
-        .chain(std::iter::once(ENGLISH.to_owned()).filter(|_| code == ENGLISH_CODE))
+        .map(String::as_str)
+        .chain(std::iter::once(ENGLISH).filter(|_| code == ENGLISH_CODE))
         .find_map(|content| {
             content
                 .lines()
@@ -154,13 +171,17 @@ fn load_texts(code: &str, directories: &[PathBuf]) -> HashMap<String, String> {
 }
 
 fn read_language(code: &str, directories: &[PathBuf]) -> HashMap<String, String> {
-    let mut texts = HashMap::new();
-    for directory in directories {
-        if let Some(content) = read_file(&directory.join(format!("{code}.{EXTENSION}"))) {
-            texts.extend(parse(&content));
-        }
-    }
-    texts
+    read_contents(code, directories)
+        .iter()
+        .flat_map(|content| parse(content))
+        .collect()
+}
+
+fn read_contents(code: &str, directories: &[PathBuf]) -> Vec<String> {
+    directories
+        .iter()
+        .filter_map(|directory| read_file(&directory.join(format!("{code}.{EXTENSION}"))))
+        .collect()
 }
 
 fn language_chain<'a>(code: &'a str, fallback: Option<&'a str>) -> Vec<&'a str> {
@@ -511,6 +532,26 @@ mod tests {
         let fun = languages.iter().find(|language| language.code == "yy");
         assert_eq!(fun.map(|language| language.category.as_str()), Some("fun"));
         assert_eq!(fun.map(|language| language.name.as_str()), Some("Yy"));
+    }
+
+    #[test]
+    fn takes_a_missing_language_name_from_the_fallback() {
+        let directory = temp_directory("lang-name");
+        fs::write(directory.join("de.lang"), "language.name = Deutsch\n").unwrap();
+        fs::write(directory.join("de-AT.lang"), "tray.quit = Schluss\n").unwrap();
+        fs::write(directory.join("xx.lang"), "language.fallback = de\n").unwrap();
+        fs::write(directory.join("yy.lang"), "tray.quit = Exit now\n").unwrap();
+        let languages = available_languages(std::slice::from_ref(&directory));
+        fs::remove_dir_all(&directory).unwrap();
+        let name = |code: &str| {
+            languages
+                .iter()
+                .find(|language| language.code == code)
+                .map(|language| language.name.clone())
+        };
+        assert_eq!(name("de-AT").as_deref(), Some("Deutsch"));
+        assert_eq!(name("xx").as_deref(), Some("Deutsch"));
+        assert_eq!(name("yy"), parse(ENGLISH).remove(LANGUAGE_NAME));
     }
 
     #[test]
