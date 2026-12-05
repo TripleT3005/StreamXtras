@@ -34,6 +34,7 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
 const MAX_OVERLAY_ID_LENGTH: usize = 40;
+const MEDIA_UPLOAD_PATH: &str = "/api/media";
 const FAVICON: &[u8] = include_bytes!("../../../assets/icons/icon.svg");
 
 // Types
@@ -100,6 +101,9 @@ fn route(request: &Request, state: &AppState) -> Outcome {
         return Outcome::Reply(Response::text(421, "Misdirected request"));
     }
     let path = request.path.as_str();
+    if let Some(rejection) = check_write_request(request, state, path) {
+        return Outcome::Reply(rejection);
+    }
     let overlay_id = overlay_settings_id(path);
     let response = match (request.method, path, overlay_id) {
         (Method::Get, "/", _) => Response::redirect("/settings/"),
@@ -110,32 +114,25 @@ fn route(request: &Request, state: &AppState) -> Outcome {
         ),
         (Method::Get, "/api/events", _) => return Outcome::EventStream,
         (Method::Get, "/api/twitch", _) => twitch::twitch_status(&state.twitch.status()),
-        (Method::Put, "/api/twitch/login", _) => check_write_request(request, state)
-            .unwrap_or_else(|| twitch::twitch_status(&state.twitch.login())),
-        (Method::Put, "/api/twitch/logout", _) => check_write_request(request, state)
-            .unwrap_or_else(|| twitch::twitch_status(&state.twitch.logout())),
-        (Method::Put, "/api/alerts/test", _) => check_write_request(request, state)
-            .unwrap_or_else(|| alerts::send_test_alert(request, state)),
+        (Method::Put, "/api/twitch/login", _) => twitch::twitch_status(&state.twitch.login()),
+        (Method::Put, "/api/twitch/logout", _) => twitch::twitch_status(&state.twitch.logout()),
+        (Method::Put, "/api/alerts/test", _) => alerts::send_test_alert(request, state),
         (Method::Get, "/api/update", _) => Response::json(200, &state.update.status()),
         (Method::Get, "/api/alerts/control", _) => {
             Response::json(200, &state.alert_control.status())
         }
-        (Method::Put, "/api/alerts/control", _) => check_write_request(request, state)
-            .unwrap_or_else(|| alerts::control_alerts(request, state)),
+        (Method::Put, "/api/alerts/control", _) => alerts::control_alerts(request, state),
         (Method::Get, "/api/language", _) => language::language_status(state),
-        (Method::Put, "/api/language", _) => check_write_request(request, state)
-            .unwrap_or_else(|| language::set_language(request, state)),
+        (Method::Put, "/api/language", _) => language::set_language(request, state),
         (Method::Get, "/api/stats", _) => Response::json(200, &state.stats.snapshot()),
         (Method::Get, "/api/tts/voices", _) => {
             Response::json(200, &serde_json::json!(tts::voices()))
         }
-        (Method::Put, "/api/tts", _) => {
-            check_write_request(request, state).unwrap_or_else(|| speech::speak(request))
-        }
+        (Method::Put, "/api/tts", _) => speech::speak(request),
         (Method::Get, "/api/media", _) => media::list_media(state),
-        (Method::Put, "/api/media", _) => media::upload_media(request, state),
+        (Method::Put, MEDIA_UPLOAD_PATH, _) => media::upload_media(request, state),
         (Method::Delete, _, _) if path.starts_with("/api/media/") => {
-            media::delete_media(request, state, &path["/api/media/".len()..])
+            media::delete_media(state, &path["/api/media/".len()..])
         }
         (Method::Get, _, None) if path.starts_with("/media/") => {
             media::serve_media(state, &path["/media/".len()..])
@@ -172,13 +169,18 @@ fn overlay_settings_id(path: &str) -> Option<&str> {
 }
 
 // Helpers
-fn check_write_request(request: &Request, state: &AppState) -> Option<Response> {
+fn check_write_request(request: &Request, state: &AppState, path: &str) -> Option<Response> {
+    if request.method == Method::Get {
+        return None;
+    }
     if !is_local_origin(request.header("origin"), state.port, "http://") {
         return Some(Response::text(403, "Forbidden"));
     }
-    if !request
-        .header("content-type")
-        .is_some_and(|value| value.starts_with("application/json"))
+    let expects_json = request.method == Method::Put && path != MEDIA_UPLOAD_PATH;
+    if expects_json
+        && !request
+            .header("content-type")
+            .is_some_and(|value| value.starts_with("application/json"))
     {
         return Some(Response::text(415, "Expected application/json"));
     }

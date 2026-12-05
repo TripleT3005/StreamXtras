@@ -1,4 +1,4 @@
-use super::{AppState, check_write_request, lock};
+use super::{AppState, lock};
 use crate::config;
 use crate::http::{Request, Response};
 
@@ -10,9 +10,6 @@ pub(super) fn get_overlay_settings(state: &AppState, id: &str) -> Response {
 }
 
 pub(super) fn put_overlay_settings(request: &Request, state: &AppState, id: &str) -> Response {
-    if let Some(rejection) = check_write_request(request, state) {
-        return rejection;
-    }
     let Ok(serde_json::Value::Object(settings)) = serde_json::from_slice(&request.body) else {
         return Response::text(400, "Expected a JSON object");
     };
