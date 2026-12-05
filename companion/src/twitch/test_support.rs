@@ -6,10 +6,6 @@ use super::account::TwitchAccount;
 use super::auth::tests::FakeHttp;
 use crate::events::EventBroadcaster;
 
-// Constants
-pub const VALID: &str =
-    r#"{"client_id":"client","login":"streamer","scopes":[],"user_id":"42","expires_in":10000}"#;
-
 // Fixture
 pub struct AccountFixture {
     pub directory: PathBuf,
@@ -37,7 +33,6 @@ pub fn account_fixture(name: &str, logged_in: bool, responses: &[(u16, &str)]) -
             ),
         )
         .unwrap();
-        http.push(200, VALID);
     }
     for (status, body) in responses {
         http.push(*status, body);
