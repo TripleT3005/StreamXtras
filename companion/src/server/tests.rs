@@ -586,3 +586,13 @@ fn rejects_foreign_origins_on_every_write_route() {
         }
     }
 }
+
+#[test]
+fn client_connections_time_out_when_reading_or_writing_stalls() {
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let _client = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (server, _) = listener.accept().unwrap();
+    set_timeouts(&server);
+    assert_eq!(server.read_timeout().unwrap(), Some(READ_TIMEOUT));
+    assert_eq!(server.write_timeout().unwrap(), Some(WRITE_TIMEOUT));
+}
