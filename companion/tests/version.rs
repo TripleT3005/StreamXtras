@@ -194,10 +194,8 @@ fn packages_take_the_version_from_the_release_workflow() {
         "uses: TripleT3005/TripleT3005/actions/linux-packages@main",
         "control: installer/linux/control",
         "spec: installer/linux/streamxtras.spec",
-        "package_version: ${{ steps.linux-packages.outputs.package-version }}",
-        r#"dpkg-deb --field "$deb" Version"#,
-        "rpm -qp --queryformat '%{VERSION}'",
-        r#"sed "s/APP_VERSION/$VERSION/g" installer/macos/Info.plist"#,
+        "uses: TripleT3005/TripleT3005/actions/macos-app@main",
+        "version: ${{ env.VERSION }}",
     ]);
 }
 
