@@ -177,6 +177,7 @@ jobs:
             CHANGELOG.md
             web/settings/index.html
             web/scripts/settings/main.js
+
       - name: Stage Linux package files
         if: runner.os == 'Linux'
         run: |
@@ -239,6 +240,7 @@ jobs:
           cat "$RUNNER_TEMP/streamxtras.log"
           echo "::error::The installed companion app does not serve the settings page"
           exit 1
+
       - name: Package macOS app
         if: runner.os == 'macOS'
         uses: TripleT3005/TripleT3005/actions/macos-app@main
@@ -253,6 +255,7 @@ jobs:
             THIRD-PARTY-LICENSES.txt
             README.md
             CHANGELOG.md
+
       - name: Build installer
         if: runner.os == 'Windows'
         uses: TripleT3005/TripleT3005/actions/inno-setup@main
