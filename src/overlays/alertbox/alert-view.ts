@@ -1,6 +1,7 @@
 import { formatAlertText, type OverlayAlert } from "../../shared/alerts.ts";
 import { applyAppearance } from "../../shared/appearance.ts";
 import { isVideoReference, mediaUrl } from "../../shared/config.ts";
+import { putJson } from "../../shared/http.ts";
 import { type AlertboxConfig, type AlertStyle, alertSpeech, alertStyle } from "./alertbox-config.ts";
 
 // Constants
@@ -141,15 +142,7 @@ async function speak(text: string, config: AlertboxConfig, sound: HTMLAudioEleme
     return;
   }
   try {
-    const response = await fetch("/api/tts", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, voice: config.ttsVoice }),
-      signal,
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
+    const response = await putJson("/api/tts", { text, voice: config.ttsVoice }, signal);
     const url = URL.createObjectURL(await response.blob());
     await finished(sound, maxSoundWaitMs);
     if (signal.aborted) {

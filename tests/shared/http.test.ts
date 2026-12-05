@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { afterEach, describe, test } from "node:test";
+import { getLocalJson, putJson } from "../../src/shared/http.ts";
+
+// Fake fetch
+const originalFetch = globalThis.fetch;
+const requests: { url: string; init: RequestInit | undefined }[] = [];
+
+function answerWith(response: Response): void {
+  globalThis.fetch = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    requests.push({ url: String(input), init });
+    return Promise.resolve(response);
+  };
+}
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+  requests.length = 0;
+});
+
+// Tests
+describe("companion requests", () => {
+  test("reads JSON and falls back to null for failed answers", async () => {
+    answerWith(Response.json({ version: "1.0.0" }));
+    assert.deepEqual(await getLocalJson("/api/health"), { version: "1.0.0" });
+    assert.equal(requests[0]?.init?.cache, "no-store");
+
+    answerWith(new Response("broken", { status: 500 }));
+    assert.equal(await getLocalJson("/api/health"), null);
+  });
+
+  test("puts JSON and returns the answer", async () => {
+    answerWith(Response.json({ paused: true }));
+    const response = await putJson("/api/alerts/control", { action: "pause" });
+    assert.deepEqual(await response.json(), { paused: true });
+    assert.equal(requests[0]?.init?.method, "PUT");
+    assert.equal(requests[0]?.init?.body, '{"action":"pause"}');
+    assert.deepEqual(requests[0]?.init?.headers, { "Content-Type": "application/json" });
+  });
+
+  test("throws with the status, or the server's text for conflicts", async () => {
+    answerWith(new Response("Forbidden", { status: 403 }));
+    await assert.rejects(putJson("/api/language", {}), { message: "HTTP 403" });
+
+    answerWith(new Response("No alert to replay yet", { status: 409 }));
+    await assert.rejects(putJson("/api/alerts/control", { action: "replay" }), { message: "No alert to replay yet" });
+  });
+
+  test("passes the abort signal on", async () => {
+    answerWith(new Response("audio"));
+    const controller = new AbortController();
+    await putJson("/api/tts", { text: "Hi" }, controller.signal);
+    assert.equal(requests[0]?.init?.signal, controller.signal);
+  });
+});
