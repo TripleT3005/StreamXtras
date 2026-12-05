@@ -15,11 +15,13 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - The Twitch login no longer expires mid-stream when the companion app renews it from several places at the same time.
 - After a connection drop, alerts reconnect within seconds again instead of waiting up to two minutes when earlier drops happened during the same run.
 - The list of recent events is no longer lost when the companion app is closed or crashes while saving it.
+- A browser source that stops reading (for example frozen in OBS) no longer holds up the companion app for good: its connection is closed after 30 seconds without progress instead of collecting every further event for it in memory.
 - The memory for Twitch data such as user profiles and badges stays within its limit of 500 entries in long streams with many viewers, and loading badges no longer throws out user profiles that are still valid.
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
 - On Windows, the companion app loads the system libraries it depends on only from the Windows system folder, not from its own folder.
+- Addresses with an empty path segment such as `//settings` are answered with "Not found" instead of a redirect to `//settings/`, which browsers read as a link to another host named `settings`.
 
 ### Deutsch
 
@@ -30,11 +32,13 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Der Twitch-Login läuft nicht mehr mitten im Stream ab, wenn die Companion-App ihn an mehreren Stellen gleichzeitig erneuert.
 - Nach einem Verbindungsabbruch verbinden sich die Alerts wieder innerhalb von Sekunden, statt bis zu zwei Minuten zu warten, wenn es seit dem Start schon frühere Abbrüche gab.
 - Die Liste der letzten Ereignisse geht nicht mehr verloren, wenn die Companion-App beim Speichern beendet wird oder abstürzt.
+- Eine Browserquelle, die nichts mehr liest (z. B. eingefroren in OBS), hält die Companion-App nicht mehr dauerhaft auf: Nach 30 Sekunden ohne Fortschritt wird ihre Verbindung beendet, statt dass sich alle weiteren Ereignisse für sie im Speicher ansammeln.
 - Der Zwischenspeicher für Twitch-Daten wie Nutzerprofile und Abzeichen bleibt auch in langen Streams mit vielen Zuschauern bei höchstens 500 Einträgen, und das Laden von Abzeichen wirft keine noch gültigen Nutzerprofile mehr hinaus.
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
 - Unter Windows lädt die Companion-App die Systembibliotheken, von denen sie abhängt, nur aus dem Windows-Systemordner, nicht aus ihrem eigenen Ordner.
+- Adressen mit leerem Pfadabschnitt wie `//settings` werden mit „Not found“ beantwortet statt mit einer Weiterleitung nach `//settings/`, die Browser als Link auf einen anderen Host namens `settings` lesen.
 
 ## [1.4.4] - 2026-12-05
 
