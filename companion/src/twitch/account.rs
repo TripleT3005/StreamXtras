@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
@@ -25,6 +25,7 @@ const TOKEN_FILE: &str = "twitch-token.json";
 const REFRESH_MARGIN_SECONDS: u64 = 600;
 const VALIDATE_INTERVAL_SECONDS: u64 = 3600;
 const MAINTENANCE_INTERVAL_UNITS: u32 = 15 * 60;
+const REFRESH_RETRY_UNITS: u32 = 30;
 const SLOW_DOWN_UNITS: u64 = 5;
 
 // Types
@@ -73,6 +74,12 @@ struct Inner {
     token: Option<StoredToken>,
     attempt: u64,
     last_validated: u64,
+    failed_refresh: Option<FailedRefresh>,
+}
+
+struct FailedRefresh {
+    refresh_token: String,
+    at: Instant,
 }
 
 pub struct TwitchAccount {
@@ -123,6 +130,7 @@ impl TwitchAccount {
                 token,
                 attempt: 0,
                 last_validated: 0,
+                failed_refresh: None,
             }),
             refresh_lock: Mutex::new(()),
         })
@@ -255,7 +263,8 @@ impl TwitchAccount {
                 return;
             }
             match auth::poll_token(self.http.as_ref(), client_id, scopes, device_code) {
-                Ok(PollResult::Pending) | Err(AuthError::Network(_)) => {}
+                Ok(PollResult::Pending)
+                | Err(AuthError::Network(_) | AuthError::Unavailable(_)) => {}
                 Ok(PollResult::SlowDown) => interval += SLOW_DOWN_UNITS,
                 Ok(PollResult::Granted(grant)) => {
                     self.complete_login(attempt, client_id, grant);
@@ -364,7 +373,7 @@ impl TwitchAccount {
             .refresh_lock
             .lock()
             .unwrap_or_else(PoisonError::into_inner);
-        if !self.is_current(attempt, token) {
+        if !self.is_current(attempt, token) || self.refresh_recently_failed(token) {
             return;
         }
         match auth::refresh_token(self.http.as_ref(), &token.client_id, &token.refresh_token) {
@@ -401,8 +410,22 @@ impl TwitchAccount {
                 let _ = fs::remove_file(&self.token_path);
                 self.publish();
             }
-            Err(_) => {}
+            Err(_) => {
+                self.lock().failed_refresh = Some(FailedRefresh {
+                    refresh_token: token.refresh_token.clone(),
+                    at: Instant::now(),
+                });
+            }
         }
+    }
+
+    // Without a pause, every credentials() call in the margin before expiry would retry
+    // the refresh while Twitch is unreachable and block its caller for the request timeout.
+    fn refresh_recently_failed(&self, token: &StoredToken) -> bool {
+        self.lock().failed_refresh.as_ref().is_some_and(|failed| {
+            failed.refresh_token == token.refresh_token
+                && failed.at.elapsed() < self.time_unit * REFRESH_RETRY_UNITS
+        })
     }
 
     // Helpers
@@ -689,6 +712,72 @@ mod tests {
             error("The Twitch login expired. Please log in again.")
         );
         assert!(!fixture.directory.join(TOKEN_FILE).exists());
+    }
+
+    #[test]
+    fn keeps_the_login_when_twitch_is_temporarily_unavailable() {
+        let fixture = fixture(
+            "unavailable",
+            &[
+                (503, ""),
+                (429, r#"{"status":429,"message":"Too Many Requests"}"#),
+            ],
+        );
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 60),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+
+        for _ in 0..2 {
+            account.maintain();
+            assert_eq!(current_access_token(&account), Some("old".to_owned()));
+            assert!(matches!(account.status(), AuthStatus::LoggedIn { .. }));
+            assert!(fixture.directory.join(TOKEN_FILE).exists());
+            thread::sleep(account.time_unit * (REFRESH_RETRY_UNITS + 10));
+        }
+        assert_eq!(fixture.http.requests.lock().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn pauses_refreshing_after_a_temporary_failure() {
+        let fixture = fixture("refresh-pause", &[(503, "")]);
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 60),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+
+        account.credentials();
+        account.credentials();
+        account.refresh_after_rejection("old");
+        assert_eq!(fixture.http.requests.lock().unwrap().len(), 1);
+
+        fixture.http.push(200, GRANT);
+        thread::sleep(account.time_unit * (REFRESH_RETRY_UNITS + 10));
+        assert_eq!(
+            account
+                .credentials()
+                .map(|credentials| credentials.access_token),
+            Some("at".to_owned())
+        );
+        assert_eq!(fixture.http.requests.lock().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn keeps_polling_when_twitch_is_temporarily_unavailable() {
+        let fixture = fixture(
+            "poll-unavailable",
+            &[(200, DEVICE), (503, ""), (200, GRANT), (200, VALID)],
+        );
+        let account = account(&fixture, Some("client"));
+        account.login();
+        let status = wait_for(&account, |status| {
+            !matches!(status, AuthStatus::Pending { .. })
+        });
+        assert!(matches!(status, AuthStatus::LoggedIn { .. }));
     }
 
     #[test]
