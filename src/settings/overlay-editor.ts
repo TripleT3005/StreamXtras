@@ -24,7 +24,6 @@ export interface OverlayEditorOptions<S extends SettingsSchema> {
 export interface OverlayEditor {
   readonly frame: HTMLIFrameElement;
   readonly toolbar: HTMLElement;
-  readonly actions: HTMLElement;
   setPreviewPath(path: string): void;
   showStatus(kind: StatusKind, message: string): void;
   refreshPreview(): void;
@@ -184,7 +183,6 @@ export async function createOverlayEditor<S extends SettingsSchema>(options: Ove
   return {
     frame,
     toolbar,
-    actions,
     setPreviewPath: (path) => (frame.src = path),
     showStatus,
     refreshPreview: schedulePreview,
