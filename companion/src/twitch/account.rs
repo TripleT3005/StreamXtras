@@ -82,6 +82,7 @@ pub struct TwitchAccount {
     events: Arc<EventBroadcaster>,
     time_unit: Duration,
     inner: Mutex<Inner>,
+    refresh_lock: Mutex<()>,
 }
 
 // Account
@@ -123,6 +124,7 @@ impl TwitchAccount {
                 attempt: 0,
                 last_validated: 0,
             }),
+            refresh_lock: Mutex::new(()),
         })
     }
 
@@ -206,7 +208,7 @@ impl TwitchAccount {
     }
 
     pub fn credentials(&self) -> Option<Credentials> {
-        self.maintain();
+        self.refresh_if_expiring();
         let inner = self.lock();
         inner.token.as_ref().map(|token| Credentials {
             client_id: token.client_id.clone(),
@@ -215,10 +217,14 @@ impl TwitchAccount {
         })
     }
 
-    pub fn refresh_after_rejection(&self) {
+    pub fn refresh_after_rejection(&self, rejected_access_token: &str) {
         let current = {
             let inner = self.lock();
-            inner.token.clone().map(|token| (inner.attempt, token))
+            inner
+                .token
+                .clone()
+                .filter(|token| token.access_token == rejected_access_token)
+                .map(|token| (inner.attempt, token))
         };
         if let Some((attempt, token)) = current {
             self.refresh(attempt, &token);
@@ -307,6 +313,9 @@ impl TwitchAccount {
 
     // Maintenance
     fn maintain(&self) {
+        if self.refresh_if_expiring() {
+            return;
+        }
         let (attempt, token, last_validated) = {
             let inner = self.lock();
             match &inner.token {
@@ -315,9 +324,7 @@ impl TwitchAccount {
             }
         };
         let current_time = clock::unix_seconds();
-        if token.expires_at <= current_time + REFRESH_MARGIN_SECONDS {
-            self.refresh(attempt, &token);
-        } else if current_time.saturating_sub(last_validated) >= VALIDATE_INTERVAL_SECONDS {
+        if current_time.saturating_sub(last_validated) >= VALIDATE_INTERVAL_SECONDS {
             match auth::validate_token(self.http.as_ref(), &token.access_token) {
                 Ok(Some(info)) => {
                     let mut inner = self.lock();
@@ -334,7 +341,32 @@ impl TwitchAccount {
         }
     }
 
+    fn refresh_if_expiring(&self) -> bool {
+        let current = {
+            let inner = self.lock();
+            inner.token.clone().map(|token| (inner.attempt, token))
+        };
+        match current {
+            Some((attempt, token))
+                if token.expires_at <= clock::unix_seconds() + REFRESH_MARGIN_SECONDS =>
+            {
+                self.refresh(attempt, &token);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    // Twitch refresh tokens are single-use, so a second concurrent refresh with the same
+    // token would be rejected and log the user out.
     fn refresh(&self, attempt: u64, token: &StoredToken) {
+        let _refreshing = self
+            .refresh_lock
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if !self.is_current(attempt, token) {
+            return;
+        }
         match auth::refresh_token(self.http.as_ref(), &token.client_id, &token.refresh_token) {
             Ok(grant) => {
                 let refreshed = StoredToken {
@@ -349,8 +381,10 @@ impl TwitchAccount {
                     ..token.clone()
                 };
                 let mut inner = self.lock();
-                if inner.attempt == attempt && inner.token.is_some() {
-                    let _ = save_token(&self.token_path, &refreshed);
+                if is_current(&inner, attempt, token) {
+                    if let Err(error) = save_token(&self.token_path, &refreshed) {
+                        eprintln!("Saving the refreshed Twitch login failed: {error}");
+                    }
                     inner.token = Some(refreshed);
                     inner.last_validated = clock::unix_seconds();
                 }
@@ -358,7 +392,7 @@ impl TwitchAccount {
             Err(AuthError::Rejected(_)) => {
                 {
                     let mut inner = self.lock();
-                    if inner.attempt != attempt {
+                    if !is_current(&inner, attempt, token) {
                         return;
                     }
                     inner.token = None;
@@ -372,6 +406,10 @@ impl TwitchAccount {
     }
 
     // Helpers
+    fn is_current(&self, attempt: u64, token: &StoredToken) -> bool {
+        is_current(&self.lock(), attempt, token)
+    }
+
     fn set_status_if_current(&self, attempt: u64, status: AuthStatus) {
         {
             let mut inner = self.lock();
@@ -392,6 +430,14 @@ impl TwitchAccount {
     fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+fn is_current(inner: &Inner, attempt: u64, token: &StoredToken) -> bool {
+    inner.attempt == attempt
+        && inner
+            .token
+            .as_ref()
+            .is_some_and(|stored| stored.refresh_token == token.refresh_token)
 }
 
 fn logged_in(token: &StoredToken) -> AuthStatus {
@@ -643,6 +689,75 @@ mod tests {
             error("The Twitch login expired. Please log in again.")
         );
         assert!(!fixture.directory.join(TOKEN_FILE).exists());
+    }
+
+    #[test]
+    fn refreshes_only_once_when_threads_race() {
+        let fixture = fixture(
+            "refresh-race",
+            &[
+                (200, GRANT),
+                (400, r#"{"status":400,"message":"Invalid refresh token"}"#),
+            ],
+        );
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 10_000),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+
+        let threads: Vec<_> = (0..2)
+            .map(|_| {
+                let account = Arc::clone(&account);
+                thread::spawn(move || account.refresh_after_rejection("old"))
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+
+        assert_eq!(fixture.http.requests.lock().unwrap().len(), 1);
+        assert_eq!(current_access_token(&account), Some("at".to_owned()));
+        assert!(matches!(account.status(), AuthStatus::LoggedIn { .. }));
+        assert_eq!(
+            load_token(&fixture.directory.join(TOKEN_FILE))
+                .unwrap()
+                .refresh_token,
+            "rt"
+        );
+    }
+
+    #[test]
+    fn credentials_do_not_validate_on_the_calling_thread() {
+        let fixture = fixture("credentials", &[]);
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 10_000),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+        assert_eq!(
+            account
+                .credentials()
+                .map(|credentials| credentials.access_token),
+            Some("old".to_owned())
+        );
+        assert!(fixture.http.requests.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn validates_tokens_during_maintenance() {
+        let fixture = fixture("validate", &[(200, VALID)]);
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 10_000),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+        account.maintain();
+        assert!(fixture.http.requests.lock().unwrap()[0].contains("oauth2/validate"));
+        assert!(account.lock().last_validated > 0);
     }
 
     #[test]
