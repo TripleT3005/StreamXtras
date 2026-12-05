@@ -3,12 +3,12 @@ import { goalKindForSection, goalOverlayId, goalSettings } from "../overlays/goa
 import { recentOverlayId, recentSettings, recentTypeForSection } from "../overlays/recent/recent-config.ts";
 import { topEmotesOverlayId, topEmotesSettings } from "../overlays/topemotes/topemotes-config.ts";
 import { t } from "../shared/i18n.ts";
-import { generalSection } from "../shared/settings.ts";
+import { generalSection, type SettingsSchema, type TextSetting } from "../shared/settings.ts";
 import { normalizeChannel } from "../shared/twitch/twitch-chat-source.ts";
 import { setupAlertboxEditor } from "./alertbox-editor.ts";
 import { getElement } from "./elements.ts";
 import type { MediaLibrary } from "./media-library.ts";
-import { createOverlayEditor, type OverlayEditor } from "./overlay-editor.ts";
+import { createOverlayEditor, type OverlayEditor, type OverlayEditorOptions } from "./overlay-editor.ts";
 
 // Editors
 export async function setupOverlayEditors(media: MediaLibrary, editors: Map<string, OverlayEditor>): Promise<void> {
@@ -35,11 +35,7 @@ async function setupChatboxEditor(media: MediaLibrary): Promise<OverlayEditor> {
     previewPath: "/chatbox/?preview",
     overlayPath: "/chatbox/",
     media,
-    keepOnReset: ["channel"],
-    prepareSave: (values) => {
-      const channel = normalizeChannel(values.channel);
-      return channel === null ? "editor.invalid_channel" : { ...values, channel };
-    },
+    ...channelOptions(),
   });
 
   const toggle = document.createElement("label");
@@ -54,51 +50,35 @@ async function setupChatboxEditor(media: MediaLibrary): Promise<OverlayEditor> {
 }
 
 async function setupGoalsEditor(media: MediaLibrary): Promise<OverlayEditor> {
-  let editor: OverlayEditor | null = null;
-  let previewPath = "/goal/?preview&goal=followers";
-  const editorPromise = createOverlayEditor({
-    container: getElement("goals-editor", HTMLElement),
-    title: "overlay.goals",
-    overlayId: goalOverlayId,
-    schema: goalSettings,
-    previewPath,
-    overlayPath: "/goal/?goal=followers",
-    overlayHint: "goal.url_hint",
-    media,
-    onSectionChange: (section) => {
-      const path = `/goal/?preview&goal=${goalKindForSection(section)}`;
-      if (path !== previewPath && section !== generalSection) {
-        previewPath = path;
-        editor?.setPreviewPath(path);
-      }
+  return createSectionPreviewEditor(
+    {
+      container: getElement("goals-editor", HTMLElement),
+      title: "overlay.goals",
+      overlayId: goalOverlayId,
+      schema: goalSettings,
+      previewPath: "/goal/?preview&goal=followers",
+      overlayPath: "/goal/?goal=followers",
+      overlayHint: "goal.url_hint",
+      media,
     },
-  });
-  editor = await editorPromise;
-  return editor;
+    (section) => `/goal/?preview&goal=${goalKindForSection(section)}`,
+  );
 }
 
 async function setupRecentEditor(media: MediaLibrary): Promise<OverlayEditor> {
-  let editor: OverlayEditor | null = null;
-  let previewPath = "/recent/?preview&type=follow";
-  const editorPromise = createOverlayEditor({
-    container: getElement("recent-editor", HTMLElement),
-    title: "overlay.recent",
-    overlayId: recentOverlayId,
-    schema: recentSettings,
-    previewPath,
-    overlayPath: "/recent/?type=follow",
-    overlayHint: "recent.url_hint",
-    media,
-    onSectionChange: (section) => {
-      const path = `/recent/?preview&type=${recentTypeForSection(section)}`;
-      if (path !== previewPath && section !== generalSection) {
-        previewPath = path;
-        editor?.setPreviewPath(path);
-      }
+  return createSectionPreviewEditor(
+    {
+      container: getElement("recent-editor", HTMLElement),
+      title: "overlay.recent",
+      overlayId: recentOverlayId,
+      schema: recentSettings,
+      previewPath: "/recent/?preview&type=follow",
+      overlayPath: "/recent/?type=follow",
+      overlayHint: "recent.url_hint",
+      media,
     },
-  });
-  editor = await editorPromise;
-  return editor;
+    (section) => `/recent/?preview&type=${recentTypeForSection(section)}`,
+  );
 }
 
 async function setupTopEmotesEditor(media: MediaLibrary): Promise<OverlayEditor> {
@@ -111,10 +91,37 @@ async function setupTopEmotesEditor(media: MediaLibrary): Promise<OverlayEditor>
     overlayPath: "/topemotes/",
     overlayHint: "topemotes.url_hint",
     media,
+    ...channelOptions(),
+  });
+  return editor;
+}
+
+// Helpers
+function channelOptions<S extends SettingsSchema & { readonly channel: TextSetting }>(): Pick<OverlayEditorOptions<S>, "keepOnReset" | "prepareSave"> {
+  return {
     keepOnReset: ["channel"],
     prepareSave: (values) => {
       const channel = normalizeChannel(values.channel);
       return channel === null ? "editor.invalid_channel" : { ...values, channel };
+    },
+  };
+}
+
+// The preview follows the selected section, except for the general section that every type shares.
+async function createSectionPreviewEditor<S extends SettingsSchema>(
+  options: OverlayEditorOptions<S>,
+  previewPathFor: (section: string) => string,
+): Promise<OverlayEditor> {
+  let editor: OverlayEditor | null = null;
+  let previewPath = options.previewPath;
+  editor = await createOverlayEditor({
+    ...options,
+    onSectionChange: (section) => {
+      const path = previewPathFor(section);
+      if (path !== previewPath && section !== generalSection) {
+        previewPath = path;
+        editor?.setPreviewPath(path);
+      }
     },
   });
   return editor;
