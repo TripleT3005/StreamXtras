@@ -47,6 +47,7 @@ pub enum PollResult {
 #[derive(Debug, PartialEq, Eq)]
 pub enum AuthError {
     Network(String),
+    Unavailable(String),
     Rejected(String),
     InvalidResponse(String),
 }
@@ -55,6 +56,9 @@ impl fmt::Display for AuthError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Network(message) => write!(formatter, "Twitch is not reachable: {message}"),
+            Self::Unavailable(message) => {
+                write!(formatter, "Twitch is temporarily unavailable: {message}")
+            }
             Self::Rejected(message) => write!(formatter, "Twitch rejected the request: {message}"),
             Self::InvalidResponse(message) => {
                 write!(formatter, "unexpected answer from Twitch: {message}")
@@ -102,12 +106,14 @@ pub fn poll_token(
     if response.status == 200 {
         return parse_success(&response).map(PollResult::Granted);
     }
-    let message = error_message(&response);
-    Ok(match message.as_str() {
-        "authorization_pending" => PollResult::Pending,
-        "slow_down" => PollResult::SlowDown,
-        _ => PollResult::Failed(message),
-    })
+    match status_error(&response) {
+        AuthError::Rejected(message) => Ok(match message.as_str() {
+            "authorization_pending" => PollResult::Pending,
+            "slow_down" => PollResult::SlowDown,
+            _ => PollResult::Failed(message),
+        }),
+        other => Err(other),
+    }
 }
 
 pub fn refresh_token(
@@ -154,7 +160,7 @@ pub fn revoke_token(
     if response.status == 200 {
         Ok(())
     } else {
-        Err(AuthError::Rejected(error_message(&response)))
+        Err(status_error(&response))
     }
 }
 
@@ -169,10 +175,20 @@ fn post(
 
 fn parse_success<T: for<'de> Deserialize<'de>>(response: &HttpResponse) -> Result<T, AuthError> {
     if response.status != 200 {
-        return Err(AuthError::Rejected(error_message(response)));
+        return Err(status_error(response));
     }
     serde_json::from_str(&response.body)
         .map_err(|error| AuthError::InvalidResponse(error.to_string()))
+}
+
+// Twitch answers invalid or expired grants with 400 or 401; any other status (429, 5xx)
+// is temporary and must not discard a still valid login.
+fn status_error(response: &HttpResponse) -> AuthError {
+    let message = error_message(response);
+    match response.status {
+        400 | 401 => AuthError::Rejected(message),
+        _ => AuthError::Unavailable(message),
+    }
 }
 
 fn error_message(response: &HttpResponse) -> String {
@@ -328,5 +344,31 @@ pub mod tests {
             refresh_token(&http, "c", "rt"),
             Err(AuthError::Network(_))
         ));
+    }
+
+    #[test]
+    fn treats_rate_limits_and_server_errors_as_temporary() {
+        let http = FakeHttp::with(&[
+            (429, r#"{"status":429,"message":"Too Many Requests"}"#),
+            (503, ""),
+            (500, ""),
+            (502, ""),
+        ]);
+        assert_eq!(
+            refresh_token(&http, "c", "rt"),
+            Err(AuthError::Unavailable("Too Many Requests".to_owned()))
+        );
+        assert_eq!(
+            refresh_token(&http, "c", "rt"),
+            Err(AuthError::Unavailable("HTTP 503".to_owned()))
+        );
+        assert_eq!(
+            poll_token(&http, "c", "s", "d"),
+            Err(AuthError::Unavailable("HTTP 500".to_owned()))
+        );
+        assert_eq!(
+            request_device_code(&http, "c", "s"),
+            Err(AuthError::Unavailable("HTTP 502".to_owned()))
+        );
     }
 }
