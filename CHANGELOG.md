@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- After a connection drop, alerts reconnect within seconds again instead of waiting up to two minutes when earlier drops happened during the same run.
+
+### Deutsch
+
+#### Behoben
+- Nach einem Verbindungsabbruch verbinden sich die Alerts wieder innerhalb von Sekunden, statt bis zu zwei Minuten zu warten, wenn es seit dem Start schon frühere Abbrüche gab.
+
 ## [1.4.4] - 2026-12-05
 
 ### English
