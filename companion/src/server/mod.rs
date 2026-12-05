@@ -32,6 +32,9 @@ use crate::update::UpdateChecker;
 pub const APP_NAME: &str = "streamxtras";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
+// A browser source that stops reading (frozen or hidden in OBS) would otherwise block its event
+// stream thread forever, and events would pile up in its channel.
+const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
 const MAX_OVERLAY_ID_LENGTH: usize = 40;
 const MEDIA_UPLOAD_PATH: &str = "/api/media";
@@ -72,7 +75,7 @@ pub fn start(listener: TcpListener, state: Arc<AppState>) -> io::Result<()> {
 }
 
 fn handle_connection(stream: &TcpStream, state: &AppState) {
-    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
+    set_timeouts(stream);
     let outcome = match http::read_request(stream, body_limit) {
         Ok(request) => route(&request, state),
         Err(ParseError::TooLarge) => Outcome::Reply(Response::text(413, "Request too large")),
@@ -85,6 +88,11 @@ fn handle_connection(stream: &TcpStream, state: &AppState) {
         }
         Outcome::EventStream => events::stream_events(stream, state),
     }
+}
+
+fn set_timeouts(stream: &TcpStream) {
+    let _ = stream.set_read_timeout(Some(READ_TIMEOUT));
+    let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
 }
 
 fn body_limit(path: &str) -> usize {

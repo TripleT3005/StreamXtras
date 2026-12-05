@@ -15,6 +15,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - The Twitch login no longer expires mid-stream when the companion app renews it from several places at the same time.
 - After a connection drop, alerts reconnect within seconds again instead of waiting up to two minutes when earlier drops happened during the same run.
 - The list of recent events is no longer lost when the companion app is closed or crashes while saving it.
+- A browser source that stops reading (for example frozen in OBS) no longer holds up the companion app for good: its connection is closed after 30 seconds without progress instead of collecting every further event for it in memory.
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
@@ -29,6 +30,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Der Twitch-Login läuft nicht mehr mitten im Stream ab, wenn die Companion-App ihn an mehreren Stellen gleichzeitig erneuert.
 - Nach einem Verbindungsabbruch verbinden sich die Alerts wieder innerhalb von Sekunden, statt bis zu zwei Minuten zu warten, wenn es seit dem Start schon frühere Abbrüche gab.
 - Die Liste der letzten Ereignisse geht nicht mehr verloren, wenn die Companion-App beim Speichern beendet wird oder abstürzt.
+- Eine Browserquelle, die nichts mehr liest (z. B. eingefroren in OBS), hält die Companion-App nicht mehr dauerhaft auf: Nach 30 Sekunden ohne Fortschritt wird ihre Verbindung beendet, statt dass sich alle weiteren Ereignisse für sie im Speicher ansammeln.
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
