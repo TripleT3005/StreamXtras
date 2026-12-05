@@ -6,8 +6,13 @@ on:
   pull_request:
     paths:
       - .github/workflows/release.yml
-      - installer/**
+      - CHANGELOG.md
+      - package.json
+      - package-lock.json
+      - companion/Cargo.toml
+      - companion/Cargo.lock
       - companion/build.rs
+      - installer/**
       - assets/icons/**
   workflow_dispatch:
 
@@ -38,6 +43,10 @@ jobs:
         uses: TripleT3005/TripleT3005/actions/release-version@main
         with:
           manifest-path: companion/Cargo.toml
+          extra-manifests: |
+            package.json
+            package-lock.json
+          changelog-format: "true"
 
       - name: Install Rust
         run: rustup toolchain install stable --profile minimal && rustup default stable

@@ -24,10 +24,6 @@ fn read(path: &str) -> String {
         .replace("\r\n", "\n")
 }
 
-fn read_json(path: &str) -> serde_json::Value {
-    serde_json::from_str(&read(path)).unwrap_or_else(|error| panic!("{path} is no JSON: {error}"))
-}
-
 fn changelog_versions(changelog: &str) -> Vec<String> {
     changelog
         .lines()
@@ -35,12 +31,6 @@ fn changelog_versions(changelog: &str) -> Vec<String> {
         .filter_map(|line| line.split_once(']'))
         .map(|(version, _)| version.to_string())
         .collect()
-}
-
-fn newest_changelog_version(changelog: &str) -> Option<String> {
-    changelog_versions(changelog)
-        .into_iter()
-        .find(|version| version != UNRELEASED)
 }
 
 fn changelog_section<'a>(changelog: &'a str, version: &str) -> Option<&'a str> {
@@ -118,37 +108,11 @@ fn version_is_semantic() {
 }
 
 #[test]
-fn npm_files_have_the_cargo_version() {
-    let package = read_json("package.json");
-    let lock = read_json("package-lock.json");
-    assert_eq!(package["version"], VERSION, "package.json");
-    assert_eq!(lock["version"], VERSION, "package-lock.json");
-    assert_eq!(
-        lock["packages"][""]["version"], VERSION,
-        "package-lock.json root package"
-    );
-}
-
-#[test]
 fn lockfile_matches_the_cargo_version() {
     let entry = format!("name = \"streamxtras\"\nversion = \"{VERSION}\"");
     assert!(
         read("companion/Cargo.lock").contains(&entry),
         "Cargo.lock has another version of streamxtras"
-    );
-}
-
-#[test]
-fn newest_changelog_section_has_the_current_version() {
-    let changelog = read("CHANGELOG.md");
-    assert_eq!(
-        newest_changelog_version(&changelog).as_deref(),
-        Some(VERSION),
-        "the newest version section of CHANGELOG.md must be {VERSION}"
-    );
-    assert!(
-        is_bilingual(changelog_section(&changelog, VERSION).unwrap_or_default()),
-        "the CHANGELOG.md section of {VERSION} needs English and Deutsch"
     );
 }
 
@@ -266,9 +230,8 @@ fn packages_take_the_repository_address_from_the_manifest() {
 
 #[test]
 fn changelog_sections_are_parsed() {
-    let text = "# Changelog\n\n## [Unreleased]\n\n## [0.2.0] – 2026-12-01\n\n### English\n\n- new\n\n### Deutsch\n\n- neu\n\n## [0.1.0] – 2026-11-30\n";
+    let text = "# Changelog\n\n## [Unreleased]\n\n## [0.2.0] - 2026-12-01\n\n### English\n\n- new\n\n### Deutsch\n\n- neu\n\n## [0.1.0] - 2026-11-30\n";
     assert_eq!(changelog_versions(text), ["Unreleased", "0.2.0", "0.1.0"]);
-    assert_eq!(newest_changelog_version(text).as_deref(), Some("0.2.0"));
     assert!(is_bilingual(changelog_section(text, "0.2.0").unwrap()));
     assert!(!is_bilingual(changelog_section(text, "0.1.0").unwrap()));
 }
