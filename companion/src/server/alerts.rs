@@ -1,7 +1,7 @@
 use super::AppState;
 use crate::alert_control::AlertAction;
 use crate::http::{Request, Response};
-use crate::twitch::eventsub;
+use crate::twitch::alerts;
 
 // Alerts
 pub(super) fn send_test_alert(request: &Request, state: &AppState) -> Response {
@@ -16,7 +16,7 @@ pub(super) fn send_test_alert(request: &Request, state: &AppState) -> Response {
                 serde_json::json!({ "id": "0", "login": name.to_lowercase(), "displayName": name })
             })
         });
-    match eventsub::test_alert(kind, &body, user.as_ref()) {
+    match alerts::test_alert(kind, &body, user.as_ref()) {
         Some(alert) => {
             state.events.publish("alert", &alert);
             Response::json(200, &alert)
