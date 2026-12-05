@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- The `.rpm` marks the license texts as licenses, so they stay installed on systems that skip documentation.
+
+### Deutsch
+
+#### Behoben
+- Das `.rpm` kennzeichnet die Lizenztexte als Lizenzen, sodass sie auch auf Systemen installiert bleiben, die keine Dokumentation installieren.
+
 ## [1.4.3] – 2026-12-05
 
 ### English
