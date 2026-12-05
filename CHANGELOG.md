@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Security
+- The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
+
+### Deutsch
+
+#### Sicherheit
+- Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
+
 ## [1.4.4] - 2026-12-05
 
 ### English

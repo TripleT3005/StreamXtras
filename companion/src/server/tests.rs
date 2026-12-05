@@ -543,3 +543,33 @@ tray.quit = Beenden
     assert_eq!(automatic.status, 200);
     assert_eq!(lock(&test.state.config).language, None);
 }
+
+#[test]
+fn rejects_foreign_origins_on_every_write_route() {
+    let test = test_state("write-routes");
+    let routes = [
+        ("PUT", "/api/twitch/login"),
+        ("PUT", "/api/twitch/logout"),
+        ("PUT", "/api/alerts/test"),
+        ("PUT", "/api/alerts/control"),
+        ("PUT", "/api/language"),
+        ("PUT", "/api/tts"),
+        ("PUT", "/api/media?name=x.png"),
+        ("PUT", "/api/overlays/chatbox/settings"),
+        ("PUT", "/api/unknown"),
+        ("DELETE", "/api/media/a-1.png"),
+        ("POST", "/api/alerts/test"),
+    ];
+    for (method, path) in routes {
+        for origin in ["Origin: https://evil.example\r\n", "Origin: null\r\n", ""] {
+            let rejected = request(&format!(
+                "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\n{origin}Content-Type: application/json\r\nContent-Length: 2\r\n\r\n{{}}"
+            ));
+            assert_eq!(
+                reply(&rejected, &test.state).status,
+                403,
+                "{method} {path} {origin}"
+            );
+        }
+    }
+}
