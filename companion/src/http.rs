@@ -237,12 +237,20 @@ fn reason(status: u16) -> &'static str {
         403 => "Forbidden",
         404 => "Not Found",
         405 => "Method Not Allowed",
+        409 => "Conflict",
         413 => "Content Too Large",
         415 => "Unsupported Media Type",
         421 => "Misdirected Request",
+        500 => "Internal Server Error",
         502 => "Bad Gateway",
         503 => "Service Unavailable",
-        _ => "Internal Server Error",
+        _ => match status / 100 {
+            1 => "Informational",
+            2 => "Success",
+            3 => "Redirection",
+            4 => "Client Error",
+            _ => "Server Error",
+        },
     }
 }
 
@@ -412,5 +420,13 @@ mod tests {
         assert!(text.contains("X-Content-Type-Options: nosniff\r\n"));
         assert!(text.contains("Content-Security-Policy: frame-ancestors 'self'\r\n"));
         assert!(text.ends_with("\r\n\r\nNot found"));
+    }
+
+    #[test]
+    fn names_every_status_by_its_class() {
+        assert_eq!(reason(409), "Conflict");
+        assert_eq!(reason(500), "Internal Server Error");
+        assert_eq!(reason(429), "Client Error");
+        assert_eq!(reason(504), "Server Error");
     }
 }
