@@ -141,12 +141,12 @@ async function speak(text: string, config: AlertboxConfig, sound: HTMLAudioEleme
   if (config.ttsVolume === 0) {
     return;
   }
+  let url: string | null = null;
   try {
     const response = await putJson("/api/tts", { text, voice: config.ttsVoice }, signal);
-    const url = URL.createObjectURL(await response.blob());
+    url = URL.createObjectURL(await response.blob());
     await finished(sound, maxSoundWaitMs);
     if (signal.aborted) {
-      URL.revokeObjectURL(url);
       return;
     }
     const audio = new Audio(url);
@@ -155,10 +155,13 @@ async function speak(text: string, config: AlertboxConfig, sound: HTMLAudioEleme
     const ended = finished(audio, maxSpeechMs);
     await audio.play();
     await Promise.race([ended, aborted(signal)]);
-    URL.revokeObjectURL(url);
   } catch (error: unknown) {
     if (!signal.aborted) {
       console.warn("Reading the alert aloud failed", error);
+    }
+  } finally {
+    if (url !== null) {
+      URL.revokeObjectURL(url);
     }
   }
 }
