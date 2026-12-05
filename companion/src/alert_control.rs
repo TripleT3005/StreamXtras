@@ -95,7 +95,7 @@ impl AlertControl {
 // Tests
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use super::*;
 
@@ -118,7 +118,11 @@ mod tests {
             "alert",
             &json!({ "type": "follow", "userName": "Tester", "test": true }),
         );
-        thread::sleep(Duration::from_millis(100));
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while control.status()["hasLastAlert"] != true {
+            assert!(Instant::now() < deadline, "the alert was never recorded");
+            thread::sleep(Duration::from_millis(5));
+        }
 
         assert_eq!(control.apply(AlertAction::Pause).unwrap()["paused"], true);
         assert_eq!(control.apply(AlertAction::Skip).unwrap()["paused"], true);
