@@ -127,6 +127,19 @@ fn serves_static_files_and_redirects_directories() {
         reply(&get("/"), &test.state).headers,
         vec![("Location", "/settings/".to_owned())]
     );
+    for path in [
+        "//chatbox",
+        "//chatbox/",
+        "/chatbox//",
+        "/chatbox//chatbox.css",
+    ] {
+        let response = reply(&get(path), &test.state);
+        assert_eq!(
+            (response.status, response.headers.len()),
+            (404, 0),
+            "{path}"
+        );
+    }
 }
 
 #[test]
