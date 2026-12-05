@@ -66,7 +66,7 @@ struct Cheermote {
 }
 
 struct CacheEntry {
-    fetched_at: Instant,
+    expires_at: Instant,
     value: Value,
 }
 
@@ -227,21 +227,18 @@ impl HelixClient {
         load: impl FnOnce() -> Result<Value, HelixError>,
     ) -> Result<Value, HelixError> {
         if let Some(entry) = self.lock_cache().get(key)
-            && entry.fetched_at.elapsed() < duration
+            && entry.expires_at > Instant::now()
         {
             return Ok(entry.value.clone());
         }
         let value = load()?;
-        let mut cache = self.lock_cache();
-        if cache.len() >= MAX_CACHE_ENTRIES {
-            cache.retain(|_, entry| entry.fetched_at.elapsed() < duration);
-        }
-        cache.insert(
-            key.to_owned(),
-            CacheEntry {
-                fetched_at: Instant::now(),
-                value: value.clone(),
-            },
+        let now = Instant::now();
+        store(
+            &mut self.lock_cache(),
+            key,
+            value.clone(),
+            now + duration,
+            now,
         );
         Ok(value)
     }
@@ -249,6 +246,31 @@ impl HelixClient {
     fn lock_cache(&self) -> std::sync::MutexGuard<'_, HashMap<String, CacheEntry>> {
         self.cache.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+// Each entry keeps its own expiry, so a short-lived badge lookup does not evict users that are
+// still valid. When the cache is full, expired entries go first, then those expiring soonest.
+fn store(
+    cache: &mut HashMap<String, CacheEntry>,
+    key: &str,
+    value: Value,
+    expires_at: Instant,
+    now: Instant,
+) {
+    if !cache.contains_key(key) && cache.len() >= MAX_CACHE_ENTRIES {
+        cache.retain(|_, entry| entry.expires_at > now);
+        while cache.len() >= MAX_CACHE_ENTRIES {
+            let Some(soonest) = cache
+                .iter()
+                .min_by_key(|(_, entry)| entry.expires_at)
+                .map(|(key, _)| key.clone())
+            else {
+                break;
+            };
+            cache.remove(&soonest);
+        }
+    }
+    cache.insert(key.to_owned(), CacheEntry { expires_at, value });
 }
 
 // Parsing
@@ -370,6 +392,40 @@ mod tests {
     use super::*;
     use crate::events::EventBroadcaster;
     use crate::twitch::auth::tests::FakeHttp;
+
+    #[test]
+    fn the_cache_stays_within_its_limit() {
+        let now = Instant::now();
+        let later = |seconds| now + Duration::from_secs(seconds);
+        let mut cache = HashMap::new();
+        store(&mut cache, "expired", json!(0), now, now);
+        store(&mut cache, "soon", json!(1), later(10), now);
+        for index in 2..MAX_CACHE_ENTRIES {
+            store(
+                &mut cache,
+                &format!("user:{index}"),
+                json!(index),
+                later(3600),
+                now,
+            );
+        }
+        assert_eq!(cache.len(), MAX_CACHE_ENTRIES);
+
+        store(&mut cache, "badges", json!("new"), later(60), now);
+        assert_eq!(cache.len(), MAX_CACHE_ENTRIES);
+        assert!(!cache.contains_key("expired"));
+        assert!(cache.contains_key("soon"));
+
+        store(&mut cache, "another", json!("new"), later(60), now);
+        assert_eq!(cache.len(), MAX_CACHE_ENTRIES);
+        assert!(!cache.contains_key("soon"));
+        assert!(cache.contains_key("user:2"));
+
+        store(&mut cache, "user:2", json!("updated"), later(7200), now);
+        assert_eq!(cache.len(), MAX_CACHE_ENTRIES);
+        assert_eq!(cache["user:2"].value, json!("updated"));
+        assert!(cache.contains_key("badges"));
+    }
 
     const GLOBAL_BADGES: &str = r#"{"data":[{"set_id":"moderator","versions":[{"id":"1","image_url_1x":"https://cdn/mod/1","image_url_2x":"https://cdn/mod/2","image_url_4x":"https://cdn/mod/3","title":"Moderator"}]},{"set_id":"subscriber","versions":[{"id":"0","image_url_2x":"https://cdn/sub0/2","title":"Subscriber"},{"id":"12","image_url_2x":"https://cdn/sub12/2","title":"1-Year Subscriber"}]}]}"#;
     const USER: &str = r#"{"data":[{"id":"42","login":"streamer","display_name":"Streamer","type":"","broadcaster_type":"partner","profile_image_url":"https://cdn/user-profile_image-300x300.png"}]}"#;
