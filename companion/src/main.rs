@@ -11,8 +11,6 @@ mod http_client;
 mod i18n;
 mod icon;
 mod instance;
-#[cfg(test)]
-mod language_list;
 mod media;
 mod paths;
 mod server;
