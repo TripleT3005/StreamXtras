@@ -15,6 +15,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
+- On Windows, the companion app loads the system libraries it depends on only from the Windows system folder, not from its own folder.
 
 ### Deutsch
 
@@ -25,6 +26,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
+- Unter Windows lädt die Companion-App die Systembibliotheken, von denen sie abhängt, nur aus dem Windows-Systemordner, nicht aus ihrem eigenen Ordner.
 
 ## [1.4.4] - 2026-12-05
 
