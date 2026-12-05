@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- The Twitch login no longer expires mid-stream when the companion app renews it from several places at the same time.
+
+### Deutsch
+
+#### Behoben
+- Der Twitch-Login läuft nicht mehr mitten im Stream ab, wenn die Companion-App ihn an mehreren Stellen gleichzeitig erneuert.
+
 ## [1.4.4] - 2026-12-05
 
 ### English
