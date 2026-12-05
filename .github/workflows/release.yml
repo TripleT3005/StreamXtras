@@ -12,6 +12,7 @@ on:
       - companion/Cargo.toml
       - companion/Cargo.lock
       - companion/build.rs
+      - companion/.cargo/config.toml
       - installer/**
       - assets/icons/**
   workflow_dispatch:

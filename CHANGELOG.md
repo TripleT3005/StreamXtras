@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Changed
+- On Windows, the companion no longer needs the Visual C++ Redistributable, because the C runtime is now built in.
+
+### Deutsch
+
+#### Geändert
+- Unter Windows braucht die Companion-App das Visual C++ Redistributable nicht mehr, weil die C-Laufzeit jetzt eingebaut ist.
+
 ## [1.4.4] - 2026-12-05
 
 ### English
