@@ -84,6 +84,7 @@ form.media.upload.hint = 最大 50 MB
 form.media.uploading = 正在上传…
 form.media.uploaded = 已上传。
 form.media.upload_failed = 上传失败：{error}
+form.media.too_large = 文件过大。最大为 {limit} MB。
 form.media.delete = 删除文件
 form.media.deleted = 文件已删除。
 form.media.delete_failed = 删除失败：{error}

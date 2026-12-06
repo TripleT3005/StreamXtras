@@ -84,6 +84,7 @@ form.media.upload.hint = Hingga 50 MB
 form.media.uploading = Mengunggah…
 form.media.uploaded = Terunggah.
 form.media.upload_failed = Gagal mengunggah: {error}
+form.media.too_large = File terlalu besar. Ukuran maksimum {limit} MB.
 form.media.delete = Hapus file
 form.media.deleted = File dihapus.
 form.media.delete_failed = Gagal menghapus: {error}

@@ -84,6 +84,7 @@ form.media.upload.hint = Upway otay 50 MB
 form.media.uploading = Uploadingway…
 form.media.uploaded = Uploadedway.
 form.media.upload_failed = Uploadway ailedfay: {error}
+form.media.too_large = Ethay ilefay isway ootay argelay. Ilesfay ancay ebay upway otay {limit} MB.
 form.media.delete = Eleteday ilefay
 form.media.deleted = Ilefay eletedday.
 form.media.delete_failed = Eletingday ailedfay: {error}

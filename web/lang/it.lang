@@ -84,6 +84,7 @@ form.media.upload.hint = Fino a 50 MB
 form.media.uploading = Caricamento…
 form.media.uploaded = Caricato.
 form.media.upload_failed = Caricamento non riuscito: {error}
+form.media.too_large = Il file è troppo grande. Sono consentiti fino a {limit} MB.
 form.media.delete = Elimina file
 form.media.deleted = File eliminato.
 form.media.delete_failed = Eliminazione non riuscita: {error}

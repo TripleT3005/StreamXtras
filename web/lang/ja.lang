@@ -84,6 +84,7 @@ form.media.upload.hint = 最大 50 MB
 form.media.uploading = アップロード中…
 form.media.uploaded = アップロードしました。
 form.media.upload_failed = アップロードに失敗しました: {error}
+form.media.too_large = ファイルが大きすぎます。最大 {limit} MB までです。
 form.media.delete = ファイルを削除
 form.media.deleted = ファイルを削除しました。
 form.media.delete_failed = 削除に失敗しました: {error}

@@ -84,6 +84,7 @@ form.media.upload.hint = Up to 50 MB
 form.media.uploading = Sending hither…
 form.media.uploaded = 'Tis arrived.
 form.media.upload_failed = The sending hath failed: {error}
+form.media.too_large = This file is too great of girth. Thou mayst send up to {limit} MB.
 form.media.delete = Banish file
 form.media.deleted = The file is banished.
 form.media.delete_failed = The banishing hath failed: {error}

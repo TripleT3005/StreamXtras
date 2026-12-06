@@ -84,6 +84,7 @@ form.media.upload.hint = Up to 50 MB of cargo
 form.media.uploading = Haulin' aboard…
 form.media.uploaded = Aboard.
 form.media.upload_failed = Haulin' failed: {error}
+form.media.too_large = That cargo be too heavy! Ye can haul up to {limit} MB.
 form.media.delete = Throw file overboard
 form.media.deleted = Sent to Davy Jones.
 form.media.delete_failed = Couldn't throw it overboard: {error}

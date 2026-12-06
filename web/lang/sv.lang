@@ -84,6 +84,7 @@ form.media.upload.hint = Upp till 50 MB
 form.media.uploading = Laddar upp…
 form.media.uploaded = Uppladdat.
 form.media.upload_failed = Uppladdningen misslyckades: {error}
+form.media.too_large = Filen är för stor. Filer får vara högst {limit} MB.
 form.media.delete = Radera fil
 form.media.deleted = Filen har raderats.
 form.media.delete_failed = Det gick inte att radera: {error}

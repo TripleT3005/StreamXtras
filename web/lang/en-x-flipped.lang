@@ -84,6 +84,7 @@ form.media.upload.hint = qɯ 0ϛ oʇ dn
 form.media.uploading = …ƃuıpɐoldn
 form.media.uploaded = ˙pǝpɐoldn
 form.media.upload_failed = {error} :pǝlıɐɟ pɐoldn
+form.media.too_large = ˙qɯ {limit} oʇ dn ǝq uɐɔ sǝlıɟ ˙ǝƃɹɐl ooʇ sı ǝlıɟ ǝɥʇ
 form.media.delete = ǝlıɟ ǝʇǝlǝp
 form.media.deleted = ˙pǝʇǝlǝp ǝlıɟ
 form.media.delete_failed = {error} :pǝlıɐɟ ƃuıʇǝlǝp

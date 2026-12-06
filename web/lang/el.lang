@@ -84,6 +84,7 @@ form.media.upload.hint = Έως 50 MB
 form.media.uploading = Μεταφόρτωση σε εξέλιξη…
 form.media.uploaded = Μεταφορτώθηκε.
 form.media.upload_failed = Η μεταφόρτωση απέτυχε: {error}
+form.media.too_large = Το αρχείο είναι πολύ μεγάλο. Επιτρέπονται έως {limit} MB.
 form.media.delete = Διαγραφή αρχείου
 form.media.deleted = Το αρχείο διαγράφηκε.
 form.media.delete_failed = Η διαγραφή απέτυχε: {error}

@@ -85,6 +85,7 @@ form.media.upload.hint = Bis 50 MB
 form.media.uploading = Wird naufglada …
 form.media.uploaded = Naufglada.
 form.media.upload_failed = Nauflada isch schiaf ganga: {error}
+form.media.too_large = D'Datei isch z'groß. Bis {limit} MB goht's.
 form.media.delete = Datei lösche
 form.media.deleted = Datei isch weg.
 form.media.delete_failed = Lösche isch schiaf ganga: {error}

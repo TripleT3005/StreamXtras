@@ -85,6 +85,7 @@ form.media.upload.hint = Bit 50 MB
 form.media.uploading = Warrt hoochlaadt …
 form.media.uploaded = Hoochlaadt.
 form.media.upload_failed = Hoochladen is scheef gahn: {error}
+form.media.too_large = De Datei is to groot. Bit {limit} MB geiht dat.
 form.media.delete = Datei wegsmieten
 form.media.deleted = Datei is weg.
 form.media.delete_failed = Wegsmieten is scheef gahn: {error}

@@ -85,6 +85,7 @@ form.media.upload.hint = Bis 50 MB
 form.media.uploading = Werd hochglodn …
 form.media.uploaded = Hochglodn.
 form.media.upload_failed = Hochladn is schiaf ganga: {error}
+form.media.too_large = De Datei is z'groß. Erlaubt san bis {limit} MB.
 form.media.delete = Datei löschn
 form.media.deleted = Datei is weg.
 form.media.delete_failed = Löschn is schiaf ganga: {error}

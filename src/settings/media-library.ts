@@ -2,11 +2,22 @@ import { getLocalJson } from "../shared/http.ts";
 import { isRecord } from "../shared/json.ts";
 import type { MediaKind } from "../shared/settings.ts";
 
+// Constants
+// Same value as MAX_UPLOAD_BYTES in companion/src/http.rs; a companion test keeps both equal.
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
 // Types
 export interface MediaFile {
   readonly file: string;
   readonly value: string;
   readonly kind: MediaKind;
+}
+
+export class UploadTooLargeError extends Error {
+  constructor() {
+    super("File too large");
+    this.name = "UploadTooLargeError";
+  }
 }
 
 // Library
@@ -32,7 +43,13 @@ export class MediaLibrary {
   }
 
   async upload(file: File): Promise<MediaFile> {
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new UploadTooLargeError();
+    }
     const response = await fetch(`/api/media?name=${encodeURIComponent(file.name)}`, { method: "PUT", body: file });
+    if (response.status === 413) {
+      throw new UploadTooLargeError();
+    }
     if (!response.ok) {
       throw new Error(response.status === 415 ? await response.text() : `HTTP ${response.status}`);
     }

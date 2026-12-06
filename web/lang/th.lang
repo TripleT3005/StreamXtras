@@ -84,6 +84,7 @@ form.media.upload.hint = สูงสุด 50 MB
 form.media.uploading = กำลังอัปโหลด…
 form.media.uploaded = อัปโหลดแล้ว
 form.media.upload_failed = อัปโหลดไม่สำเร็จ: {error}
+form.media.too_large = ไฟล์มีขนาดใหญ่เกินไป อัปโหลดได้สูงสุด {limit} MB
 form.media.delete = ลบไฟล์
 form.media.deleted = ลบไฟล์แล้ว
 form.media.delete_failed = ลบไม่สำเร็จ: {error}

@@ -84,6 +84,7 @@ form.media.upload.hint = Do 50 MB
 form.media.uploading = Otpremanje…
 form.media.uploaded = Otpremljeno.
 form.media.upload_failed = Otpremanje nije uspelo: {error}
+form.media.too_large = Datoteka je prevelika. Dozvoljeno je najviše {limit} MB.
 form.media.delete = Obriši datoteku
 form.media.deleted = Datoteka obrisana.
 form.media.delete_failed = Brisanje nije uspelo: {error}
