@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::{Value, json};
 
 use crate::clock;
+use crate::config;
 use crate::http_client::HttpClient;
 
 // Constants
@@ -56,7 +57,7 @@ impl UpdateChecker {
                 "version": release.as_ref().map(|release| release.version.clone()),
                 "url": release.as_ref().map(|release| release.url.clone()),
             });
-            if let Err(error) = fs::write(&self.path, content.to_string()) {
+            if let Err(error) = config::write_private_file(&self.path, &content.to_string()) {
                 eprintln!("Saving the update check failed: {error}");
             }
             release
@@ -195,8 +196,9 @@ mod tests {
     #[test]
     fn checks_at_most_once_a_day() {
         let directory = directory("daily");
+        let state_directory = directory.join("not-created-yet");
         let http = Arc::new(FakeHttp::with(&[(200, RELEASES)]));
-        let checker = UpdateChecker::new(http.clone(), &directory, "0.4.1");
+        let checker = UpdateChecker::new(http.clone(), &state_directory, "0.4.1");
         let first = checker.status();
         assert_eq!(first["available"], true);
         assert_eq!(first["version"], "0.10.0");
@@ -204,7 +206,8 @@ mod tests {
         assert_eq!(http.requests.lock().unwrap().len(), 1);
         assert!(http.requests.lock().unwrap()[0].contains("User-Agent: StreamXtras"));
 
-        let current = UpdateChecker::new(http.clone(), &directory, "0.10.0").status();
+        assert!(state_directory.join(STATE_FILE).is_file());
+        let current = UpdateChecker::new(http.clone(), &state_directory, "0.10.0").status();
         assert_eq!(current["available"], false);
         assert_eq!(http.requests.lock().unwrap().len(), 1);
         let _ = fs::remove_dir_all(&directory);
