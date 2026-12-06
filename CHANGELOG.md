@@ -30,6 +30,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - The overlays and the settings page only run scripts that the companion app itself serves. Should a chat message or Twitch data ever slip code into a page, the browser refuses to run it.
 - On Linux and macOS, the files with the Twitch login and the settings are readable only by your user from the moment they are written, and a newly created settings folder is closed to other users as well.
 - When Twitch moves the alert connection to another server, the companion app only follows to encrypted addresses at twitch.tv.
+- Other websites can no longer make the companion app read up to 50 MB per request: the large limit now applies only to media uploads from the settings page, everything else is refused above 64 KB.
 
 ### Deutsch
 
@@ -55,6 +56,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Die Overlays und die Einstellungsseite führen nur Skripte aus, die die Companion-App selbst ausliefert. Gelangt über eine Chatnachricht oder Twitch-Daten doch einmal Code in eine Seite, führt der Browser ihn nicht aus.
 - Unter Linux und macOS sind die Dateien mit dem Twitch-Login und den Einstellungen vom ersten Moment des Schreibens an nur für deinen Benutzer lesbar, und ein neu angelegter Einstellungsordner ist für andere Benutzer ebenfalls gesperrt.
 - Verlegt Twitch die Alert-Verbindung auf einen anderen Server, folgt die Companion-App nur verschlüsselten Adressen bei twitch.tv.
+- Fremde Webseiten können die Companion-App nicht mehr bis zu 50 MB je Anfrage einlesen lassen: Das große Limit gilt jetzt nur für Medien-Uploads aus der Einstellungsseite, alles andere wird über 64 KB abgelehnt.
 
 ## [1.4.4] - 2026-12-05
 
