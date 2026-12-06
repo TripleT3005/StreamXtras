@@ -9,12 +9,12 @@ mod static_files;
 mod tests;
 mod twitch;
 
-use std::io;
-use std::net::{TcpListener, TcpStream};
+use std::io::{self, Read};
+use std::net::{Shutdown, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use percent_encoding::percent_decode_str;
 
@@ -36,6 +36,12 @@ const READ_TIMEOUT: Duration = Duration::from_secs(10);
 // stream thread forever, and events would pile up in its channel.
 const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
 const KEEPALIVE_INTERVAL: Duration = Duration::from_secs(15);
+// Closing a socket while request data is still unread makes the OS reset the connection, and the
+// client then drops the error response it already got. Discarding the rest of a rejected request
+// lets the client see it; the bounds keep a sender from holding the connection open.
+const DRAIN_LIMIT_BYTES: u64 = 4 * 1024 * 1024;
+const DRAIN_TIMEOUT: Duration = Duration::from_secs(2);
+const DRAIN_CHUNK_BYTES: usize = 8192;
 const MAX_OVERLAY_ID_LENGTH: usize = 40;
 const MEDIA_UPLOAD_PATH: &str = "/api/media";
 const FAVICON: &[u8] = include_bytes!("../../../assets/icons/icon.svg");
@@ -76,17 +82,47 @@ pub fn start(listener: TcpListener, state: Arc<AppState>) -> io::Result<()> {
 
 fn handle_connection(stream: &TcpStream, state: &AppState) {
     set_timeouts(stream);
-    let outcome = match http::read_request(stream, body_limit) {
-        Ok(request) => route(&request, state),
-        Err(ParseError::TooLarge) => Outcome::Reply(Response::text(413, "Request too large")),
-        Err(ParseError::Malformed) => Outcome::Reply(Response::text(400, "Bad request")),
-        Err(ParseError::Io(_)) => return,
+    let request = match http::read_request(stream, body_limit) {
+        Ok(request) => request,
+        Err(error) => {
+            reject_request(stream, &error);
+            return;
+        }
     };
-    match outcome {
+    match route(&request, state) {
         Outcome::Reply(response) => {
             let _ = http::write_response(stream, &response);
         }
         Outcome::EventStream => events::stream_events(stream, state),
+    }
+}
+
+fn reject_request(stream: &TcpStream, error: &ParseError) {
+    let response = match error {
+        ParseError::TooLarge => Response::text(413, "Request too large"),
+        ParseError::Malformed => Response::text(400, "Bad request"),
+        ParseError::Io(_) => return,
+    };
+    if http::write_response(stream, &response).is_ok() {
+        drain_rejected_request(stream);
+    }
+}
+
+fn drain_rejected_request(stream: &TcpStream) -> u64 {
+    let _ = stream.shutdown(Shutdown::Write);
+    let deadline = Instant::now() + DRAIN_TIMEOUT;
+    let mut rest = stream.take(DRAIN_LIMIT_BYTES);
+    let mut chunk = [0; DRAIN_CHUNK_BYTES];
+    let mut drained = 0;
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() || stream.set_read_timeout(Some(remaining)).is_err() {
+            return drained;
+        }
+        match rest.read(&mut chunk) {
+            Ok(0) | Err(_) => return drained,
+            Ok(read) => drained += read as u64,
+        }
     }
 }
 

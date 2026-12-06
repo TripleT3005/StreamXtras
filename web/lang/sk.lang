@@ -84,6 +84,7 @@ form.media.upload.hint = Do 50 MB
 form.media.uploading = Nahráva sa…
 form.media.uploaded = Nahrané.
 form.media.upload_failed = Nahrávanie zlyhalo: {error}
+form.media.too_large = Súbor je príliš veľký. Povolených je najviac {limit} MB.
 form.media.delete = Odstrániť súbor
 form.media.deleted = Súbor odstránený.
 form.media.delete_failed = Odstránenie zlyhalo: {error}

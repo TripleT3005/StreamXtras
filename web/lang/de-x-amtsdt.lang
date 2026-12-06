@@ -85,6 +85,7 @@ form.media.upload.hint = Zulässig bis zu einem Umfang von 50 MB
 form.media.uploading = Einreichung in Bearbeitung …
 form.media.uploaded = Einreichung eingegangen.
 form.media.upload_failed = Die Einreichung wurde zurückgewiesen: {error}
+form.media.too_large = Die eingereichte Datei überschreitet den zulässigen Umfang von {limit} MB.
 form.media.delete = Datei der Vernichtung zuführen
 form.media.deleted = Die Datei wurde ordnungsgemäß vernichtet.
 form.media.delete_failed = Die Vernichtung ist gescheitert: {error}

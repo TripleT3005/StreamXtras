@@ -84,6 +84,7 @@ form.media.upload.hint = Tối đa 50 MB
 form.media.uploading = Đang tải lên…
 form.media.uploaded = Đã tải lên.
 form.media.upload_failed = Tải lên thất bại: {error}
+form.media.too_large = Tệp quá lớn. Tối đa {limit} MB.
 form.media.delete = Xóa tệp
 form.media.deleted = Đã xóa tệp.
 form.media.delete_failed = Xóa thất bại: {error}

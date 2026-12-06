@@ -84,6 +84,7 @@ form.media.upload.hint = Enintään 50 Mt
 form.media.uploading = Ladataan…
 form.media.uploaded = Ladattu.
 form.media.upload_failed = Lataus epäonnistui: {error}
+form.media.too_large = Tiedosto on liian suuri. Enimmäiskoko on {limit} Mt.
 form.media.delete = Poista tiedosto
 form.media.deleted = Tiedosto poistettu.
 form.media.delete_failed = Poisto epäonnistui: {error}

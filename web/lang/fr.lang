@@ -84,6 +84,7 @@ form.media.upload.hint = Jusqu’à 50 Mo
 form.media.uploading = Import en cours…
 form.media.uploaded = Importé.
 form.media.upload_failed = L’import a échoué : {error}
+form.media.too_large = Le fichier est trop volumineux. La taille maximale est de {limit} Mo.
 form.media.delete = Supprimer le fichier
 form.media.deleted = Fichier supprimé.
 form.media.delete_failed = La suppression a échoué : {error}

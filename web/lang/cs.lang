@@ -84,6 +84,7 @@ form.media.upload.hint = Až 50 MB
 form.media.uploading = Nahrávání…
 form.media.uploaded = Nahráno.
 form.media.upload_failed = Nahrání selhalo: {error}
+form.media.too_large = Soubor je příliš velký. Povoleno je až {limit} MB.
 form.media.delete = Smazat soubor
 form.media.deleted = Soubor smazán.
 form.media.delete_failed = Smazání selhalo: {error}

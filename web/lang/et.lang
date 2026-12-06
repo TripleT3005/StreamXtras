@@ -84,6 +84,7 @@ form.media.upload.hint = Kuni 50 MB
 form.media.uploading = Üleslaadimine…
 form.media.uploaded = Üles laaditud.
 form.media.upload_failed = Üleslaadimine ebaõnnestus: {error}
+form.media.too_large = Fail on liiga suur. Lubatud on kuni {limit} MB.
 form.media.delete = Kustuta fail
 form.media.deleted = Fail kustutatud.
 form.media.delete_failed = Kustutamine ebaõnnestus: {error}

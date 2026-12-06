@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::Write as _;
 
 use super::media::query_value;
 use super::*;
@@ -625,4 +626,81 @@ fn client_connections_time_out_when_reading_or_writing_stalls() {
     set_timeouts(&server);
     assert_eq!(server.read_timeout().unwrap(), Some(READ_TIMEOUT));
     assert_eq!(server.write_timeout().unwrap(), Some(WRITE_TIMEOUT));
+}
+
+fn connected_pair() -> (std::net::TcpStream, std::net::TcpStream) {
+    let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let client = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (server, _) = listener.accept().unwrap();
+    (client, server)
+}
+
+#[test]
+fn answers_oversized_requests_with_413_instead_of_a_reset() {
+    let test = test_state("oversized");
+    let (mut client, server) = connected_pair();
+    let body_length = http::MAX_BODY_BYTES * 16;
+    let head = format!(
+        "PUT /api/alerts/control HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: http://127.0.0.1:{PORT}\r\nContent-Type: application/json\r\nContent-Length: {body_length}\r\n\r\n"
+    );
+    client
+        .set_read_timeout(Some(Duration::from_secs(10)))
+        .unwrap();
+    let state = &test.state;
+    // Like a browser, the client only reads the answer after sending the whole body.
+    let answer = thread::scope(|scope| {
+        scope.spawn(move || handle_connection(&server, state));
+        let _ = client.write_all(head.as_bytes());
+        let _ = client.write_all(&vec![b' '; body_length]);
+        let mut answer = Vec::new();
+        client.read_to_end(&mut answer).map(|_| answer)
+    });
+    let answer = answer.expect("the client should get an answer, not a reset");
+    assert!(
+        answer.starts_with(b"HTTP/1.1 413 Content Too Large\r\n"),
+        "{}",
+        String::from_utf8_lossy(&answer)
+    );
+}
+
+#[test]
+fn stops_draining_a_rejected_request_after_its_byte_limit() {
+    let (mut client, server) = connected_pair();
+    let sender = thread::spawn(move || {
+        let chunk = [b'x'; DRAIN_CHUNK_BYTES];
+        while client.write_all(&chunk).is_ok() {}
+    });
+    let started = Instant::now();
+    assert_eq!(drain_rejected_request(&server), DRAIN_LIMIT_BYTES);
+    assert!(started.elapsed() < DRAIN_TIMEOUT);
+    drop(server);
+    sender.join().unwrap();
+}
+
+#[test]
+fn stops_draining_a_rejected_request_after_its_time_limit() {
+    let (_client, server) = connected_pair();
+    let started = Instant::now();
+    assert_eq!(drain_rejected_request(&server), 0);
+    let elapsed = started.elapsed();
+    assert!(
+        elapsed + Duration::from_millis(100) >= DRAIN_TIMEOUT,
+        "{elapsed:?}"
+    );
+    assert!(elapsed < DRAIN_TIMEOUT * 2, "{elapsed:?}");
+}
+
+#[test]
+fn settings_page_uses_the_same_upload_limit() {
+    let source = include_str!("../../../src/settings/media-library.ts");
+    let expression = source
+        .lines()
+        .find_map(|line| line.strip_prefix("export const MAX_UPLOAD_BYTES = "))
+        .and_then(|rest| rest.strip_suffix(';'))
+        .expect("media-library.ts should export MAX_UPLOAD_BYTES");
+    let limit = expression
+        .split('*')
+        .map(|factor| factor.trim().replace('_', "").parse::<usize>().unwrap())
+        .product::<usize>();
+    assert_eq!(limit, http::MAX_UPLOAD_BYTES);
 }

@@ -84,6 +84,7 @@ form.media.upload.hint = Legfeljebb 50 MB
 form.media.uploading = Feltöltés folyamatban…
 form.media.uploaded = Feltöltve.
 form.media.upload_failed = A feltöltés sikertelen: {error}
+form.media.too_large = A fájl túl nagy. Legfeljebb {limit} MB lehet.
 form.media.delete = Fájl törlése
 form.media.deleted = Fájl törölve.
 form.media.delete_failed = A törlés sikertelen: {error}

@@ -84,6 +84,7 @@ form.media.upload.hint = До 50 МБ
 form.media.uploading = Загрузка…
 form.media.uploaded = Загружено.
 form.media.upload_failed = Не удалось загрузить: {error}
+form.media.too_large = Файл слишком большой. Допустимо не более {limit} МБ.
 form.media.delete = Удалить файл
 form.media.deleted = Файл удалён.
 form.media.delete_failed = Не удалось удалить: {error}

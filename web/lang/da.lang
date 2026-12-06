@@ -84,6 +84,7 @@ form.media.upload.hint = Op til 50 MB
 form.media.uploading = Uploader…
 form.media.uploaded = Uploadet.
 form.media.upload_failed = Upload mislykkedes: {error}
+form.media.too_large = Filen er for stor. Filer må højst være på {limit} MB.
 form.media.delete = Slet fil
 form.media.deleted = Filen er slettet.
 form.media.delete_failed = Sletning mislykkedes: {error}

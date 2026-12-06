@@ -84,6 +84,7 @@ form.media.upload.hint = 최대 50MB
 form.media.uploading = 업로드 중…
 form.media.uploaded = 업로드했습니다.
 form.media.upload_failed = 업로드 실패: {error}
+form.media.too_large = 파일이 너무 큽니다. 최대 {limit}MB까지 가능합니다.
 form.media.delete = 파일 삭제
 form.media.deleted = 파일을 삭제했습니다.
 form.media.delete_failed = 삭제 실패: {error}

@@ -85,6 +85,7 @@ form.media.upload.hint = Bis zu 50 MB
 form.media.uploading = Wird hochgeladen …
 form.media.uploaded = Hochgeladen.
 form.media.upload_failed = Hochladen fehlgeschlagen: {error}
+form.media.too_large = Die Datei ist zu groß. Erlaubt sind bis zu {limit} MB.
 form.media.delete = Datei löschen
 form.media.deleted = Datei gelöscht.
 form.media.delete_failed = Löschen fehlgeschlagen: {error}

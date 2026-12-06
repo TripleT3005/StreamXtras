@@ -84,6 +84,7 @@ form.media.upload.hint = UP TO 50 MB
 form.media.uploading = UPLOEDIN…
 form.media.uploaded = UPLOEDED.
 form.media.upload_failed = UPLOED FAIL: {error}
+form.media.too_large = DIS FILE IZ 2 BIG. MAX {limit} MB PLZ.
 form.media.delete = KNOCK FILE OFF TABUL
 form.media.deleted = FILE IZ ON TEH FLOOR NAO.
 form.media.delete_failed = NO CAN KNOCK OFF: {error}

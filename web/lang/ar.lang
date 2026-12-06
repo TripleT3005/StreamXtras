@@ -85,6 +85,7 @@ form.media.upload.hint = حتى 50 ميغابايت
 form.media.uploading = جارٍ الرفع…
 form.media.uploaded = تم الرفع.
 form.media.upload_failed = فشل الرفع: {error}
+form.media.too_large = الملف كبير جدًا. الحد الأقصى {limit} ميغابايت.
 form.media.delete = حذف الملف
 form.media.deleted = تم حذف الملف.
 form.media.delete_failed = فشل الحذف: {error}

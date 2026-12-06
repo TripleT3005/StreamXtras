@@ -84,6 +84,7 @@ form.media.upload.hint = Līdz 50 MB
 form.media.uploading = Augšupielādē…
 form.media.uploaded = Augšupielādēts.
 form.media.upload_failed = Augšupielāde neizdevās: {error}
+form.media.too_large = Fails ir pārāk liels. Atļauts līdz {limit} MB.
 form.media.delete = Dzēst failu
 form.media.deleted = Fails izdzēsts.
 form.media.delete_failed = Dzēšana neizdevās: {error}

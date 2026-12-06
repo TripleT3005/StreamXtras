@@ -3,7 +3,7 @@ import { t } from "../shared/i18n.ts";
 import type { MediaKind, MediaSetting } from "../shared/settings.ts";
 import { button } from "./elements.ts";
 import { createLabeledField, type Field } from "./form-fields.ts";
-import type { MediaLibrary } from "./media-library.ts";
+import { MAX_UPLOAD_BYTES, type MediaLibrary, UploadTooLargeError } from "./media-library.ts";
 
 // Media field
 export function createMediaField(id: string, setting: MediaSetting, media: MediaLibrary): Field {
@@ -126,7 +126,7 @@ export function createMediaField(id: string, setting: MediaSetting, media: Media
         changed();
         status.textContent = t("form.media.uploaded");
       },
-      (error: unknown) => (status.textContent = t("form.media.upload_failed", { error: error instanceof Error ? error.message : String(error) })),
+      (error: unknown) => (status.textContent = uploadErrorText(error)),
     );
   });
   let wasConnected = false;
@@ -163,6 +163,13 @@ const uploadTypes: Readonly<Record<MediaKind, string>> = {
   image: ".png,.gif,.webp,.jpg,.jpeg,image/png,image/gif,image/webp,image/jpeg",
   video: ".mp4,.webm,video/mp4,video/webm",
 };
+
+function uploadErrorText(error: unknown): string {
+  if (error instanceof UploadTooLargeError) {
+    return t("form.media.too_large", { limit: MAX_UPLOAD_BYTES / (1024 * 1024) });
+  }
+  return t("form.media.upload_failed", { error: error instanceof Error ? error.message : String(error) });
+}
 
 function optionGroup(label: string, options: readonly HTMLOptionElement[]): HTMLOptGroupElement {
   const group = document.createElement("optgroup");

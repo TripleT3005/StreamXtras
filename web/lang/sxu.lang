@@ -85,6 +85,7 @@ form.media.upload.hint = Bis 50 MB
 form.media.uploading = Wird hochgeladn …
 form.media.uploaded = Hochgeladn.
 form.media.upload_failed = Hochladn is schiefgegang: {error}
+form.media.too_large = Die Dadei is zu groß. Bis {limit} MB gehd's.
 form.media.delete = Dadei leeschn
 form.media.deleted = Dadei is weg.
 form.media.delete_failed = Leeschn is schiefgegang: {error}

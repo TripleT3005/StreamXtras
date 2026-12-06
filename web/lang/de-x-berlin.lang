@@ -85,6 +85,7 @@ form.media.upload.hint = Bis 50 MB
 form.media.uploading = Wird hochjeladen …
 form.media.uploaded = Hochjeladen.
 form.media.upload_failed = Hochladen is schiefjeloofen: {error}
+form.media.too_large = Die Datei is zu jroß. Bis {limit} MB jeht.
 form.media.delete = Datei löschen
 form.media.deleted = Datei is wech.
 form.media.delete_failed = Löschen is schiefjeloofen: {error}

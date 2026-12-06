@@ -85,6 +85,7 @@ form.media.upload.hint = Bes 50 MB
 form.media.uploading = Weed huhjelade …
 form.media.uploaded = Huhjelade.
 form.media.upload_failed = Huhlade es scheif jejange: {error}
+form.media.too_large = Die Datei es ze jruuß. Bes {limit} MB jeiht et.
 form.media.delete = Datei fottschmieße
 form.media.deleted = Datei es fott.
 form.media.delete_failed = Fottschmieße es scheif jejange: {error}

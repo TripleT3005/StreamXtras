@@ -85,6 +85,7 @@ form.media.upload.hint = עד 50 MB
 form.media.uploading = מעלה…
 form.media.uploaded = הועלה.
 form.media.upload_failed = ההעלאה נכשלה: {error}
+form.media.too_large = הקובץ גדול מדי. הגודל המרבי הוא {limit} MB.
 form.media.delete = מחיקת הקובץ
 form.media.deleted = הקובץ נמחק.
 form.media.delete_failed = המחיקה נכשלה: {error}

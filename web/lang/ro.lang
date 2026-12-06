@@ -84,6 +84,7 @@ form.media.upload.hint = Până la 50 MB
 form.media.uploading = Se încarcă…
 form.media.uploaded = Încărcat.
 form.media.upload_failed = Încărcarea a eșuat: {error}
+form.media.too_large = Fișierul este prea mare. Sunt permiși cel mult {limit} MB.
 form.media.delete = Șterge fișierul
 form.media.deleted = Fișier șters.
 form.media.delete_failed = Ștergerea a eșuat: {error}

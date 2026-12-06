@@ -84,6 +84,7 @@ form.media.upload.hint = Iki 50 MB
 form.media.uploading = Įkeliama…
 form.media.uploaded = Įkelta.
 form.media.upload_failed = Įkelti nepavyko: {error}
+form.media.too_large = Failas per didelis. Leidžiama iki {limit} MB.
 form.media.delete = Ištrinti failą
 form.media.deleted = Failas ištrintas.
 form.media.delete_failed = Ištrinti nepavyko: {error}

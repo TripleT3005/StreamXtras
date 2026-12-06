@@ -84,6 +84,7 @@ form.media.upload.hint = До 50 MB
 form.media.uploading = Качване…
 form.media.uploaded = Качено.
 form.media.upload_failed = Качването е неуспешно: {error}
+form.media.too_large = Файлът е твърде голям. Разрешени са до {limit} MB.
 form.media.delete = Изтрий файла
 form.media.deleted = Файлът е изтрит.
 form.media.delete_failed = Изтриването е неуспешно: {error}

@@ -84,6 +84,7 @@ form.media.upload.hint = Tot 50 MB
 form.media.uploading = Bezig met uploaden…
 form.media.uploaded = Geüpload.
 form.media.upload_failed = Uploaden mislukt: {error}
+form.media.too_large = Het bestand is te groot. Bestanden mogen maximaal {limit} MB zijn.
 form.media.delete = Bestand verwijderen
 form.media.deleted = Bestand verwijderd.
 form.media.delete_failed = Verwijderen mislukt: {error}

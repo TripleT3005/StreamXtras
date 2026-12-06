@@ -84,6 +84,7 @@ form.media.upload.hint = En fazla 50 MB
 form.media.uploading = Yükleniyor…
 form.media.uploaded = Yüklendi.
 form.media.upload_failed = Yükleme başarısız oldu: {error}
+form.media.too_large = Dosya çok büyük. En fazla {limit} MB yüklenebilir.
 form.media.delete = Dosyayı sil
 form.media.deleted = Dosya silindi.
 form.media.delete_failed = Silme başarısız oldu: {error}
