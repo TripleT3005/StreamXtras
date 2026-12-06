@@ -223,7 +223,7 @@ fn common_headers() -> &'static str {
     "Cache-Control: no-store\r\n\
      X-Content-Type-Options: nosniff\r\n\
      Referrer-Policy: no-referrer\r\n\
-     Content-Security-Policy: frame-ancestors 'self'\r\n\
+     Content-Security-Policy: script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'\r\n\
      Connection: close\r\n"
 }
 
@@ -418,7 +418,9 @@ mod tests {
         assert!(text.starts_with("HTTP/1.1 404 Not Found\r\n"));
         assert!(text.contains("Content-Length: 9\r\n"));
         assert!(text.contains("X-Content-Type-Options: nosniff\r\n"));
-        assert!(text.contains("Content-Security-Policy: frame-ancestors 'self'\r\n"));
+        assert!(text.contains(
+            "Content-Security-Policy: script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'\r\n"
+        ));
         assert!(text.ends_with("\r\n\r\nNot found"));
     }
 
