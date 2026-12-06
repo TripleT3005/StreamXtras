@@ -16,7 +16,7 @@ pub(super) fn upload_media(request: &Request, state: &AppState) -> Response {
         Ok(stored) => Response::json(201, &stored),
         Err(MediaError::UnsupportedFormat) => Response::text(
             415,
-            "Supported formats: MP3, OGG, WAV, PNG, GIF, WebP, JPEG",
+            &format!("Supported formats: {}", media::supported_formats()),
         ),
         Err(error) => {
             eprintln!("Saving media failed: {error}");
