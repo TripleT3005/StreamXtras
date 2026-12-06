@@ -4,16 +4,24 @@ use std::path::{Path, PathBuf};
 use crate::http::Response;
 
 // Static files
-pub(super) fn serve_static(web_root: &Path, url_path: &str) -> Response {
+pub(super) fn serve_static(web_root: &Path, url_path: &str, query: &str) -> Response {
     let Some(path) = resolve_static_path(web_root, url_path) else {
         return Response::text(404, "Not found");
     };
     if path.is_dir() {
-        return Response::redirect(&format!("{url_path}/"));
+        return Response::redirect(&directory_location(url_path, query));
     }
     match fs::read(&path) {
         Ok(content) => Response::new(200, content_type(&path), content),
         Err(_) => Response::text(404, "Not found"),
+    }
+}
+
+fn directory_location(url_path: &str, query: &str) -> String {
+    if query.is_empty() {
+        format!("{url_path}/")
+    } else {
+        format!("{url_path}/?{query}")
     }
 }
 

@@ -124,6 +124,10 @@ fn serves_static_files_and_redirects_directories() {
     assert_eq!(redirect.status, 302);
     assert_eq!(redirect.headers, vec![("Location", "/chatbox/".to_owned())]);
     assert_eq!(
+        reply(&get("/chatbox?channel=example&limit=5"), &test.state).headers,
+        vec![("Location", "/chatbox/?channel=example&limit=5".to_owned())]
+    );
+    assert_eq!(
         reply(&get("/"), &test.state).headers,
         vec![("Location", "/settings/".to_owned())]
     );
