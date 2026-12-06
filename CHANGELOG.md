@@ -19,6 +19,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - The memory for Twitch data such as user profiles and badges stays within its limit of 500 entries in long streams with many viewers, and loading badges no longer throws out user profiles that are still valid.
 - A short outage or rate limit at Twitch while the companion app renews the login no longer logs you out; the companion app keeps the login and tries again 30 seconds later. Logging in also keeps waiting instead of failing on such an error.
 - On Windows without a Twitch login, the update check is saved again, so the companion app asks GitHub at most once a day instead of every time the settings page opens.
+- An overlay address without the closing slash, such as `/goal?goal=subs`, keeps its parameters when the companion app forwards it to `/goal/`, so the overlay shows what the address asks for.
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
@@ -38,6 +39,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Der Zwischenspeicher für Twitch-Daten wie Nutzerprofile und Abzeichen bleibt auch in langen Streams mit vielen Zuschauern bei höchstens 500 Einträgen, und das Laden von Abzeichen wirft keine noch gültigen Nutzerprofile mehr hinaus.
 - Eine kurze Störung oder ein Anfragelimit bei Twitch während der Erneuerung des Logins meldet nicht mehr ab; die Companion-App behält den Login und versucht es 30 Sekunden später erneut. Auch die Anmeldung wartet bei einem solchen Fehler weiter, statt abzubrechen.
 - Unter Windows ohne Twitch-Login wird die Update-Prüfung wieder gespeichert, sodass die Companion-App GitHub höchstens einmal am Tag fragt statt bei jedem Öffnen der Einstellungsseite.
+- Eine Overlay-Adresse ohne abschließenden Schrägstrich wie `/goal?goal=subs` behält ihre Parameter, wenn die Companion-App sie auf `/goal/` weiterleitet, sodass das Overlay zeigt, was die Adresse verlangt.
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.

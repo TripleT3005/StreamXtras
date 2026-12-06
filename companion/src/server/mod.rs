@@ -151,7 +151,7 @@ fn route(request: &Request, state: &AppState) -> Outcome {
             twitch::twitch_data(state, path)
         }
         (Method::Get, _, None) if path.starts_with("/api/") => Response::text(404, "Not found"),
-        (Method::Get, _, None) => static_files::serve_static(&state.web_root, path),
+        (Method::Get, _, None) => static_files::serve_static(&state.web_root, path, &request.query),
         _ => Response::text(405, "Method not allowed"),
     };
     Outcome::Reply(response)
