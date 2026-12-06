@@ -21,6 +21,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - On Windows without a Twitch login, the update check is saved again, so the companion app asks GitHub at most once a day instead of every time the settings page opens.
 - An overlay address without the closing slash, such as `/goal?goal=subs`, keeps its parameters when the companion app forwards it to `/goal/`, so the overlay shows what the address asks for.
 - When an uploaded file has an unsupported format, the error message now also lists MP4 and WebM among the supported formats.
+- Alerts no longer stop until the next restart when connecting to Twitch hangs, for example behind a captive portal or on a half-open connection; the companion app gives up after a few seconds and tries again.
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
@@ -28,6 +29,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Addresses with an empty path segment such as `//settings` are answered with "Not found" instead of a redirect to `//settings/`, which browsers read as a link to another host named `settings`.
 - The overlays and the settings page only run scripts that the companion app itself serves. Should a chat message or Twitch data ever slip code into a page, the browser refuses to run it.
 - On Linux and macOS, the files with the Twitch login and the settings are readable only by your user from the moment they are written, and a newly created settings folder is closed to other users as well.
+- When Twitch moves the alert connection to another server, the companion app only follows to encrypted addresses at twitch.tv.
 
 ### Deutsch
 
@@ -44,6 +46,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Unter Windows ohne Twitch-Login wird die Update-Prüfung wieder gespeichert, sodass die Companion-App GitHub höchstens einmal am Tag fragt statt bei jedem Öffnen der Einstellungsseite.
 - Eine Overlay-Adresse ohne abschließenden Schrägstrich wie `/goal?goal=subs` behält ihre Parameter, wenn die Companion-App sie auf `/goal/` weiterleitet, sodass das Overlay zeigt, was die Adresse verlangt.
 - Bei einer hochgeladenen Datei in einem nicht unterstützten Format nennt die Fehlermeldung jetzt auch MP4 und WebM als unterstützte Formate.
+- Die Alerts bleiben nicht mehr bis zum nächsten Neustart aus, wenn der Verbindungsaufbau zu Twitch hängt, etwa hinter einem Captive Portal oder bei einer halb offenen Verbindung; die Companion-App gibt nach einigen Sekunden auf und versucht es erneut.
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
@@ -51,6 +54,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Adressen mit leerem Pfadabschnitt wie `//settings` werden mit „Not found“ beantwortet statt mit einer Weiterleitung nach `//settings/`, die Browser als Link auf einen anderen Host namens `settings` lesen.
 - Die Overlays und die Einstellungsseite führen nur Skripte aus, die die Companion-App selbst ausliefert. Gelangt über eine Chatnachricht oder Twitch-Daten doch einmal Code in eine Seite, führt der Browser ihn nicht aus.
 - Unter Linux und macOS sind die Dateien mit dem Twitch-Login und den Einstellungen vom ersten Moment des Schreibens an nur für deinen Benutzer lesbar, und ein neu angelegter Einstellungsordner ist für andere Benutzer ebenfalls gesperrt.
+- Verlegt Twitch die Alert-Verbindung auf einen anderen Server, folgt die Companion-App nur verschlüsselten Adressen bei twitch.tv.
 
 ## [1.4.4] - 2026-12-05
 

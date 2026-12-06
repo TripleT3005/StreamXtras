@@ -1,12 +1,15 @@
-use std::net::TcpStream;
+use std::io;
+use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
+use tungstenite::client::IntoClientRequest;
+use tungstenite::http::Uri;
 use tungstenite::stream::MaybeTlsStream;
-use tungstenite::{Message, WebSocket};
+use tungstenite::{HandshakeError, Message, WebSocket};
 
 use super::account::TwitchAccount;
 use super::alerts::{add_avatar, alert_from_event, goal_event, strip_cheermotes};
@@ -17,6 +20,12 @@ use crate::events::EventBroadcaster;
 pub const EVENTSUB_URL: &str = "wss://eventsub.wss.twitch.tv/ws";
 const SUBSCRIPTIONS_PATH: &str = "/eventsub/subscriptions";
 const WELCOME_TIMEOUT: Duration = Duration::from_secs(15);
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+#[cfg(not(test))]
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
+#[cfg(test)]
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(1);
+const RECONNECT_HOST_SUFFIX: &str = ".twitch.tv";
 const KEEPALIVE_GRACE: Duration = Duration::from_secs(10);
 const LOGGED_OUT_POLL_INTERVAL: Duration = Duration::from_secs(10);
 const MAX_RETRY_DELAY_SECONDS: u64 = 120;
@@ -62,6 +71,7 @@ pub struct EventSubClient {
     helix: Arc<HelixClient>,
     events: Arc<EventBroadcaster>,
     url: String,
+    is_allowed_reconnect: fn(&str) -> bool,
 }
 
 // Parsing
@@ -145,6 +155,7 @@ impl EventSubClient {
             helix,
             events,
             url: url.to_owned(),
+            is_allowed_reconnect: is_twitch_reconnect_url,
         }
     }
 
@@ -198,6 +209,11 @@ impl EventSubClient {
                     event,
                 } => self.handle_notification(&subscription_type, &event),
                 EventSubMessage::Reconnect { url } => {
+                    if !(self.is_allowed_reconnect)(&url) {
+                        return Err(format!(
+                            "Twitch asked to reconnect to an unexpected address: {url}"
+                        ));
+                    }
                     let next = connect_and_wait_for_welcome(&url)?;
                     let _ = socket.close(None);
                     socket = next;
@@ -280,11 +296,53 @@ impl EventSubClient {
 }
 
 // Socket helpers
+fn is_twitch_reconnect_url(url: &str) -> bool {
+    url.parse::<Uri>().is_ok_and(|uri| {
+        uri.scheme_str() == Some("wss")
+            && uri
+                .host()
+                .is_some_and(|host| host.to_ascii_lowercase().ends_with(RECONNECT_HOST_SUFFIX))
+    })
+}
+
+// tungstenite::connect has no timeouts, so a stalled TCP connect, TLS or WebSocket
+// handshake would block the EventSub thread for good.
 fn connect(url: &str) -> Result<Socket, String> {
-    let (socket, _) = tungstenite::connect(url)
-        .map_err(|error| format!("connecting to {url} failed: {error}"))?;
+    let failed = |error: &dyn std::fmt::Display| format!("connecting to {url} failed: {error}");
+    let request = url.into_client_request().map_err(|error| failed(&error))?;
+    let stream = open_stream(request.uri()).map_err(|error| failed(&error))?;
+    let (socket, _) = tungstenite::client_tls(request, stream).map_err(|error| match error {
+        HandshakeError::Failure(error) => failed(&error),
+        HandshakeError::Interrupted(_) => failed(&"the handshake timed out"),
+    })?;
     set_read_timeout(&socket, WELCOME_TIMEOUT)?;
     Ok(socket)
+}
+
+fn open_stream(uri: &Uri) -> io::Result<TcpStream> {
+    let host = uri
+        .host()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "the URL has no host"))?;
+    let host = host.trim_start_matches('[').trim_end_matches(']');
+    let default_port = if uri.scheme_str() == Some("wss") {
+        443
+    } else {
+        80
+    };
+    let port = uri.port_u16().unwrap_or(default_port);
+    let mut last_error = io::Error::new(io::ErrorKind::NotFound, "no address found");
+    for address in (host, port).to_socket_addrs()? {
+        match TcpStream::connect_timeout(&address, CONNECT_TIMEOUT) {
+            Ok(stream) => {
+                stream.set_nodelay(true)?;
+                stream.set_read_timeout(Some(HANDSHAKE_TIMEOUT))?;
+                stream.set_write_timeout(Some(HANDSHAKE_TIMEOUT))?;
+                return Ok(stream);
+            }
+            Err(error) => last_error = error,
+        }
+    }
+    Err(last_error)
 }
 
 fn connect_and_wait_for_welcome(url: &str) -> Result<Socket, String> {
@@ -399,6 +457,76 @@ mod tests {
     }
 
     #[test]
+    fn accepts_only_secure_twitch_reconnect_urls() {
+        for url in [
+            "wss://eventsub.wss.twitch.tv/ws?id=abc",
+            "wss://EventSub.WSS.Twitch.TV/ws",
+            "wss://eventsub.wss.twitch.tv:443/ws",
+        ] {
+            assert!(is_twitch_reconnect_url(url), "{url}");
+        }
+        for url in [
+            "ws://eventsub.wss.twitch.tv/ws",
+            "https://eventsub.wss.twitch.tv/ws",
+            "wss://twitch.tv.example.com/ws",
+            "wss://eviltwitch.tv/ws",
+            "wss://eventsub.wss.twitch.tv.example.com/ws",
+            "wss://eventsub.wss.twitch.tv@example.com/ws",
+            "wss:///ws",
+            "not a url",
+            "",
+        ] {
+            assert!(!is_twitch_reconnect_url(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn refuses_to_reconnect_to_an_unexpected_address() {
+        let reconnect = json!({
+            "metadata": { "message_type": "session_reconnect" },
+            "payload": { "session": { "reconnect_url": "ws://127.0.0.1:1/ws" } },
+        })
+        .to_string();
+        let (url, server) = fake_server(vec![welcome("session"), reconnect]);
+        let fixture = account_fixture("eventsub-reconnect", true, &[(202, r#"{"data":[]}"#)]);
+        let helix = Arc::new(HelixClient::new(
+            fixture.http.clone(),
+            fixture.account.clone(),
+        ));
+        let client = EventSubClient::new(
+            fixture.account.clone(),
+            helix,
+            Arc::new(EventBroadcaster::default()),
+            &url,
+        );
+        let mut failures = 0;
+        let error = client.run_session("42", &mut failures).unwrap_err();
+        assert!(
+            error.contains("unexpected address: ws://127.0.0.1:1/ws"),
+            "{error}"
+        );
+        server.join().unwrap();
+    }
+
+    #[test]
+    fn gives_up_when_the_handshake_stalls() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("ws://{}", listener.local_addr().unwrap());
+        let server = thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = io::Read::read_to_end(&mut stream, &mut Vec::new());
+        });
+        let started = std::time::Instant::now();
+        let error = connect(&url).err().unwrap();
+        assert!(started.elapsed() < HANDSHAKE_TIMEOUT * 3, "{error}");
+        assert!(
+            error.starts_with(&format!("connecting to {url} failed")),
+            "{error}"
+        );
+        server.join().unwrap();
+    }
+
+    #[test]
     fn subscribes_publishes_follows_and_follows_reconnects() {
         let (second_url, second_server) =
             fake_server(vec![welcome("session-2"), follow("SecondFollower")]);
@@ -428,7 +556,8 @@ mod tests {
             fixture.http.clone(),
             fixture.account.clone(),
         ));
-        let client = EventSubClient::new(fixture.account.clone(), helix, events, &first_url);
+        let mut client = EventSubClient::new(fixture.account.clone(), helix, events, &first_url);
+        client.is_allowed_reconnect = |url| url.starts_with("ws://127.0.0.1:");
         let session = thread::spawn(move || {
             let mut failures = 3;
             let result = client.run_session("42", &mut failures);
