@@ -26,6 +26,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
 - On Windows, the companion app loads the system libraries it depends on only from the Windows system folder, not from its own folder.
 - Addresses with an empty path segment such as `//settings` are answered with "Not found" instead of a redirect to `//settings/`, which browsers read as a link to another host named `settings`.
+- The overlays and the settings page only run scripts that the companion app itself serves. Should a chat message or Twitch data ever slip code into a page, the browser refuses to run it.
 - On Linux and macOS, the files with the Twitch login and the settings are readable only by your user from the moment they are written, and a newly created settings folder is closed to other users as well.
 
 ### Deutsch
@@ -48,6 +49,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
 - Unter Windows lädt die Companion-App die Systembibliotheken, von denen sie abhängt, nur aus dem Windows-Systemordner, nicht aus ihrem eigenen Ordner.
 - Adressen mit leerem Pfadabschnitt wie `//settings` werden mit „Not found“ beantwortet statt mit einer Weiterleitung nach `//settings/`, die Browser als Link auf einen anderen Host namens `settings` lesen.
+- Die Overlays und die Einstellungsseite führen nur Skripte aus, die die Companion-App selbst ausliefert. Gelangt über eine Chatnachricht oder Twitch-Daten doch einmal Code in eine Seite, führt der Browser ihn nicht aus.
 - Unter Linux und macOS sind die Dateien mit dem Twitch-Login und den Einstellungen vom ersten Moment des Schreibens an nur für deinen Benutzer lesbar, und ein neu angelegter Einstellungsordner ist für andere Benutzer ebenfalls gesperrt.
 
 ## [1.4.4] - 2026-12-05
