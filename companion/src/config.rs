@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
-use std::fs;
-use std::io;
+use std::fs::{self, OpenOptions};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -83,21 +83,46 @@ pub fn save(directory: &Path, config: &Config) -> Result<(), ConfigError> {
 
 pub fn write_private_file(path: &Path, content: &str) -> io::Result<()> {
     if let Some(directory) = path.parent() {
-        fs::create_dir_all(directory)?;
+        create_private_directory(directory)?;
     }
     let mut temporary_name = path.as_os_str().to_owned();
     temporary_name.push(".tmp");
     let temporary_path = PathBuf::from(temporary_name);
-    fs::write(&temporary_path, format!("{content}\n"))?;
+    let mut file = private_file_options().open(&temporary_path)?;
+    // A temporary file left over from an interrupted write keeps its old mode when reopened.
     #[cfg(unix)]
-    restrict_permissions(&temporary_path)?;
+    restrict_permissions(&file)?;
+    file.write_all(format!("{content}\n").as_bytes())?;
+    drop(file);
     fs::rename(&temporary_path, path)
 }
 
+fn create_private_directory(directory: &Path) -> io::Result<()> {
+    let mut builder = fs::DirBuilder::new();
+    builder.recursive(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(directory)
+}
+
+fn private_file_options() -> OpenOptions {
+    let mut options = OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options
+}
+
 #[cfg(unix)]
-fn restrict_permissions(path: &Path) -> io::Result<()> {
+fn restrict_permissions(file: &fs::File) -> io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+    file.set_permissions(fs::Permissions::from_mode(0o600))
 }
 
 // Tests
@@ -171,6 +196,42 @@ mod tests {
         config.overlays.insert("chatbox".to_owned(), settings);
         save(&directory, &config).unwrap();
         assert_eq!(load_or_create(&directory).unwrap().0, config);
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn replaces_a_leftover_temporary_file() {
+        let directory = temporary_directory("leftover");
+        fs::create_dir_all(&directory).unwrap();
+        let path = directory.join("private.json");
+        fs::write(
+            directory.join("private.json.tmp"),
+            "old content that is longer",
+        )
+        .unwrap();
+        write_private_file(&path, "{}").unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "{}\n");
+        assert!(!directory.join("private.json.tmp").exists());
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn keeps_private_files_and_new_directories_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = |path: &Path| fs::metadata(path).unwrap().permissions().mode() & 0o777;
+        let directory = temporary_directory("private");
+        let path = directory.join("nested").join("private.json");
+        write_private_file(&path, "{}").unwrap();
+        assert_eq!(mode(&path), 0o600);
+        assert_eq!(mode(&directory), 0o700);
+        assert_eq!(mode(path.parent().unwrap()), 0o700);
+
+        let temporary_path = path.with_extension("json.tmp");
+        fs::write(&temporary_path, "").unwrap();
+        fs::set_permissions(&temporary_path, fs::Permissions::from_mode(0o644)).unwrap();
+        write_private_file(&path, "{}").unwrap();
+        assert_eq!(mode(&path), 0o600);
         fs::remove_dir_all(directory).unwrap();
     }
 }
