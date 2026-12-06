@@ -22,6 +22,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - An overlay address without the closing slash, such as `/goal?goal=subs`, keeps its parameters when the companion app forwards it to `/goal/`, so the overlay shows what the address asks for.
 - When an uploaded file has an unsupported format, the error message now also lists MP4 and WebM among the supported formats.
 - Alerts no longer stop until the next restart when connecting to Twitch hangs, for example behind a captive portal or on a half-open connection; the companion app gives up after a few seconds and tries again.
+- Smaller internal fixes: if the speech audio of an alert cannot be played, for example because autoplay is blocked, its memory is released right away, and every answer of the companion app carries the right HTTP status text, such as `409 Conflict` instead of `409 Internal Server Error`.
 
 #### Security
 - The companion app checks the origin of every changing request in one place, so new settings and actions are protected against other websites automatically.
@@ -48,6 +49,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Eine Overlay-Adresse ohne abschließenden Schrägstrich wie `/goal?goal=subs` behält ihre Parameter, wenn die Companion-App sie auf `/goal/` weiterleitet, sodass das Overlay zeigt, was die Adresse verlangt.
 - Bei einer hochgeladenen Datei in einem nicht unterstützten Format nennt die Fehlermeldung jetzt auch MP4 und WebM als unterstützte Formate.
 - Die Alerts bleiben nicht mehr bis zum nächsten Neustart aus, wenn der Verbindungsaufbau zu Twitch hängt, etwa hinter einem Captive Portal oder bei einer halb offenen Verbindung; die Companion-App gibt nach einigen Sekunden auf und versucht es erneut.
+- Kleinere interne Korrekturen: Lässt sich die Sprachausgabe eines Alerts nicht abspielen, etwa weil Autoplay blockiert ist, wird ihr Speicher sofort freigegeben, und jede Antwort der Companion-App trägt den passenden HTTP-Statustext, etwa `409 Conflict` statt `409 Internal Server Error`.
 
 #### Sicherheit
 - Die Companion-App prüft die Herkunft jeder ändernden Anfrage an einer Stelle, sodass neue Einstellungen und Aktionen automatisch vor fremden Webseiten geschützt sind.
