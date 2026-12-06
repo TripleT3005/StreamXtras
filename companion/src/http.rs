@@ -90,7 +90,7 @@ impl Response {
 // Parsing
 pub fn read_request(
     stream: impl Read,
-    body_limit: impl Fn(&str) -> usize,
+    body_limit: impl Fn(Method, &str) -> usize,
 ) -> Result<Request, ParseError> {
     let mut stream = stream.take((MAX_HEAD_BYTES + MAX_UPLOAD_BYTES) as u64);
     let mut buffer = Vec::with_capacity(READ_CHUNK_BYTES);
@@ -116,7 +116,7 @@ pub fn read_request(
         Some(value) => value.parse::<usize>().map_err(|_| ParseError::Malformed)?,
         None => 0,
     };
-    if content_length > body_limit(&head.path).min(MAX_UPLOAD_BYTES) {
+    if content_length > body_limit(head.method, &head.path).min(MAX_UPLOAD_BYTES) {
         return Err(ParseError::TooLarge);
     }
     let mut body = buffer.split_off(head_length);
@@ -262,7 +262,7 @@ mod tests {
     #[test]
     fn parses_request_line_headers_and_body() {
         let raw = b"PUT /api/x?a=1 HTTP/1.1\r\nHost: 127.0.0.1:1\r\nContent-Length: 4\r\nX-Test:  value \r\n\r\nbody";
-        let request = read_request(&raw[..], |_| MAX_BODY_BYTES).unwrap();
+        let request = read_request(&raw[..], |_, _| MAX_BODY_BYTES).unwrap();
         assert_eq!(request.method, Method::Put);
         assert_eq!(request.path, "/api/x");
         assert_eq!(request.header("HOST"), Some("127.0.0.1:1"));
@@ -271,9 +271,9 @@ mod tests {
     }
 
     #[test]
-    fn applies_the_body_limit_per_path_and_parses_delete() {
-        let limit = |path: &str| {
-            if path == "/api/media" {
+    fn applies_the_body_limit_per_method_and_path_and_parses_delete() {
+        let limit = |method: Method, path: &str| {
+            if method == Method::Put && path == "/api/media" {
                 MAX_UPLOAD_BYTES
             } else {
                 MAX_BODY_BYTES
@@ -298,6 +298,14 @@ mod tests {
             read_request(other.as_bytes(), limit),
             Err(ParseError::TooLarge)
         ));
+        let post = format!(
+            "POST /api/media HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
+            MAX_BODY_BYTES + 1
+        );
+        assert!(matches!(
+            read_request(post.as_bytes(), limit),
+            Err(ParseError::TooLarge)
+        ));
         let delete = read_request(&b"DELETE /api/media/a.png HTTP/1.1\r\n\r\n"[..], limit).unwrap();
         assert_eq!(delete.method, Method::Delete);
     }
@@ -305,7 +313,7 @@ mod tests {
     #[test]
     fn accepts_bare_line_feeds() {
         let request =
-            read_request(&b"GET / HTTP/1.0\nHost: a\n\n"[..], |_| MAX_BODY_BYTES).unwrap();
+            read_request(&b"GET / HTTP/1.0\nHost: a\n\n"[..], |_, _| MAX_BODY_BYTES).unwrap();
         assert_eq!(request.method, Method::Get);
         assert_eq!(request.header("host"), Some("a"));
     }
@@ -322,7 +330,7 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    read_request(raw, |_| MAX_BODY_BYTES),
+                    read_request(raw, |_, _| MAX_BODY_BYTES),
                     Err(ParseError::Malformed)
                 ),
                 "{raw:?}"
@@ -337,7 +345,7 @@ mod tests {
             "a".repeat(MAX_HEAD_BYTES)
         );
         assert!(matches!(
-            read_request(long_header.as_bytes(), |_| MAX_BODY_BYTES),
+            read_request(long_header.as_bytes(), |_, _| MAX_BODY_BYTES),
             Err(ParseError::TooLarge)
         ));
         let big_body = format!(
@@ -345,7 +353,7 @@ mod tests {
             MAX_BODY_BYTES + 1
         );
         assert!(matches!(
-            read_request(big_body.as_bytes(), |_| MAX_BODY_BYTES),
+            read_request(big_body.as_bytes(), |_, _| MAX_BODY_BYTES),
             Err(ParseError::TooLarge)
         ));
     }
@@ -361,7 +369,7 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    read_request(raw, |_| MAX_BODY_BYTES),
+                    read_request(raw, |_, _| MAX_BODY_BYTES),
                     Err(ParseError::Malformed)
                 ),
                 "{raw:?}"
@@ -369,7 +377,7 @@ mod tests {
         }
         let repeated = read_request(
             &b"GET / HTTP/1.1\r\nAccept: a\r\nAccept: b\r\n\r\n"[..],
-            |_| MAX_BODY_BYTES,
+            |_, _| MAX_BODY_BYTES,
         )
         .unwrap();
         assert_eq!(repeated.header("accept"), Some("b"));
@@ -382,7 +390,7 @@ mod tests {
             "X: a\r\n".repeat(MAX_HEADERS + 1)
         );
         assert!(matches!(
-            read_request(raw.as_bytes(), |_| MAX_BODY_BYTES),
+            read_request(raw.as_bytes(), |_, _| MAX_BODY_BYTES),
             Err(ParseError::TooLarge)
         ));
     }
@@ -401,11 +409,11 @@ mod tests {
             }
         }
         let raw = b"PUT /api/x HTTP/1.1\r\nContent-Length: 4\r\n\r\nbody";
-        let request = read_request(OneByte(raw), |_| MAX_BODY_BYTES).unwrap();
+        let request = read_request(OneByte(raw), |_, _| MAX_BODY_BYTES).unwrap();
         assert_eq!(request.body, b"body");
         let truncated = b"PUT /api/x HTTP/1.1\r\nContent-Length: 9\r\n\r\nbody";
         assert!(matches!(
-            read_request(OneByte(truncated), |_| MAX_BODY_BYTES),
+            read_request(OneByte(truncated), |_, _| MAX_BODY_BYTES),
             Err(ParseError::Io(_))
         ));
     }

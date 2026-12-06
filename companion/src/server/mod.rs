@@ -95,8 +95,10 @@ fn set_timeouts(stream: &TcpStream) {
     let _ = stream.set_write_timeout(Some(WRITE_TIMEOUT));
 }
 
-fn body_limit(path: &str) -> usize {
-    if path == MEDIA_UPLOAD_PATH {
+// Other websites cannot send a PUT without a CORS preflight, but they can send a simple
+// POST, which would be buffered in full before the origin check rejects it.
+fn body_limit(method: Method, path: &str) -> usize {
+    if method == Method::Put && path == MEDIA_UPLOAD_PATH {
         http::MAX_UPLOAD_BYTES
     } else {
         http::MAX_BODY_BYTES

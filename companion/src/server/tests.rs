@@ -457,6 +457,29 @@ fn uploads_lists_serves_and_deletes_media() {
 }
 
 #[test]
+fn allows_large_bodies_only_for_media_uploads_by_put() {
+    let test = test_state("media-large");
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+    png.resize(http::MAX_BODY_BYTES + 1, 0);
+    assert_eq!(
+        reply(&upload(&origin, "large.png", &png), &test.state).status,
+        201
+    );
+
+    let mut post = format!(
+        "POST {MEDIA_UPLOAD_PATH} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n\r\n",
+        http::MAX_BODY_BYTES + 1
+    )
+    .into_bytes();
+    post.resize(post.len() + http::MAX_BODY_BYTES + 1, b'x');
+    assert!(matches!(
+        http::read_request(post.as_slice(), body_limit),
+        Err(ParseError::TooLarge)
+    ));
+}
+
+#[test]
 fn rejects_unsafe_media_requests() {
     let test = test_state("media-reject");
     let origin = format!("http://127.0.0.1:{PORT}");
