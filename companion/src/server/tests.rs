@@ -460,13 +460,16 @@ fn uploads_lists_serves_and_deletes_media() {
 fn rejects_unsafe_media_requests() {
     let test = test_state("media-reject");
     let origin = format!("http://127.0.0.1:{PORT}");
+    let unsupported = reply(
+        &upload(&origin, "x.svg", b"<svg onload=alert(1)>"),
+        &test.state,
+    );
     assert_eq!(
-        reply(
-            &upload(&origin, "x.svg", b"<svg onload=alert(1)>"),
-            &test.state
+        (unsupported.status, unsupported.body.as_slice()),
+        (
+            415,
+            &b"Supported formats: MP3, OGG, WAV, PNG, GIF, WebP, JPEG, MP4, WebM"[..]
         )
-        .status,
-        415
     );
     assert_eq!(
         reply(

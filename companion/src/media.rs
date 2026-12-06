@@ -20,6 +20,7 @@ pub enum MediaKind {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MediaFormat {
+    pub name: &'static str,
     pub extension: &'static str,
     pub content_type: &'static str,
     pub kind: MediaKind,
@@ -44,46 +45,55 @@ impl fmt::Display for MediaError {
 
 const FORMATS: [MediaFormat; 9] = [
     MediaFormat {
+        name: "MP3",
         extension: "mp3",
         content_type: "audio/mpeg",
         kind: MediaKind::Sound,
     },
     MediaFormat {
+        name: "OGG",
         extension: "ogg",
         content_type: "audio/ogg",
         kind: MediaKind::Sound,
     },
     MediaFormat {
+        name: "WAV",
         extension: "wav",
         content_type: "audio/wav",
         kind: MediaKind::Sound,
     },
     MediaFormat {
+        name: "PNG",
         extension: "png",
         content_type: "image/png",
         kind: MediaKind::Image,
     },
     MediaFormat {
+        name: "GIF",
         extension: "gif",
         content_type: "image/gif",
         kind: MediaKind::Image,
     },
     MediaFormat {
+        name: "WebP",
         extension: "webp",
         content_type: "image/webp",
         kind: MediaKind::Image,
     },
     MediaFormat {
+        name: "JPEG",
         extension: "jpg",
         content_type: "image/jpeg",
         kind: MediaKind::Image,
     },
     MediaFormat {
+        name: "MP4",
         extension: "mp4",
         content_type: "video/mp4",
         kind: MediaKind::Video,
     },
     MediaFormat {
+        name: "WebM",
         extension: "webm",
         content_type: "video/webm",
         kind: MediaKind::Video,
@@ -122,6 +132,14 @@ pub fn detect_format(bytes: &[u8]) -> Option<MediaFormat> {
         return None;
     };
     format_for_extension(extension)
+}
+
+pub fn supported_formats() -> String {
+    FORMATS
+        .iter()
+        .map(|format| format.name)
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn format_for_extension(extension: &str) -> Option<MediaFormat> {
