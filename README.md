@@ -11,6 +11,11 @@ A small companion app runs in the system tray, serves the overlays and a setting
 
 > Feedback and bug reports are welcome as [issues](../../issues). Not affiliated with or endorsed by Twitch, 7TV, BetterTTV, FrankerFaceZ or Chatterino. Twitch is a trademark of Twitch Interactive, Inc.
 
+<p>
+  <img src="assets/settings-en.png" alt="StreamXtras settings page with the Alert box tab and a follow alert in the live preview" width="49%">
+  <img src="assets/overlay-example.png" alt="Alert box overlay with a test sub alert and the follower goal overlay on a dark background" width="49%">
+</p>
+
 ### Features
 - **Chat box** – reads the chat anonymously (no login), shows emotes from Twitch, 7TV, BetterTTV and FrankerFaceZ, highlights announcements, removes messages deleted by moderators and filters bots and words
 - **Alert box** – alerts for follows, subscriptions, gift subs, cheers and raids with image or video, text and sound; variants per amount, tier or Twitch user; ten images and ten sounds are included, your own files can be uploaded
@@ -169,6 +174,11 @@ Schlanke, selbst betriebene Extras für deinen Stream in OBS – Chatbox, Alerts
 Eine kleine Begleit-Anwendung läuft im Infobereich (Tray), liefert die Overlays und eine Einstellungsseite auf deinem Rechner aus und verbindet sie mit Twitch. Kein Konto bei einem Drittanbieter, kein Tracking, keine externen Schriften oder Skripte.
 
 > Rückmeldungen und Fehlerberichte gern als [Issue](../../issues). Keine Verbindung zu Twitch, 7TV, BetterTTV, FrankerFaceZ oder Chatterino und nicht von ihnen unterstützt. Twitch ist eine Marke von Twitch Interactive, Inc.
+
+<p>
+  <img src="assets/settings-de.png" alt="StreamXtras-Einstellungsseite mit dem Tab Alertbox und einem Follow-Alert in der Live-Vorschau" width="49%">
+  <img src="assets/overlay-example.png" alt="Alertbox-Overlay mit einem Test-Abo-Alert und dem Overlay für das Follower-Ziel auf dunklem Hintergrund" width="49%">
+</p>
 
 ### Funktionen
 - **Chatbox** – liest den Chat anonym (ohne Login), zeigt Emotes von Twitch, 7TV, BetterTTV und FrankerFaceZ, hebt Ankündigungen hervor, entfernt von Moderatoren gelöschte Nachrichten und filtert Bots und Wörter
