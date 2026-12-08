@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Security
+- Updated *serde_json* in the companion app to 1.0.157, which fixes a crash on specially crafted JSON (RUSTSEC-2026-0650), such as a request to its local interface.
+
+### Deutsch
+
+#### Sicherheit
+- *serde_json* in der Companion-App auf 1.0.157 aktualisiert, das einen Absturz bei präpariertem JSON behebt (RUSTSEC-2026-0650), etwa bei einer Anfrage an ihre lokale Schnittstelle.
+
 ## [1.4.5] - 2026-12-07
 
 ### English
