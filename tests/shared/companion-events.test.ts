@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
+import { subscribeToTwitchStatus, type TwitchStatus } from "../../src/settings/twitch-account.ts";
 import { type AlertControlStatus, subscribeToAlertControl } from "../../src/shared/alert-control.ts";
 import { onCompanionReconnect, subscribeToCompanionEvent } from "../../src/shared/companion-events.ts";
 import { type ConfigSource, subscribeToSettings } from "../../src/shared/config.ts";
@@ -162,5 +163,23 @@ describe("companion events", () => {
     source().reconnect();
     await settle();
     assert.equal(received.length, 1);
+  });
+
+  test("fetch the Twitch status again after a reconnect", async () => {
+    const received: TwitchStatus[] = [];
+    cleanups.push(subscribeToTwitchStatus((status) => received.push(status)));
+    source().emit("twitch", { state: "pending", userCode: "ABCD-EFGH", verificationUri: "https://www.twitch.tv/activate", expiresAt: 1 });
+    assert.equal(received.at(-1)?.state, "pending");
+
+    answerWith(() => Promise.resolve(Response.json({ state: "loggedIn", login: "example", missingScopes: false })));
+    source().reconnect();
+    await settle();
+    assert.deepEqual(requests, ["/api/twitch"]);
+    assert.deepEqual(received.at(-1), { state: "loggedIn", login: "example", missingScopes: false });
+
+    answerWith(() => Promise.reject(new TypeError("Failed to fetch")));
+    source().reconnect();
+    await settle();
+    assert.equal(received.length, 2);
   });
 });
