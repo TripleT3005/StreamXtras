@@ -1,5 +1,5 @@
 import { type AlertType, isAlertType, isSubTier, type SubTier } from "./alerts.ts";
-import { subscribeToCompanionEvent } from "./companion-events.ts";
+import { subscribeToCompanionState } from "./companion-events.ts";
 import { fetchJson } from "./http.ts";
 import { asArray, isRecord } from "./json.ts";
 
@@ -77,14 +77,19 @@ function count(value: unknown): number | null {
 
 // Loading
 export async function fetchStats(): Promise<StreamStats> {
-  try {
-    return parseStats(await fetchJson("/api/stats"));
-  } catch (error: unknown) {
-    console.error("Loading the stream stats failed", error);
-    return parseStats(null);
-  }
+  return (await requestStats()) ?? parseStats(null);
 }
 
 export function subscribeToStats(listener: (stats: StreamStats) => void): () => void {
-  return subscribeToCompanionEvent("stats", (data) => listener(parseStats(data)));
+  return subscribeToCompanionState("stats", parseStats, requestStats, listener);
+}
+
+async function requestStats(): Promise<StreamStats | null> {
+  try {
+    const data = await fetchJson("/api/stats");
+    return data === null ? null : parseStats(data);
+  } catch (error: unknown) {
+    console.error("Loading the stream stats failed", error);
+    return null;
+  }
 }
