@@ -51,6 +51,9 @@ twitch.login_failed = Pieteikšanās neizdevās: {detail}
 twitch.unreachable = Twitch nav sasniedzams: {detail}
 twitch.save_failed = Pieteikšanos neizdevās saglabāt: {detail}
 
+request.status = Pavadošā lietotne atbildēja ar kļūdu {status}.
+request.unexpected_answer = Pavadošā lietotne nosūtīja negaidītu atbildi.
+
 editor.url = OBS pārlūka avota URL
 editor.url.hint = Pievieno šo pārklājumu OBS kā pārlūka avotu ar šo URL. Atstāj “Lokālais fails” neatzīmētu.
 editor.copy = Kopēt

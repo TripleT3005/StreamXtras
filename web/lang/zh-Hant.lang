@@ -51,6 +51,9 @@ twitch.login_failed = 登入失敗：{detail}
 twitch.unreachable = 無法連線到 Twitch：{detail}
 twitch.save_failed = 無法儲存登入資訊：{detail}
 
+request.status = 配套應用程式傳回了錯誤 {status}。
+request.unexpected_answer = 配套應用程式傳送了非預期的回應。
+
 editor.url = OBS 瀏覽器來源網址
 editor.url.hint = 用此網址將這個疊加層以瀏覽器來源加入 OBS。請勿勾選「本機檔案」。
 editor.copy = 複製

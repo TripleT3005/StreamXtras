@@ -51,6 +51,9 @@ twitch.login_failed = Prijava ni uspela: {detail}
 twitch.unreachable = Twitch ni dosegljiv: {detail}
 twitch.save_failed = Shranjevanje prijave ni uspelo: {detail}
 
+request.status = Spremljevalna aplikacija je odgovorila z napako {status}.
+request.unexpected_answer = Spremljevalna aplikacija je poslala nepričakovan odgovor.
+
 editor.url = URL vira brskalnika v OBS
 editor.url.hint = Dodaj ta prekrivni sloj v OBS kot vir brskalnika s tem URL-jem. Možnost »Lokalna datoteka« pusti neoznačeno.
 editor.copy = Kopiraj

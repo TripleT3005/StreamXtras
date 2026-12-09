@@ -52,6 +52,9 @@ twitch.login_failed = Der Anmeldeantrag wurde abschlägig beschieden: {detail}
 twitch.unreachable = Twitch ist derzeit nicht erreichbar: {detail}
 twitch.save_failed = Die Ablage der Anmeldung zu den Akten ist gescheitert: {detail}
 
+request.status = Die Begleitanwendung hat mit dem Fehlervermerk {status} Stellung genommen.
+request.unexpected_answer = Die Begleitanwendung hat eine nicht vorgesehene Stellungnahme übermittelt.
+
 editor.url = Adresse zur Eintragung als OBS-Browserquelle
 editor.url.hint = Diese Einblendungsvorrichtung ist unter dieser Adresse als Browserquelle in OBS einzutragen. Das Feld „Lokale Datei“ ist dabei nicht anzukreuzen.
 editor.copy = Abschrift anfertigen

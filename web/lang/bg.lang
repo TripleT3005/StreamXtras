@@ -51,6 +51,9 @@ twitch.login_failed = Входът не бе успешен: {detail}
 twitch.unreachable = Twitch не е достъпен: {detail}
 twitch.save_failed = Запазването на входа не бе успешно: {detail}
 
+request.status = Придружаващото приложение отговори с грешка {status}.
+request.unexpected_answer = Придружаващото приложение изпрати неочакван отговор.
+
 editor.url = URL на браузърния източник в OBS
 editor.url.hint = Добави това наслагване в OBS като браузърен източник с този URL. Остави „Локален файл“ без отметка.
 editor.copy = Копирай

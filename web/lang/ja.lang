@@ -51,6 +51,9 @@ twitch.login_failed = ログインに失敗しました: {detail}
 twitch.unreachable = Twitch に接続できません: {detail}
 twitch.save_failed = ログイン情報を保存できませんでした: {detail}
 
+request.status = コンパニオンアプリがエラー {status} を返しました。
+request.unexpected_answer = コンパニオンアプリから予期しない応答がありました。
+
 editor.url = OBS ブラウザソースの URL
 editor.url.hint = この URL でこのオーバーレイを OBS にブラウザソースとして追加してください。「ローカルファイル」はオフのままにします。
 editor.copy = コピー

@@ -51,6 +51,9 @@ twitch.login_failed = 로그인 실패: {detail}
 twitch.unreachable = Twitch에 연결할 수 없습니다: {detail}
 twitch.save_failed = 로그인 정보를 저장하지 못했습니다: {detail}
 
+request.status = 컴패니언 앱이 오류 {status}을(를) 반환했습니다.
+request.unexpected_answer = 컴패니언 앱이 예상치 못한 응답을 보냈습니다.
+
 editor.url = OBS 브라우저 소스 URL
 editor.url.hint = 이 URL로 이 오버레이를 OBS에 브라우저 소스로 추가하세요. "로컬 파일"은 선택하지 마세요.
 editor.copy = 복사

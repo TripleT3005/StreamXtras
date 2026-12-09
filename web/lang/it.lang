@@ -51,6 +51,9 @@ twitch.login_failed = Accesso non riuscito: {detail}
 twitch.unreachable = Twitch non è raggiungibile: {detail}
 twitch.save_failed = Impossibile salvare l’accesso: {detail}
 
+request.status = L’app companion ha risposto con l’errore {status}.
+request.unexpected_answer = L’app companion ha inviato una risposta inattesa.
+
 editor.url = URL della fonte browser di OBS
 editor.url.hint = Aggiungi questo overlay a OBS come fonte browser con questo URL. Lascia «File locale» non selezionato.
 editor.copy = Copia

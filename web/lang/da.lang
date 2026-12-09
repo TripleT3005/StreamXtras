@@ -51,6 +51,9 @@ twitch.login_failed = Login mislykkedes: {detail}
 twitch.unreachable = Twitch kan ikke nås: {detail}
 twitch.save_failed = Login kunne ikke gemmes: {detail}
 
+request.status = Companion-appen svarede med fejl {status}.
+request.unexpected_answer = Companion-appen sendte et uventet svar.
+
 editor.url = URL til OBS-browserkilden
 editor.url.hint = Tilføj dette overlay i OBS som browserkilde med denne URL. Lad "Lokal fil" være fravalgt.
 editor.copy = Kopiér

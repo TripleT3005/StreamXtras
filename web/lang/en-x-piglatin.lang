@@ -51,6 +51,9 @@ twitch.login_failed = Oginlay ailedfay: {detail}
 twitch.unreachable = Itchtway isway otnay eachableray: {detail}
 twitch.save_failed = Avingsay ethay oginlay ailedfay: {detail}
 
+request.status = Ethay ompanioncay appway answeredway ithway errorway {status}.
+request.unexpected_answer = Ethay ompanioncay appway entsay anway unexpectedway answerway.
+
 editor.url = OBS owserbray ourcesay URL
 editor.url.hint = Addway isthay overlayway otay OBS asway away owserbray ourcesay ithway isthay URL. Eavelay "Ocallay ilefay" uncheckedway.
 editor.copy = Opycay

@@ -51,6 +51,9 @@ twitch.login_failed = Prijava nije uspjela: {detail}
 twitch.unreachable = Twitch nije dostupan: {detail}
 twitch.save_failed = Spremanje prijave nije uspjelo: {detail}
 
+request.status = Prateća aplikacija odgovorila je pogreškom {status}.
+request.unexpected_answer = Prateća aplikacija poslala je neočekivan odgovor.
+
 editor.url = URL izvora preglednika u OBS-u
 editor.url.hint = Dodaj ovaj overlay u OBS kao izvor preglednika s ovim URL-om. Opciju „Lokalna datoteka” ostavi neoznačenom.
 editor.copy = Kopiraj

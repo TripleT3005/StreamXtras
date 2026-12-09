@@ -51,6 +51,9 @@ twitch.login_failed = Η σύνδεση απέτυχε: {detail}
 twitch.unreachable = Το Twitch δεν είναι προσβάσιμο: {detail}
 twitch.save_failed = Η αποθήκευση της σύνδεσης απέτυχε: {detail}
 
+request.status = Η συνοδευτική εφαρμογή απάντησε με σφάλμα {status}.
+request.unexpected_answer = Η συνοδευτική εφαρμογή έστειλε μια μη αναμενόμενη απάντηση.
+
 editor.url = URL πηγής προγράμματος περιήγησης στο OBS
 editor.url.hint = Πρόσθεσε αυτή την επικάλυψη στο OBS ως πηγή προγράμματος περιήγησης με αυτό το URL. Άφησε το «Τοπικό αρχείο» ανεπίλεκτο.
 editor.copy = Αντιγραφή

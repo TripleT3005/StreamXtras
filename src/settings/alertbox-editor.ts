@@ -8,6 +8,7 @@ import { postPreviewMessage, previewAlertMessage } from "../shared/preview-messa
 import { button, getElement } from "./elements.ts";
 import type { MediaLibrary } from "./media-library.ts";
 import { createOverlayEditor, type OverlayEditor } from "./overlay-editor.ts";
+import { requestErrorText } from "./request-error-text.ts";
 
 // Alertbox editor
 export async function setupAlertboxEditor(media: MediaLibrary): Promise<OverlayEditor> {
@@ -59,7 +60,7 @@ export async function setupAlertboxEditor(media: MediaLibrary): Promise<OverlayE
   const sendTest = button(t("test.send"), "secondary", () => {
     putJson("/api/alerts/test", testAlert()).then(
       () => editor.showStatus("ok", t("test.sent")),
-      (error: unknown) => editor.showStatus("error", t("test.failed", { error: error instanceof Error ? error.message : String(error) })),
+      (error: unknown) => editor.showStatus("error", t("test.failed", { error: requestErrorText(error) })),
     );
   });
 
@@ -110,7 +111,7 @@ function alertControlErrorText(error: unknown): string {
   if (error instanceof CompanionError && error.code === "noAlertToReplay") {
     return t("control.replay.none");
   }
-  return error instanceof Error ? error.message : String(error);
+  return requestErrorText(error);
 }
 
 function setupAlertControl(): HTMLElement {

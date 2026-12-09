@@ -4,6 +4,7 @@ import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewOverflowMessage, previewSettingsMessage } from "../shared/preview-messages.ts";
 import { defaultSettings, readSettings, type SettingsSchema, type SettingsValues } from "../shared/settings.ts";
 import type { MediaLibrary } from "./media-library.ts";
+import { requestErrorText } from "./request-error-text.ts";
 import { createSettingsForm } from "./settings-form.ts";
 
 // Types
@@ -164,7 +165,7 @@ export async function createOverlayEditor<S extends SettingsSchema>(options: Ove
         saveButton.disabled = true;
         showStatus("ok", t("editor.saved"));
       },
-      (error: unknown) => showStatus("error", t("editor.save_failed", { error: error instanceof Error ? error.message : String(error) })),
+      (error: unknown) => showStatus("error", t("editor.save_failed", { error: requestErrorText(error) })),
     );
   });
 

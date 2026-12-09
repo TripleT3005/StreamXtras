@@ -52,6 +52,9 @@ twitch.login_failed = Amelda hot ned klappt: {detail}
 twitch.unreachable = Twitch isch ned z'erreicha: {detail}
 twitch.save_failed = 's Login speichra hot ned klappt: {detail}
 
+request.status = D' Companion-App hot mit Fehler {status} gantwortet.
+request.unexpected_answer = D' Companion-App hot a unerwartete Antwort gschickt.
+
 editor.url = URL fir d' OBS-Browserquell
 editor.url.hint = Duh des Overlay mit dära URL als Browserquell en OBS nei. „Lokale Datei“ lasch weg.
 editor.copy = Kopiera

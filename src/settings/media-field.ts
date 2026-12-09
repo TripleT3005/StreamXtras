@@ -4,6 +4,7 @@ import type { MediaKind, MediaSetting } from "../shared/settings.ts";
 import { button } from "./elements.ts";
 import { createLabeledField, type Field } from "./form-fields.ts";
 import { MAX_UPLOAD_BYTES, type MediaLibrary, UnsupportedFormatError, UploadTooLargeError } from "./media-library.ts";
+import { requestErrorText } from "./request-error-text.ts";
 
 // Media field
 export function createMediaField(id: string, setting: MediaSetting, media: MediaLibrary): Field {
@@ -96,7 +97,7 @@ export function createMediaField(id: string, setting: MediaSetting, media: Media
       changed();
       status.textContent = t("form.media.deleted");
     } catch (error: unknown) {
-      status.textContent = t("form.media.delete_failed", { error: error instanceof Error ? error.message : String(error) });
+      status.textContent = t("form.media.delete_failed", { error: requestErrorText(error) });
     }
   };
 
@@ -171,7 +172,7 @@ function uploadErrorText(error: unknown): string {
   if (error instanceof UnsupportedFormatError) {
     return t("form.media.unsupported", { formats: error.formats.join(", ") });
   }
-  return t("form.media.upload_failed", { error: error instanceof Error ? error.message : String(error) });
+  return t("form.media.upload_failed", { error: requestErrorText(error) });
 }
 
 function optionGroup(label: string, options: readonly HTMLOptionElement[]): HTMLOptGroupElement {

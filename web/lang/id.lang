@@ -51,6 +51,9 @@ twitch.login_failed = Login gagal: {detail}
 twitch.unreachable = Twitch tidak dapat dijangkau: {detail}
 twitch.save_failed = Gagal menyimpan login: {detail}
 
+request.status = Aplikasi pendamping menjawab dengan kesalahan {status}.
+request.unexpected_answer = Aplikasi pendamping mengirim jawaban yang tidak terduga.
+
 editor.url = URL sumber browser OBS
 editor.url.hint = Tambahkan overlay ini ke OBS sebagai sumber browser dengan URL ini. Biarkan "File lokal" tidak dicentang.
 editor.copy = Salin

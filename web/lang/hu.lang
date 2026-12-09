@@ -51,6 +51,9 @@ twitch.login_failed = A bejelentkezés sikertelen: {detail}
 twitch.unreachable = A Twitch nem érhető el: {detail}
 twitch.save_failed = A bejelentkezés mentése sikertelen: {detail}
 
+request.status = A kísérőalkalmazás {status} hibával válaszolt.
+request.unexpected_answer = A kísérőalkalmazás váratlan választ küldött.
+
 editor.url = Az OBS böngészőforrás URL-je
 editor.url.hint = Add hozzá ezt az overlayt az OBS-hez böngészőforrásként ezzel az URL-lel. A „Helyi fájl” maradjon kijelöletlen.
 editor.copy = Másolás

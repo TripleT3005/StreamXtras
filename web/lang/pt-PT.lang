@@ -51,6 +51,9 @@ twitch.login_failed = Falha ao iniciar sessão: {detail}
 twitch.unreachable = A Twitch não está acessível: {detail}
 twitch.save_failed = Não foi possível guardar a sessão: {detail}
 
+request.status = A aplicação complementar respondeu com o erro {status}.
+request.unexpected_answer = A aplicação complementar enviou uma resposta inesperada.
+
 editor.url = URL da fonte de navegador do OBS
 editor.url.hint = Adicione este overlay ao OBS como fonte de navegador com esta URL. Deixe "Ficheiro local" desmarcado.
 editor.copy = Copiar

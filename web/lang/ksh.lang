@@ -52,6 +52,9 @@ twitch.login_failed = Aanmeldung hät nit jeklapp: {detail}
 twitch.unreachable = Twitch es nit ze erreiche: {detail}
 twitch.save_failed = Aanmeldung spiechere hät nit jeklapp: {detail}
 
+request.status = De Companion-App hät met Fähler {status} jeantwoot.
+request.unexpected_answer = De Companion-App hät en unerwaade Antwoot jescheck.
+
 editor.url = URL för de OBS-Browserquell
 editor.url.hint = Donn dat Overlay met dä URL als Browserquell en OBS erin. „Lokale Datei“ lööß de uus.
 editor.copy = Kopeere

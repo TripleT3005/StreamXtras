@@ -4,17 +4,34 @@ import { isRecord } from "./json.ts";
 const defaultTimeoutMs = 10_000;
 
 // Types
+export class HttpStatusError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message = `HTTP ${status}`) {
+    super(message);
+    this.name = "HttpStatusError";
+    this.status = status;
+  }
+}
+
 // The companion app names the reason of a rejected request with a code, e.g.
 // {"error":"noAlertToReplay"}, so the page can show it in the user's language.
-export class CompanionError extends Error {
+export class CompanionError extends HttpStatusError {
   readonly code: string;
   readonly details: Readonly<Record<string, unknown>>;
 
   constructor(status: number, code: string, details: Readonly<Record<string, unknown>>) {
-    super(`HTTP ${status}: ${code}`);
+    super(status, `HTTP ${status}: ${code}`);
     this.name = "CompanionError";
     this.code = code;
     this.details = details;
+  }
+}
+
+export class UnexpectedAnswerError extends Error {
+  constructor() {
+    super("Unexpected answer from the companion app");
+    this.name = "UnexpectedAnswerError";
   }
 }
 
@@ -54,7 +71,7 @@ export async function putJson(url: string, body: unknown, signal?: AbortSignal):
 
 export async function requestError(response: Response): Promise<Error> {
   const data: unknown = await response.json().catch(() => null);
-  return isRecord(data) && typeof data["error"] === "string" ? new CompanionError(response.status, data["error"], data) : new Error(`HTTP ${response.status}`);
+  return isRecord(data) && typeof data["error"] === "string" ? new CompanionError(response.status, data["error"], data) : new HttpStatusError(response.status);
 }
 
 // Helpers

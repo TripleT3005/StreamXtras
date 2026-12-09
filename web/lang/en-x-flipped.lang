@@ -51,6 +51,9 @@ twitch.login_failed = {detail} :pǝlıɐɟ uıƃol
 twitch.unreachable = {detail} :ǝlqɐɥɔɐǝɹ ʇou sı ɥɔʇıʍʇ
 twitch.save_failed = {detail} :pǝlıɐɟ uıƃol ǝɥʇ ƃuıʌɐs
 
+request.status = ˙{status} ɹoɹɹǝ ɥʇıʍ pǝɹǝʍsuɐ ddɐ uoıuɐdɯoɔ ǝɥʇ
+request.unexpected_answer = ˙ɹǝʍsuɐ pǝʇɔǝdxǝun uɐ ʇuǝs ddɐ uoıuɐdɯoɔ ǝɥʇ
+
 editor.url = lɹn ǝɔɹnos ɹǝsʍoɹq sqo
 editor.url.hint = ˙pǝʞɔǝɥɔun „ǝlıɟ lɐɔol„ ǝʌɐǝl ˙lɹn sıɥʇ ɥʇıʍ ǝɔɹnos ɹǝsʍoɹq ɐ sɐ sqo oʇ ʎɐlɹǝʌo sıɥʇ ppɐ
 editor.copy = ʎdoɔ

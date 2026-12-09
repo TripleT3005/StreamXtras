@@ -3,6 +3,7 @@ import { getLocalJson, putJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { button } from "./elements.ts";
+import { requestErrorText } from "./request-error-text.ts";
 
 // Types
 type TwitchStatus =
@@ -139,7 +140,7 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
       },
       (error: unknown) => {
         busy = false;
-        render({ state: "error", message: t("twitch.request_failed", { error: error instanceof Error ? error.message : String(error) }) });
+        render({ state: "error", message: t("twitch.request_failed", { error: requestErrorText(error) }) });
       },
     );
   };

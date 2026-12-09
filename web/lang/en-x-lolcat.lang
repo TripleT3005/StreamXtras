@@ -51,6 +51,9 @@ twitch.login_failed = LOGIN FAILD: {detail}
 twitch.unreachable = I CANT REECH TWITCH: {detail}
 twitch.save_failed = I CUDNT SAEV TEH LOGIN: {detail}
 
+request.status = COMPANION APP SED ERRUR {status}. OH NOES.
+request.unexpected_answer = COMPANION APP SENDED WEIRD ANSWR. WUT.
+
 editor.url = OBS BROWZR SOURCE URL
 editor.url.hint = PUT DIS OVRLAY IN OBS AS BROWZR SOURCE WIF DIS URL. NO CHEK "LOCAL FILE".
 editor.copy = COPEE

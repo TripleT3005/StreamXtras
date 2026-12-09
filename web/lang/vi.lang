@@ -51,6 +51,9 @@ twitch.login_failed = Đăng nhập thất bại: {detail}
 twitch.unreachable = Không thể kết nối Twitch: {detail}
 twitch.save_failed = Không thể lưu đăng nhập: {detail}
 
+request.status = Ứng dụng đi kèm phản hồi với lỗi {status}.
+request.unexpected_answer = Ứng dụng đi kèm đã gửi một phản hồi không mong đợi.
+
 editor.url = URL nguồn trình duyệt OBS
 editor.url.hint = Thêm lớp phủ này vào OBS làm nguồn trình duyệt với URL này. Đừng đánh dấu "Tệp cục bộ".
 editor.copy = Sao chép

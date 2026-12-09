@@ -51,6 +51,9 @@ twitch.login_failed = Anmeldung fehlgeschlagen: {detail}
 twitch.unreachable = Twitch ist nicht erreichbar: {detail}
 twitch.save_failed = Die Anmeldung konnte nicht gespeichert werden: {detail}
 
+request.status = Die Companion-App hat mit Fehler {status} geantwortet.
+request.unexpected_answer = Die Companion-App hat eine unerwartete Antwort geschickt.
+
 editor.url = URL für die OBS-Browserquelle
 editor.url.hint = Füge dieses Overlay mit dieser URL als Browserquelle in OBS hinzu. Lass „Lokale Datei“ dabei ausgeschaltet.
 editor.copy = Kopieren

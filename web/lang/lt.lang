@@ -51,6 +51,9 @@ twitch.login_failed = Prisijungti nepavyko: {detail}
 twitch.unreachable = Twitch nepasiekiamas: {detail}
 twitch.save_failed = Nepavyko išsaugoti prisijungimo: {detail}
 
+request.status = Pagalbinė programa atsakė klaida {status}.
+request.unexpected_answer = Pagalbinė programa atsiuntė netikėtą atsakymą.
+
 editor.url = OBS naršyklės šaltinio URL
 editor.url.hint = Pridėk šią perdangą į OBS kaip naršyklės šaltinį su šiuo URL. Parinkties „Vietinis failas“ nežymėk.
 editor.copy = Kopijuoti
