@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { MAX_UPLOAD_BYTES, MediaLibrary } from "../../src/settings/media-library.ts";
+import { MAX_UPLOAD_BYTES, MediaLibrary, UnsupportedFormatError } from "../../src/settings/media-library.ts";
 
 // Fake fetch
 const originalFetch = globalThis.fetch;
@@ -44,5 +44,18 @@ describe("media uploads", () => {
   test("reports a 413 answer as a file that is too large", async () => {
     answerWith(() => new Response("Request too large", { status: 413 }));
     await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), { message: "File too large" });
+  });
+
+  test("reports an unsupported format with the formats the companion app accepts", async () => {
+    answerWith(() => Response.json({ error: "unsupportedFormat", formats: ["PNG", "MP4"] }, { status: 415 }));
+    await assert.rejects(
+      new MediaLibrary().upload(fileOfSize(1)),
+      (error: unknown) => error instanceof UnsupportedFormatError && error.formats.join(", ") === "PNG, MP4",
+    );
+  });
+
+  test("reports other failures with the status", async () => {
+    answerWith(() => new Response("broken", { status: 500 }));
+    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), { message: "HTTP 500" });
   });
 });

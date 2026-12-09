@@ -14,9 +14,12 @@ pub(super) fn upload_media(request: &Request, state: &AppState) -> Response {
     let name = query_value(&request.query, "name").unwrap_or_else(|| "file".to_owned());
     match media::store(&state.config_dir, &name, &request.body) {
         Ok(stored) => Response::json(201, &stored),
-        Err(MediaError::UnsupportedFormat) => Response::text(
+        Err(MediaError::UnsupportedFormat) => Response::json(
             415,
-            &format!("Supported formats: {}", media::supported_formats()),
+            &serde_json::json!({
+                "error": "unsupportedFormat",
+                "formats": media::supported_formats(),
+            }),
         ),
         Err(error) => {
             eprintln!("Saving media failed: {error}");

@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
+use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::events::{EventBroadcaster, event_data, is_real_alert};
@@ -12,6 +13,12 @@ pub enum AlertAction {
     Resume,
     Skip,
     Replay,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ControlError {
+    NoAlertToReplay,
 }
 
 #[derive(Default)]
@@ -63,7 +70,7 @@ impl AlertControl {
         json!({ "paused": state.paused, "hasLastAlert": state.last_alert.is_some() })
     }
 
-    pub fn apply(&self, action: AlertAction) -> Result<Value, &'static str> {
+    pub fn apply(&self, action: AlertAction) -> Result<Value, ControlError> {
         match action {
             AlertAction::Pause | AlertAction::Resume => {
                 self.lock().paused = action == AlertAction::Pause;
@@ -79,7 +86,7 @@ impl AlertControl {
                     .lock()
                     .last_alert
                     .clone()
-                    .ok_or("No alert to replay yet")?;
+                    .ok_or(ControlError::NoAlertToReplay)?;
                 alert["replay"] = json!(true);
                 self.events.publish("alert", &alert);
             }
@@ -108,7 +115,7 @@ mod tests {
 
         assert_eq!(
             control.apply(AlertAction::Replay),
-            Err("No alert to replay yet")
+            Err(ControlError::NoAlertToReplay)
         );
         events.publish(
             "alert",

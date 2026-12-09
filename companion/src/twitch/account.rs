@@ -27,6 +27,7 @@ const VALIDATE_INTERVAL_SECONDS: u64 = 3600;
 const MAINTENANCE_INTERVAL_UNITS: u32 = 15 * 60;
 const REFRESH_RETRY_UNITS: u32 = 30;
 const SLOW_DOWN_UNITS: u64 = 5;
+const REJECTED_TOKEN_DETAIL: &str = "invalid access token";
 
 // Types
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -58,8 +59,22 @@ pub enum AuthStatus {
         missing_scopes: bool,
     },
     Error {
-        message: String,
+        code: AuthErrorCode,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
     },
+}
+
+// The settings page translates the code; the detail is the untranslated reason from Twitch
+// or the system.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AuthErrorCode {
+    CodeExpired,
+    LoginExpired,
+    LoginFailed,
+    Unreachable,
+    SaveFailed,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -262,10 +277,7 @@ impl TwitchAccount {
                 return;
             }
             if clock::unix_seconds() >= expires_at {
-                self.set_status_if_current(
-                    attempt,
-                    error("The code expired. Please start the login again."),
-                );
+                self.set_status_if_current(attempt, error(AuthErrorCode::CodeExpired, None));
                 return;
             }
             match auth::poll_token(self.http.as_ref(), client_id, scopes, device_code) {
@@ -277,7 +289,10 @@ impl TwitchAccount {
                     return;
                 }
                 Ok(PollResult::Failed(message)) => {
-                    self.set_status_if_current(attempt, error(&format!("Login failed: {message}")));
+                    self.set_status_if_current(
+                        attempt,
+                        error(AuthErrorCode::LoginFailed, Some(message)),
+                    );
                     return;
                 }
                 Err(other) => {
@@ -292,7 +307,13 @@ impl TwitchAccount {
         let info = match auth::validate_token(self.http.as_ref(), &grant.access_token) {
             Ok(Some(info)) => info,
             Ok(None) => {
-                self.set_status_if_current(attempt, error("Twitch did not accept the new login."));
+                self.set_status_if_current(
+                    attempt,
+                    error(
+                        AuthErrorCode::LoginFailed,
+                        Some(REJECTED_TOKEN_DETAIL.to_owned()),
+                    ),
+                );
                 return;
             }
             Err(error) => {
@@ -313,10 +334,8 @@ impl TwitchAccount {
         if inner.attempt != attempt {
             return;
         }
-        if let Err(error) = save_token(&self.token_path, &token) {
-            inner.status = AuthStatus::Error {
-                message: format!("Saving the login failed: {error}"),
-            };
+        if let Err(save_error) = save_token(&self.token_path, &token) {
+            inner.status = error(AuthErrorCode::SaveFailed, Some(save_error.to_string()));
         } else {
             inner.status = logged_in(&token);
             inner.token = Some(token);
@@ -412,7 +431,7 @@ impl TwitchAccount {
                         return;
                     }
                     inner.token = None;
-                    inner.status = error("The Twitch login expired. Please log in again.");
+                    inner.status = error(AuthErrorCode::LoginExpired, None);
                 }
                 let _ = fs::remove_file(&self.token_path);
                 self.publish();
@@ -479,15 +498,18 @@ fn logged_in(token: &StoredToken) -> AuthStatus {
     }
 }
 
-fn error(message: &str) -> AuthStatus {
-    AuthStatus::Error {
-        message: message.to_owned(),
-    }
+fn error(code: AuthErrorCode, detail: Option<String>) -> AuthStatus {
+    AuthStatus::Error { code, detail }
 }
 
-fn error_status(error: &AuthError) -> AuthStatus {
-    AuthStatus::Error {
-        message: error.to_string(),
+fn error_status(auth_error: &AuthError) -> AuthStatus {
+    match auth_error {
+        AuthError::Network(detail) | AuthError::Unavailable(detail) => {
+            error(AuthErrorCode::Unreachable, Some(detail.clone()))
+        }
+        AuthError::Rejected(detail) | AuthError::InvalidResponse(detail) => {
+            error(AuthErrorCode::LoginFailed, Some(detail.clone()))
+        }
     }
 }
 
@@ -636,7 +658,41 @@ mod tests {
         let status = wait_for(&account, |status| {
             matches!(status, AuthStatus::Error { .. })
         });
-        assert_eq!(status, error("Login failed: authorization_denied"));
+        assert_eq!(
+            status,
+            error(
+                AuthErrorCode::LoginFailed,
+                Some("authorization_denied".to_owned())
+            )
+        );
+        assert_eq!(
+            serde_json::to_value(&status).unwrap(),
+            serde_json::json!({ "state": "error", "code": "loginFailed", "detail": "authorization_denied" })
+        );
+    }
+
+    #[test]
+    fn reports_errors_as_codes_with_details() {
+        let fixture = fixture(
+            "error-codes",
+            &[
+                (503, ""),
+                (
+                    200,
+                    r#"{"device_code":"dc","expires_in":0,"interval":1,"user_code":"ABCD","verification_uri":"https://www.twitch.tv/activate?device-code=ABCD"}"#,
+                ),
+            ],
+        );
+        let account = account(&fixture, Some("client"));
+        assert_eq!(
+            account.login(),
+            error(AuthErrorCode::Unreachable, Some("HTTP 503".to_owned()))
+        );
+        account.login();
+        let status = wait_for(&account, |status| {
+            matches!(status, AuthStatus::Error { .. })
+        });
+        assert_eq!(status, error(AuthErrorCode::CodeExpired, None));
     }
 
     #[test]
@@ -714,9 +770,10 @@ mod tests {
         let account = account(&fixture, Some("client"));
         account.maintain();
         assert_eq!(current_access_token(&account), None);
+        assert_eq!(account.status(), error(AuthErrorCode::LoginExpired, None));
         assert_eq!(
-            account.status(),
-            error("The Twitch login expired. Please log in again.")
+            serde_json::to_value(account.status()).unwrap(),
+            serde_json::json!({ "state": "error", "code": "loginExpired" })
         );
         assert!(!fixture.directory.join(TOKEN_FILE).exists());
     }
