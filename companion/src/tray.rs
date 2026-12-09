@@ -51,7 +51,7 @@ pub fn create(url: String, translations: &Translations) -> Result<TrayIcon, Box<
     Ok(tray)
 }
 
-fn open_settings(url: &str) {
+pub fn open_settings(url: &str) {
     if let Err(error) = browser::open(url) {
         eprintln!("Opening the browser failed: {error}");
     }
