@@ -121,23 +121,23 @@ All data stays in the folders of your user account. On Windows, everything that 
 | `update-check.json` | Time and result of the last update check | `%LOCALAPPDATA%` |
 
 ### Privacy
-StreamXtras has no telemetry and no server of its own. The settings page and the overlays only talk to the companion app on your computer. These network accesses exist:
+StreamXtras has no telemetry and no server of its own. Besides the companion app on your computer, the settings page and the overlays only contact the services in this table; the companion app itself only contacts Twitch and GitHub. These network accesses exist:
 
 | Access | When | Sent | Received |
 |---|---|---|---|
 | Twitch chat (`irc-ws.chat.twitch.tv`) | Chat box, top emotes, diagnostics | The channel name, anonymously | Chat messages of the channel |
-| 7TV, BetterTTV, FrankerFaceZ APIs | Chat box and top emotes, per provider switchable | The Twitch ID of the channel | Emote lists |
-| Emote and badge images (Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino) | Whenever an image is shown | The image address, without referrer | The image |
+| 7TV, BetterTTV, FrankerFaceZ APIs | Chat box and top emotes (per provider switchable), diagnostics (global emotes) | The Twitch ID of the channel | Emote lists |
+| Emote, badge and profile images (Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino) | Whenever an image is shown | The image address, without referrer | The image |
 | Third-party badge lists (BetterTTV, FrankerFaceZ, Chatterino, 7TV) | Only when turned on, off by default | 7TV: the Twitch ID of each chatter | Badge lists |
-| Twitch login and API (`id.twitch.tv`, `api.twitch.tv`, `eventsub.wss.twitch.tv`) | Only when logged in | Your login token, your channel ID and the IDs of the users shown | Badges, profile pictures, cheermotes, follower and subscriber counts, goals and live events |
+| Twitch login and API (`id.twitch.tv`, `api.twitch.tv`, `eventsub.wss.twitch.tv`) | Only when logged in | Your login token, your channel ID, the IDs of the users shown and Twitch names entered in the test row | Badges, profile pictures, cheermotes, follower and subscriber counts, goals and live events |
 | GitHub releases (`api.github.com`) | At most once a day when the settings page is opened | A request without personal data | The latest version number and its link |
 
-The Twitch token never leaves the companion app except to Twitch itself. Without the Twitch login, only the anonymous chat, the emote providers and the update check remain.
+The Twitch token never leaves the companion app except to Twitch itself. Without the Twitch login, only the anonymous chat, the emote providers, the emote and badge images, the third-party badges if turned on and the update check remain.
 
 <!-- web:skip -->
 
 ### Building
-Requires [Node.js](https://nodejs.org/) (LTS) for the overlays and [Rust](https://www.rust-lang.org/) (stable) for the companion app. The only Node dependency is the TypeScript compiler.
+Requires [Node.js](https://nodejs.org/) (LTS) for the overlays and [Rust](https://www.rust-lang.org/) (stable) for the companion app. The only Node dependencies are development tools: the TypeScript compiler and Biome.
 
 ```
 npm install
@@ -171,7 +171,7 @@ Release packages, the installer and the Linux packages include `THIRD-PARTY-LICE
 ## Deutsch
 
 Schlanke, selbst betriebene Extras für deinen Stream in OBS – Chatbox, Alerts und mehr – als kostenlose Alternative zu gehosteten Overlay-Diensten.
-Eine kleine Begleit-Anwendung läuft im Infobereich (Tray), liefert die Overlays und eine Einstellungsseite auf deinem Rechner aus und verbindet sie mit Twitch. Kein Konto bei einem Drittanbieter, kein Tracking, keine externen Schriften oder Skripte.
+Eine kleine Companion-App läuft im Infobereich (Tray), liefert die Overlays und eine Einstellungsseite auf deinem Rechner aus und verbindet sie mit Twitch. Kein Konto bei einem Drittanbieter, kein Tracking, keine externen Schriften oder Skripte.
 
 > Rückmeldungen und Fehlerberichte gern als [Issue](../../issues). Keine Verbindung zu Twitch, 7TV, BetterTTV, FrankerFaceZ oder Chatterino und nicht von ihnen unterstützt. Twitch ist eine Marke von Twitch Interactive, Inc.
 
@@ -187,7 +187,7 @@ Eine kleine Begleit-Anwendung läuft im Infobereich (Tray), liefert die Overlays
 - **Letzte Ereignisse** – die letzten Follower, Abos, Geschenkabos, Cheers oder Raids, z. B. für eine BRB-Szene
 - **Top-Emotes** – die meistgenutzten Emotes im Chat über einen gewählten Zeitraum
 - **Sprachausgabe** – liest Alerts und Zuschauer-Nachrichten mit den Stimmen des Betriebssystems vor
-- **Begleit-Anwendung** – Tray-Icon, lokale Einstellungsseite mit Live-Vorschau, Einstellungen wirken ohne Neuladen der OBS-Quelle
+- **Companion-App** – Tray-Icon, lokale Einstellungsseite mit Live-Vorschau, Einstellungen wirken ohne Neuladen der OBS-Quelle
 
 ### Installation
 **Windows:** `StreamXtras-<Version>-windows-x64-setup.exe` unter [Releases](../../releases) herunterladen und ausführen. Es installiert für den aktuellen Benutzer ohne Administratorrechte (nach `%LOCALAPPDATA%\Programs\StreamXtras`); „Für alle Benutzer installieren“ installiert nach `C:\Program Files\StreamXtras` und fragt nach Administratorrechten. Optionen: Startmenü-Eintrag (an), Desktop-Verknüpfung (aus), mit Windows starten (aus). Statt des Installers geht auch das portable Archiv `…-windows-x64-portable.zip`.
@@ -220,7 +220,7 @@ Beispiel: `StreamXtras-1.1.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES
 Einstellungen und Overlays gelten pro Benutzer und werden vom Installer nicht gesetzt. Die Deinstallation entfernt Programm, Verknüpfungen und Autostart-Eintrag, lässt Einstellungen und hochgeladene Dateien in `%APPDATA%\StreamXtras` und den Twitch-Login in `%LOCALAPPDATA%\StreamXtras` aber stehen.
 
 ### Bedienung
-1. Begleit-Anwendung starten. Beim ersten Start öffnet sich die Einstellungsseite im Browser, danach per Klick auf das Tray-Icon.
+1. Companion-App starten. Beim ersten Start öffnet sich die Einstellungsseite im Browser, danach per Klick auf das Tray-Icon.
 2. Auf der Einstellungsseite mit Twitch anmelden (nötig für Alerts, Ziele, letzte Ereignisse und alle Badges) und im Chatbox-Tab den Kanal prüfen.
 3. Die URL eines Overlays aus seinem Tab kopieren (z. B. `http://127.0.0.1:47820/chatbox/`) und in OBS als Browserquelle hinzufügen, **Lokale Datei** nicht anhaken. Breite und Höhe wie auf der Einstellungsseite wählen.
 
@@ -245,13 +245,13 @@ URL-Parameter überschreiben die gespeicherten Einstellungen für eine einzelne 
 #### Alertbox
 Die Alertbox zeigt immer einen Alert an, weitere warten in einer Warteschlange. Alerts gelten immer für den angemeldeten Kanal. Die Liste links wechselt zwischen den allgemeinen Einstellungen und den Alert-Typen; die Checkbox neben einem Typ schaltet ihn ein oder aus. Jeder Typ hat dieselben Optionen: Text mit Platzhaltern (`{name}`, `{amount}` für Monate, Geschenkabos, Bits oder Zuschauer, `{tier}`, `{message}`), Bild oder Video, stattdessen das Profilbild des Nutzers, Sound, Dauer und Sprachausgabe. Videos laufen bis zum Ende, mit eigenem Ton.
 
-Varianten ersetzen diese Optionen für einzelne Alerts, z. B. für genau 67 Bits, ab 500 Bits, für eine Abo-Stufe oder für den Raid eines bestimmten Streamers. Es gilt die erste passende Variante. In der Testzeile unter der Vorschau trägst du Anzahl, Stufe, Twitch-Namen und Nachricht ein: „Show in preview“ spielt den Alert in der Vorschau ab, „Send to OBS“ in jeder geöffneten Alertbox. Wer den Sound in OBS mischen möchte, aktiviert in der Browserquelle „Audio über OBS steuern“.
+Varianten ersetzen diese Optionen für einzelne Alerts, z. B. für genau 67 Bits, ab 500 Bits, für eine Abo-Stufe oder für den Raid eines bestimmten Streamers. Es gilt die erste passende Variante. In der Testzeile unter der Vorschau trägst du Anzahl, Stufe, Twitch-Namen und Nachricht ein: „In der Vorschau zeigen“ spielt den Alert in der Vorschau ab, „An OBS senden“ in jeder geöffneten Alertbox. Wer den Sound in OBS mischen möchte, aktiviert in der Browserquelle „Audio über OBS steuern“.
 
-Die Zeile „Live“ steuert alle geöffneten Alertboxen: den letzten echten Alert wiederholen, den gerade gezeigten Alert überspringen (z. B. bei einem Raid) oder Alerts pausieren, z. B. für Aufnahmen. Während der Pause warten neue Alerts in der Warteschlange, und ein Banner auf jedem Tab der Einstellungsseite zeigt das an. Ein Neustart der Begleit-Anwendung beendet die Pause.
+Die Zeile „Live“ steuert alle geöffneten Alertboxen: den letzten echten Alert wiederholen, den gerade gezeigten Alert überspringen (z. B. bei einem Raid) oder Alerts pausieren, z. B. für Aufnahmen. Während der Pause warten neue Alerts in der Warteschlange, und ein Banner auf jedem Tab der Einstellungsseite zeigt das an. Ein Neustart der Companion-App beendet die Pause.
 
 Sollen in einer Browserquelle nur bestimmte Alert-Typen erscheinen, hängst du sie an die Adresse an, z. B. `http://127.0.0.1:47820/alertbox/?types=follow,raid`. Verfügbare Typen: `follow`, `sub`, `gift`, `cheer`, `raid`.
 
-Die Sprachausgabe ist standardmäßig aus und wird je Alert-Typ eingeschaltet, mit einem Mindestwert für Geschenkabos und Cheers und einer Auswahl der Stufen bei Abos. Stimme, Lautstärke und maximale Länge stellst du unter General ein. Cheer-Emotes wie `Cheer100` werden vor dem Vorlesen entfernt.
+Die Sprachausgabe ist standardmäßig aus und wird je Alert-Typ eingeschaltet, mit einem Mindestwert für Geschenkabos und Cheers und einer Auswahl der Stufen bei Abos. Stimme, Lautstärke und maximale Länge stellst du unter Allgemein ein. Cheer-Emotes wie `Cheer100` werden vor dem Vorlesen entfernt.
 
 Hochgeladene Dateien (MP3, OGG, WAV, PNG, GIF, WebP, JPEG, MP4, WebM, bis 50 MB) liegen im Ordner `media` im Konfigurationsordner. Der Dateityp wird am Inhalt erkannt; SVG-Dateien werden nicht angenommen.
 
@@ -266,12 +266,12 @@ Die Einstellungsseite, die Diagnoseseite und das Tray-Menü gibt es in mehreren 
 Alle Übersetzungen wurden von Claude (KI) erzeugt; geprüfte Dateien nennen die prüfende Person. Korrekturen sind als Issue oder Pull Request willkommen. Um eine eigene Übersetzung auszuprobieren, kopiere `web/lang/en.lang` nach `lang/<code>.lang` im Einstellungsordner (Windows: `%APPDATA%\StreamXtras\lang`) und übersetze die Texte; fehlende Texte fallen auf Englisch zurück.
 
 #### Updates
-Beim Öffnen der Einstellungsseite prüft die Begleit-Anwendung höchstens einmal am Tag, ob es ein neueres Release gibt, und zeigt dann neben der Version einen Link dorthin. Es wird nichts automatisch heruntergeladen oder installiert.
+Beim Öffnen der Einstellungsseite prüft die Companion-App höchstens einmal am Tag, ob es ein neueres Release gibt, und zeigt dann neben der Version einen Link dorthin. Es wird nichts automatisch heruntergeladen oder installiert.
 
 ### Funktionsweise
-Die Begleit-Anwendung ist ein kleines Rust-Programm mit Tray-Icon und einem Webserver, der nur auf `127.0.0.1` lauscht (Port 47820). Er liefert die Overlays und die Einstellungsseite aus seinem Ordner `web` aus; OBS zeigt die Overlays als Browserquellen. Einstellungen gehen beim Ändern direkt an geöffnete Overlays, OBS muss sie also nie neu laden.
+Die Companion-App ist ein kleines Rust-Programm mit Tray-Icon und einem Webserver, der nur auf `127.0.0.1` lauscht (Port 47820). Er liefert die Overlays und die Einstellungsseite aus seinem Ordner `web` aus; OBS zeigt die Overlays als Browserquellen. Einstellungen gehen beim Ändern direkt an geöffnete Overlays, OBS muss sie also nie neu laden.
 
-Chatbox und Top-Emotes verbinden sich selbst mit dem Twitch-Chat, anonym und nur lesend. Mit dem Twitch-Login empfängt die Begleit-Anwendung Follows, Abos, Geschenkabos, Cheers, Raids und Zieländerungen über Twitch EventSub und gibt sie an die Overlays weiter. Die Sprachausgabe nutzt die Sprachausgabe des Betriebssystems (Windows-Stimmen, `say` unter macOS, `espeak-ng` unter Linux).
+Chatbox und Top-Emotes verbinden sich selbst mit dem Twitch-Chat, anonym und nur lesend. Mit dem Twitch-Login empfängt die Companion-App Follows, Abos, Geschenkabos, Cheers, Raids und Zieländerungen über Twitch EventSub und gibt sie an die Overlays weiter. Die Sprachausgabe nutzt die Sprachausgabe des Betriebssystems (Windows-Stimmen, `say` unter macOS, `espeak-ng` unter Linux).
 
 Alle Daten bleiben in den Ordnern deines Benutzerkontos. Unter Windows liegt alles, was dir gehört und mit deinem Profil mitwandern darf, in `%APPDATA%\StreamXtras`, alles an diesen Rechner Gebundene in `%LOCALAPPDATA%\StreamXtras`. Unter macOS (`~/Library/Application Support/StreamXtras`) und Linux (`~/.config/streamxtras`) liegt alles in einem Ordner.
 
@@ -285,30 +285,30 @@ Alle Daten bleiben in den Ordnern deines Benutzerkontos. Unter Windows liegt all
 | `update-check.json` | Zeitpunkt und Ergebnis der letzten Update-Prüfung | `%LOCALAPPDATA%` |
 
 ### Datenschutz
-StreamXtras hat keine Telemetrie und keinen eigenen Server. Einstellungsseite und Overlays sprechen nur mit der Begleit-Anwendung auf deinem Rechner. Diese Netzwerkzugriffe gibt es:
+StreamXtras hat keine Telemetrie und keinen eigenen Server. Außer mit der Companion-App auf deinem Rechner verbinden sich Einstellungsseite und Overlays nur mit den Diensten in dieser Tabelle; die Companion-App selbst nur mit Twitch und GitHub. Diese Netzwerkzugriffe gibt es:
 
 | Zugriff | Wann | Gesendet | Abgerufen |
 |---|---|---|---|
 | Twitch-Chat (`irc-ws.chat.twitch.tv`) | Chatbox, Top-Emotes, Diagnose | Der Kanalname, anonym | Chatnachrichten des Kanals |
-| APIs von 7TV, BetterTTV, FrankerFaceZ | Chatbox und Top-Emotes, je Anbieter abschaltbar | Die Twitch-ID des Kanals | Emote-Listen |
-| Emote- und Badge-Bilder (Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino) | Sobald ein Bild angezeigt wird | Die Bildadresse, ohne Referrer | Das Bild |
+| APIs von 7TV, BetterTTV, FrankerFaceZ | Chatbox und Top-Emotes (je Anbieter abschaltbar), Diagnose (globale Emotes) | Die Twitch-ID des Kanals | Emote-Listen |
+| Emote-, Badge- und Profilbilder (Twitch, 7TV, BetterTTV, FrankerFaceZ, Chatterino) | Sobald ein Bild angezeigt wird | Die Bildadresse, ohne Referrer | Das Bild |
 | Listen der Drittanbieter-Badges (BetterTTV, FrankerFaceZ, Chatterino, 7TV) | Nur wenn eingeschaltet, standardmäßig aus | 7TV: die Twitch-ID jedes Chatters | Badge-Listen |
-| Twitch-Login und -API (`id.twitch.tv`, `api.twitch.tv`, `eventsub.wss.twitch.tv`) | Nur mit Anmeldung | Dein Login-Token, deine Kanal-ID und die IDs der angezeigten Nutzer | Badges, Profilbilder, Cheermotes, Follower- und Abo-Zahlen, Ziele und Live-Ereignisse |
+| Twitch-Login und -API (`id.twitch.tv`, `api.twitch.tv`, `eventsub.wss.twitch.tv`) | Nur mit Anmeldung | Dein Login-Token, deine Kanal-ID, die IDs der angezeigten Nutzer und in der Testzeile eingetragene Twitch-Namen | Badges, Profilbilder, Cheermotes, Follower- und Abo-Zahlen, Ziele und Live-Ereignisse |
 | GitHub-Releases (`api.github.com`) | Höchstens einmal am Tag beim Öffnen der Einstellungsseite | Eine Anfrage ohne persönliche Daten | Die neueste Versionsnummer und ihr Link |
 
-Das Twitch-Token verlässt die Begleit-Anwendung nur in Richtung Twitch. Ohne Twitch-Login bleiben nur der anonyme Chat, die Emote-Anbieter und die Update-Prüfung.
+Das Twitch-Token verlässt die Companion-App nur in Richtung Twitch. Ohne Twitch-Login bleiben nur der anonyme Chat, die Emote-Anbieter, die Emote- und Badge-Bilder, die Drittanbieter-Badges, wenn eingeschaltet, und die Update-Prüfung.
 
 <!-- web:skip -->
 
 ### Bauen
-Voraussetzung sind [Node.js](https://nodejs.org/) (LTS) für die Overlays und [Rust](https://www.rust-lang.org/) (stable) für die Begleit-Anwendung. Einzige Node-Abhängigkeit ist der TypeScript-Compiler.
+Voraussetzung sind [Node.js](https://nodejs.org/) (LTS) für die Overlays und [Rust](https://www.rust-lang.org/) (stable) für die Companion-App. Die einzigen Node-Abhängigkeiten sind Entwicklungswerkzeuge: der TypeScript-Compiler und Biome.
 
 ```
 npm install
 npm run watch
 ```
 
-`npm run watch` übersetzt `src/` bei jeder Änderung nach `web/scripts/`. In einem zweiten Terminal die Begleit-Anwendung starten, die in Debug-Builds `web/` aus dem Repo ausliefert:
+`npm run watch` übersetzt `src/` bei jeder Änderung nach `web/scripts/`. In einem zweiten Terminal die Companion-App starten, die in Debug-Builds `web/` aus dem Repo ausliefert:
 
 ```
 cd companion
@@ -317,7 +317,7 @@ cargo run
 
 In Windows PowerShell mit restriktiver Ausführungsrichtlinie `npm.cmd` statt `npm` verwenden.
 
-Tests: `npm test` für die Overlays, `cargo test` in `companion/` für die Begleit-Anwendung. `npm run check` prüft Formatierung und Lint der TypeScript-, CSS- und HTML-Dateien mit Biome, `npm run format` korrigiert sie. Die Diagnoseseite (`/diagnostics/`) prüft die Emote-APIs und die anonyme Verbindung zum Twitch-Chat. Die mitgelieferten Sounds erzeugt `tools/generate-sounds.js`, die mitgelieferten Bilder sind einfache SVG-Dateien in `web/assets/images`.
+Tests: `npm test` für die Overlays, `cargo test` in `companion/` für die Companion-App. `npm run check` prüft Formatierung und Lint der TypeScript-, CSS- und HTML-Dateien mit Biome, `npm run format` korrigiert sie. Die Diagnoseseite (`/diagnostics/`) prüft die Emote-APIs und die anonyme Verbindung zum Twitch-Chat. Die mitgelieferten Sounds erzeugt `tools/generate-sounds.js`, die mitgelieferten Bilder sind einfache SVG-Dateien in `web/assets/images`.
 
 Die Icons in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) entstehen aus `icon.svg` mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), das Node.js und Edge oder Chrome braucht: `node render-icons.mjs assets/icons`. Companion, Setup, Linux- und macOS-Pakete, das Favicon der Webseiten und die Release-Ankündigung nehmen ihr Icon von dort.
 
