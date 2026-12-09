@@ -11,6 +11,9 @@ language.name = Magyar
 
 tray.open = Beállítások megnyitása
 tray.quit = Kilépés
+start.failed = A StreamXtras nem tudott elindulni.
+start.config_invalid = A(z) {file} beállításfájl hibát tartalmaz: {error}. Javítsd a hibát, vagy nevezd át a fájlt, hogy az alapértelmezett beállításokkal induljon.
+start.port_unavailable = A(z) {port} port nem érhető el: {error}. Zárd be a portot használó programot, vagy adj meg másik „port” értéket a config.json fájlban, és frissítsd a böngészőforrásokat az OBS-ben.
 
 page.title = StreamXtras – Beállítások
 page.version = Verzió: {version}

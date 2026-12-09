@@ -11,6 +11,9 @@ language.name = Eesti
 
 tray.open = Ava seaded
 tray.quit = Välju
+start.failed = StreamXtrasi ei õnnestunud käivitada.
+start.config_invalid = Seadete fail {file} sisaldab viga: {error}. Paranda viga või nimeta fail ümber, et käivitada vaikeseadetega.
+start.port_unavailable = Port {port} pole saadaval: {error}. Sulge programm, mis seda porti kasutab, või sisesta config.json-is muu „port“ ja uuenda OBS-i brauseriallikaid.
 
 page.title = StreamXtras – Seaded
 page.version = Versioon {version}

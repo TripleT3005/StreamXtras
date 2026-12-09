@@ -12,6 +12,9 @@ language.fallback = de
 
 tray.open = Eischtellonga aufmache
 tray.quit = Feierobend
+start.failed = StreamXtras hot net starta kenna.
+start.config_invalid = En dr Eischtellongsdatei {file} isch a Fehler: {error}. Mach dr Fehler weg oder benenn d' Datei om, no startet StreamXtras mit de Standardeischtellonga.
+start.port_unavailable = Dr Port {port} isch net frei: {error}. Mach des Programm zua, des den Port nemmt, oder trag en dr config.json en andra „port“ ei ond pass d' Browserquella en OBS a.
 
 page.title = StreamXtras – Eischtellonga
 page.version = Version {version}

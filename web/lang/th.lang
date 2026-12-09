@@ -11,6 +11,9 @@ language.name = ไทย
 
 tray.open = เปิดการตั้งค่า
 tray.quit = ออก
+start.failed = ไม่สามารถเริ่ม StreamXtras ได้
+start.config_invalid = ไฟล์การตั้งค่า {file} มีข้อผิดพลาด: {error} แก้ไขข้อผิดพลาด หรือเปลี่ยนชื่อไฟล์เพื่อเริ่มด้วยการตั้งค่าเริ่มต้น
+start.port_unavailable = พอร์ต {port} ใช้งานไม่ได้: {error} ปิดโปรแกรมที่ใช้พอร์ตนี้ หรือกำหนด "port" อื่นใน config.json แล้วอัปเดตแหล่งเบราว์เซอร์ใน OBS
 
 page.title = StreamXtras – การตั้งค่า
 page.version = เวอร์ชัน {version}

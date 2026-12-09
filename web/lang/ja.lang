@@ -11,6 +11,9 @@ language.name = 日本語
 
 tray.open = 設定を開く
 tray.quit = 終了
+start.failed = StreamXtras を起動できませんでした。
+start.config_invalid = 設定ファイル {file} にエラーがあります: {error}。エラーを修正するか、ファイル名を変更して既定の設定で起動してください。
+start.port_unavailable = ポート {port} は使用できません: {error}。このポートを使っているプログラムを終了するか、config.json で別の「port」を指定し、OBS のブラウザソースを更新してください。
 
 page.title = StreamXtras – 設定
 page.version = バージョン {version}

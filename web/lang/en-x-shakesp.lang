@@ -11,6 +11,9 @@ language.name = Shakespearean English
 
 tray.open = Open thy settings
 tray.quit = Exeunt
+start.failed = StreamXtras could not begin.
+start.config_invalid = The settings scroll {file} doth hold an error: {error}. Mend the error, or rename the scroll to begin with the settings of old.
+start.port_unavailable = Port {port} is not free: {error}. Close the program that useth this port, or write another "port" in config.json and amend the browser sources in OBS.
 
 page.title = StreamXtras – Thy Settings
 page.version = Edition {version}

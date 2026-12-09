@@ -11,6 +11,9 @@ language.name = Tiếng Việt
 
 tray.open = Mở cài đặt
 tray.quit = Thoát
+start.failed = Không thể khởi động StreamXtras.
+start.config_invalid = Tệp cài đặt {file} có lỗi: {error}. Hãy sửa lỗi hoặc đổi tên tệp để khởi động với cài đặt mặc định.
+start.port_unavailable = Cổng {port} không khả dụng: {error}. Hãy đóng chương trình đang dùng cổng này, hoặc nhập "port" khác trong config.json và cập nhật nguồn trình duyệt trong OBS.
 
 page.title = StreamXtras – Cài đặt
 page.version = Phiên bản {version}

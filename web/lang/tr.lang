@@ -11,6 +11,9 @@ language.name = Türkçe
 
 tray.open = Ayarları aç
 tray.quit = Çık
+start.failed = StreamXtras başlatılamadı.
+start.config_invalid = Ayar dosyası {file} bir hata içeriyor: {error}. Hatayı düzelt ya da varsayılan ayarlarla başlatmak için dosyanın adını değiştir.
+start.port_unavailable = Port {port} kullanılamıyor: {error}. Bu portu kullanan programı kapat ya da config.json içinde başka bir "port" gir ve OBS'deki tarayıcı kaynaklarını güncelle.
 
 page.title = StreamXtras – Ayarlar
 page.version = Sürüm {version}

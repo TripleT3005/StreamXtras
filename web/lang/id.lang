@@ -11,6 +11,9 @@ language.name = Bahasa Indonesia
 
 tray.open = Buka pengaturan
 tray.quit = Keluar
+start.failed = StreamXtras tidak dapat dimulai.
+start.config_invalid = File pengaturan {file} berisi kesalahan: {error}. Perbaiki kesalahannya, atau ganti nama file untuk memulai dengan pengaturan bawaan.
+start.port_unavailable = Port {port} tidak tersedia: {error}. Tutup program yang memakai port ini, atau isi "port" lain di config.json dan perbarui sumber browser di OBS.
 
 page.title = StreamXtras – Pengaturan
 page.version = Versi {version}

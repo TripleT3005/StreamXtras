@@ -12,6 +12,9 @@ language.fallback = de
 
 tray.open = Einstellungen uffmachen
 tray.quit = Feierabend
+start.failed = StreamXtras konnte nich starten.
+start.config_invalid = In der Einstellungsdatei {file} is een Fehler: {error}. Mach den Fehler weg oder benenn die Datei um, denn startet StreamXtras mit de Standardeinstellungen.
+start.port_unavailable = Port {port} is nich frei: {error}. Mach det Programm zu, det den Port benutzt, oder trag inne config.json een andern „port“ ein und pass de Browserquellen in OBS an.
 
 page.title = StreamXtras – Einstellungen
 page.version = Version {version}

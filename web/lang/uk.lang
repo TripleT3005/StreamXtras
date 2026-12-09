@@ -11,6 +11,9 @@ language.name = Українська
 
 tray.open = Відкрити налаштування
 tray.quit = Вийти
+start.failed = Не вдалося запустити StreamXtras.
+start.config_invalid = Файл налаштувань {file} містить помилку: {error}. Виправ помилку або перейменуй файл, щоб запустити програму з типовими налаштуваннями.
+start.port_unavailable = Порт {port} недоступний: {error}. Закрий програму, яка використовує цей порт, або вкажи інший «port» у config.json і онови джерела браузера в OBS.
 
 page.title = StreamXtras – Налаштування
 page.version = Версія {version}

@@ -12,6 +12,9 @@ language.fallback = de
 
 tray.open = Einsichtnahme in die Einstellungen beantragen
 tray.quit = Dienstschluss
+start.failed = Die Inbetriebnahme von StreamXtras ist gescheitert.
+start.config_invalid = Die Einstellungsakte {file} weist einen Formfehler auf: {error}. Der Mangel ist zu beheben oder die Akte umzubenennen; in letzterem Fall erfolgt die Inbetriebnahme mit den Standardeinstellungen.
+start.port_unavailable = Port {port} steht nicht zur Verfügung: {error}. Das den Port belegende Programm ist zu beenden oder in der config.json ein anderer „port“ einzutragen; die Browserquellen in OBS sind entsprechend anzupassen.
 
 page.title = StreamXtras – Verwaltungsvorschriften
 page.version = Fassung {version}

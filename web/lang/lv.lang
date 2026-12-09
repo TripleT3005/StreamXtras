@@ -11,6 +11,9 @@ language.name = Latviešu
 
 tray.open = Atvērt iestatījumus
 tray.quit = Iziet
+start.failed = StreamXtras neizdevās palaist.
+start.config_invalid = Iestatījumu failā {file} ir kļūda: {error}. Izlabo kļūdu vai pārdēvē failu, lai palaistu ar noklusējuma iestatījumiem.
+start.port_unavailable = Ports {port} nav pieejams: {error}. Aizver programmu, kas izmanto šo portu, vai ievadi citu “port” failā config.json un atjaunini pārlūka avotus OBS.
 
 page.title = StreamXtras – Iestatījumi
 page.version = Versija {version}

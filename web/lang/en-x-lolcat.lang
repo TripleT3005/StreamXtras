@@ -11,6 +11,9 @@ language.name = LOLcat
 
 tray.open = OPEN TEH SETTINGZ
 tray.quit = I GO NAP NAO
+start.failed = STREAMXTRAS NO CAN START.
+start.config_invalid = TEH SETTINGZ FILE {file} HAZ A OOPS: {error}. FIX TEH OOPS OR GIV TEH FILE NEW NAEM AN I START WIF DEFAULT SETTINGZ.
+start.port_unavailable = PORT {port} NO FREE: {error}. CLOSE TEH PROGRAM DAT USEZ IT, OR PUT OTHER "port" IN config.json AN FIX TEH BROWZR SOURCEZ IN OBS.
 
 page.title = StreamXtras – SETTINGZ
 page.version = VURZHUN {version}

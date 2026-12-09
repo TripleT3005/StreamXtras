@@ -11,6 +11,9 @@ language.name = Slovenčina
 
 tray.open = Otvoriť nastavenia
 tray.quit = Ukončiť
+start.failed = StreamXtras sa nepodarilo spustiť.
+start.config_invalid = Súbor nastavení {file} obsahuje chybu: {error}. Oprav chybu alebo súbor premenuj, aby sa StreamXtras spustil s predvoleným nastavením.
+start.port_unavailable = Port {port} nie je k dispozícii: {error}. Zatvor program, ktorý tento port používa, alebo zadaj v config.json iný „port“ a uprav zdroje prehliadača v OBS.
 
 page.title = StreamXtras – Nastavenia
 page.version = Verzia {version}

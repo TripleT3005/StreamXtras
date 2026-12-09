@@ -59,19 +59,24 @@ pub fn config_path(directory: &Path) -> PathBuf {
     directory.join(CONFIG_FILE)
 }
 
-pub fn load_or_create(directory: &Path) -> Result<(Config, bool), ConfigError> {
+pub fn load(directory: &Path) -> Result<Option<Config>, ConfigError> {
     let path = config_path(directory);
     match fs::read_to_string(&path) {
         Ok(content) => serde_json::from_str(content.trim_start_matches('\u{feff}'))
-            .map(|config| (config, false))
+            .map(Some)
             .map_err(|error| ConfigError::Invalid(path, error)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            let config = Config::default();
-            save(directory, &config)?;
-            Ok((config, true))
-        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(ConfigError::Io(path, error)),
     }
+}
+
+pub fn load_or_create(directory: &Path) -> Result<(Config, bool), ConfigError> {
+    if let Some(config) = load(directory)? {
+        return Ok((config, false));
+    }
+    let config = Config::default();
+    save(directory, &config)?;
+    Ok((config, true))
 }
 
 pub fn save(directory: &Path, config: &Config) -> Result<(), ConfigError> {

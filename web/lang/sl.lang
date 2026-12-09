@@ -11,6 +11,9 @@ language.name = Slovenščina
 
 tray.open = Odpri nastavitve
 tray.quit = Končaj
+start.failed = StreamXtras se ni mogel zagnati.
+start.config_invalid = Datoteka z nastavitvami {file} vsebuje napako: {error}. Popravi napako ali preimenuj datoteko, da se zažene s privzetimi nastavitvami.
+start.port_unavailable = Vrata {port} niso na voljo: {error}. Zapri program, ki uporablja ta vrata, ali vnesi drug »port« v config.json in posodobi brskalniške vire v OBS.
 
 page.title = StreamXtras – Nastavitve
 page.version = Različica {version}

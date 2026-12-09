@@ -12,6 +12,9 @@ language.fallback = de
 
 tray.open = Eistellunga aufmacha
 tray.quit = Feierabend
+start.failed = StreamXtras hod ned startn kenna.
+start.config_invalid = In da Eistellungsdatei {file} is a Fehla: {error}. Bessa an Fehla aus oda benenn de Datei um, dann startet StreamXtras mit de Standardeistellunga.
+start.port_unavailable = Da Port {port} is ned frei: {error}. Moch des Programm zua, des an Port nimmt, oda trog in da config.json an andan „port“ ei und pass de Browserquelln in OBS o.
 
 page.title = StreamXtras – Eistellunga
 page.version = Version {version}

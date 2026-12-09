@@ -11,6 +11,9 @@ language.name = Lietuvių
 
 tray.open = Atverti nustatymus
 tray.quit = Išeiti
+start.failed = StreamXtras nepavyko paleisti.
+start.config_invalid = Nustatymų faile {file} yra klaida: {error}. Ištaisyk klaidą arba pervadink failą, kad programa pasileistų su numatytaisiais nustatymais.
+start.port_unavailable = Prievadas {port} nepasiekiamas: {error}. Uždaryk programą, kuri naudoja šį prievadą, arba config.json faile įrašyk kitą „port“ ir atnaujink naršyklės šaltinius OBS.
 
 page.title = StreamXtras – Nustatymai
 page.version = Versija {version}

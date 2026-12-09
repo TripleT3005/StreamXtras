@@ -12,6 +12,9 @@ language.fallback = de
 
 tray.open = Einstellungn uffmachn
 tray.quit = Feierahmd
+start.failed = StreamXtras gonnde nich schdardn.
+start.config_invalid = In dr Einstellungsdadei {file} is ä Fehlor: {error}. Mach dn Fehlor weg odor benenn de Dadei um, dann schdarded StreamXtras mid dn Schdandardeinstellungn.
+start.port_unavailable = Dr Port {port} is nich frei: {error}. Mach das Brogramm zu, das dn Port nimmd, odor drach in dr config.json ä andorn „port“ ein und bass de Browserquelln in OBS an.
 
 page.title = StreamXtras – Einstellungn
 page.version = Version {version}

@@ -12,6 +12,9 @@ language.direction = rtl
 
 tray.open = פתיחת ההגדרות
 tray.quit = יציאה
+start.failed = לא ניתן היה להפעיל את StreamXtras.
+start.config_invalid = קובץ ההגדרות {file} מכיל שגיאה: {error}. יש לתקן את השגיאה או לשנות את שם הקובץ כדי להפעיל עם הגדרות ברירת המחדל.
+start.port_unavailable = הפורט {port} אינו זמין: {error}. יש לסגור את התוכנה שמשתמשת בפורט הזה, או להזין "port" אחר ב-config.json ולעדכן את מקורות הדפדפן ב-OBS.
 
 page.title = StreamXtras – הגדרות
 page.version = גרסה {version}
