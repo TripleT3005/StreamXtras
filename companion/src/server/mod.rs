@@ -17,6 +17,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use percent_encoding::percent_decode_str;
+use tungstenite::handshake::derive_accept_key;
 
 use crate::alert_control::AlertControl;
 use crate::config::Config;
@@ -63,6 +64,7 @@ pub struct AppState {
 enum Outcome {
     Reply(Response),
     EventStream,
+    WebSocket { accept_key: String },
 }
 
 // Server
@@ -94,6 +96,7 @@ fn handle_connection(stream: &TcpStream, state: &AppState) {
             let _ = http::write_response(stream, &response);
         }
         Outcome::EventStream => events::stream_events(stream, state),
+        Outcome::WebSocket { accept_key } => events::stream_websocket(stream, state, &accept_key),
     }
 }
 
@@ -158,7 +161,7 @@ fn route(request: &Request, state: &AppState) -> Outcome {
             200,
             &serde_json::json!({ "name": APP_NAME, "version": VERSION }),
         ),
-        (Method::Get, "/api/events", _) => return Outcome::EventStream,
+        (Method::Get, "/api/events", _) => return event_outcome(request, state.port),
         (Method::Get, "/api/twitch", _) => twitch::twitch_status(&state.twitch.status()),
         (Method::Put, "/api/twitch/login", _) => twitch::twitch_status(&state.twitch.login()),
         (Method::Put, "/api/twitch/logout", _) => twitch::twitch_status(&state.twitch.logout()),
@@ -193,6 +196,29 @@ fn route(request: &Request, state: &AppState) -> Outcome {
         _ => Response::text(405, "Method not allowed"),
     };
     Outcome::Reply(response)
+}
+
+// Browsers open at most six HTTP/1.1 connections per host, and every event stream keeps one;
+// WebSockets do not count against that limit. Event streams remain for overlay pages that were
+// loaded from an earlier version.
+fn event_outcome(request: &Request, port: u16) -> Outcome {
+    let is_upgrade = request
+        .header("upgrade")
+        .is_some_and(|value| value.eq_ignore_ascii_case("websocket"));
+    if !is_upgrade {
+        return Outcome::EventStream;
+    }
+    // Unlike event streams, WebSockets are not limited by CORS, so any website could read the
+    // events without this check.
+    if !is_local_origin(request.header("origin"), port, "http://") {
+        return Outcome::Reply(Response::text(403, "Forbidden"));
+    }
+    match request.header("sec-websocket-key") {
+        Some(key) if request.header("sec-websocket-version") == Some("13") => Outcome::WebSocket {
+            accept_key: derive_accept_key(key.as_bytes()),
+        },
+        _ => Outcome::Reply(Response::text(400, "Bad request")),
+    }
 }
 
 fn is_local_origin(value: Option<&str>, port: u16, scheme: &str) -> bool {

@@ -1,33 +1,35 @@
+import { isRecord } from "./json.ts";
+
 // Types
 export type CompanionEventListener = (data: unknown) => void;
 export type ReconnectListener = () => void;
 
 // Constants
-const eventsUrl = "/api/events";
+const eventsPath = "/api/events";
+const reconnectDelayMs = 2000;
 
 // State
-let source: EventSource | null = null;
+let isConnecting = false;
 let isInterrupted = false;
 const listeners = new Map<string, Set<CompanionEventListener>>();
 const reconnectListeners = new Set<ReconnectListener>();
 
 // Subscription
 export function subscribeToCompanionEvent(eventName: string, listener: CompanionEventListener): () => void {
-  const eventSource = getSource();
+  connectOnce();
   let eventListeners = listeners.get(eventName);
   if (eventListeners === undefined) {
-    const created = new Set<CompanionEventListener>();
-    listeners.set(eventName, created);
-    eventSource.addEventListener(eventName, (event: MessageEvent<string>) => dispatch(created, event.data));
-    eventListeners = created;
+    eventListeners = new Set<CompanionEventListener>();
+    listeners.set(eventName, eventListeners);
   }
-  eventListeners.add(listener);
-  return () => eventListeners.delete(listener);
+  const subscribed = eventListeners;
+  subscribed.add(listener);
+  return () => subscribed.delete(listener);
 }
 
 // Events sent while the connection was down are lost, e.g. while the companion app restarts.
 export function onCompanionReconnect(listener: ReconnectListener): () => void {
-  getSource();
+  connectOnce();
   reconnectListeners.add(listener);
   return () => reconnectListeners.delete(listener);
 }
@@ -62,32 +64,44 @@ export function subscribeToCompanionState<T>(
   };
 }
 
-function getSource(): EventSource {
-  if (source === null) {
-    source = new EventSource(eventsUrl);
-    source.addEventListener("error", () => {
-      isInterrupted = true;
-    });
-    source.addEventListener("open", () => {
-      if (isInterrupted) {
-        isInterrupted = false;
-        for (const listener of reconnectListeners) {
-          listener();
-        }
-      }
-    });
+// Connection
+// A WebSocket instead of an EventSource: browsers allow only six HTTP/1.1 connections per host, and
+// every open event stream keeps one, so a seventh overlay in OBS would not even load.
+function connectOnce(): void {
+  if (!isConnecting) {
+    isConnecting = true;
+    connect();
   }
-  return source;
 }
 
-function dispatch(eventListeners: ReadonlySet<CompanionEventListener>, raw: string): void {
-  let data: unknown;
+function connect(): void {
+  const socket = new WebSocket(`ws://${location.host}${eventsPath}`);
+  socket.addEventListener("open", () => {
+    if (isInterrupted) {
+      isInterrupted = false;
+      for (const listener of reconnectListeners) {
+        listener();
+      }
+    }
+  });
+  socket.addEventListener("message", (event: MessageEvent<unknown>) => dispatch(event.data));
+  socket.addEventListener("close", () => {
+    isInterrupted = true;
+    setTimeout(connect, reconnectDelayMs);
+  });
+}
+
+function dispatch(raw: unknown): void {
+  let message: unknown;
   try {
-    data = JSON.parse(raw);
+    message = typeof raw === "string" ? JSON.parse(raw) : null;
   } catch {
     return;
   }
-  for (const listener of eventListeners) {
-    listener(data);
+  if (!isRecord(message) || typeof message["event"] !== "string") {
+    return;
+  }
+  for (const listener of listeners.get(message["event"]) ?? []) {
+    listener(message["data"]);
   }
 }
