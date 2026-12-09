@@ -21,6 +21,9 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - With the position "Top", a full chat box shows the newest messages instead of the oldest.
 - After logging in to Twitch again, for example when an update needs a new permission, alerts and goals are subscribed again right away instead of only after a restart.
 - Error messages of the companion app on the settings page (Twitch login, replaying an alert, unsupported uploads) appear in the chosen language.
+- Failed requests on the settings page, for example a failed upload, are reported in the chosen language instead of with an English HTTP status.
+- The Twitch account on the settings page also shows the current login after the companion app restarts, instead of an outdated device code.
+- If the browser cannot be opened on the first start, for example on Linux without xdg-utils, the companion app keeps running instead of quitting.
 
 #### Security
 - Updated *serde_json* in the companion app to 1.0.157, which fixes a crash on specially crafted JSON (RUSTSEC-2026-0650), such as a request to its local interface.
@@ -40,6 +43,9 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Bei der Position „Oben“ zeigt eine volle Chatbox die neuesten Nachrichten statt der ältesten.
 - Nach einer erneuten Twitch-Anmeldung, etwa wenn ein Update eine neue Berechtigung braucht, werden Alerts und Ziele sofort neu abonniert statt erst nach einem Neustart.
 - Fehlermeldungen der Companion-App auf der Einstellungsseite (Twitch-Login, Alert wiederholen, nicht unterstützte Uploads) erscheinen in der gewählten Sprache.
+- Fehlgeschlagene Anfragen auf der Einstellungsseite, z. B. ein gescheiterter Upload, werden in der gewählten Sprache gemeldet statt mit einem englischen HTTP-Status.
+- Auch das Twitch-Konto auf der Einstellungsseite zeigt nach einem Neustart der Companion-App den aktuellen Anmeldestand statt eines veralteten Gerätecodes.
+- Lässt sich beim ersten Start der Browser nicht öffnen, z. B. unter Linux ohne xdg-utils, läuft die Companion-App weiter, statt sich zu beenden.
 
 #### Sicherheit
 - *serde_json* in der Companion-App auf 1.0.157 aktualisiert, das einen Absturz bei präpariertem JSON behebt (RUSTSEC-2026-0650), etwa bei einer Anfrage an ihre lokale Schnittstelle.
