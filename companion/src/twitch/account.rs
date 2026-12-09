@@ -825,38 +825,6 @@ mod tests {
     }
 
     #[test]
-    fn credentials_do_not_validate_on_the_calling_thread() {
-        let fixture = fixture("credentials", &[]);
-        save_token(
-            &fixture.directory.join(TOKEN_FILE),
-            &stored_token(clock::unix_seconds() + 10_000),
-        )
-        .unwrap();
-        let account = account(&fixture, Some("client"));
-        assert_eq!(
-            account
-                .credentials()
-                .map(|credentials| credentials.access_token),
-            Some("old".to_owned())
-        );
-        assert!(fixture.http.requests.lock().unwrap().is_empty());
-    }
-
-    #[test]
-    fn validates_tokens_during_maintenance() {
-        let fixture = fixture("validate", &[(200, VALID)]);
-        save_token(
-            &fixture.directory.join(TOKEN_FILE),
-            &stored_token(clock::unix_seconds() + 10_000),
-        )
-        .unwrap();
-        let account = account(&fixture, Some("client"));
-        account.maintain();
-        assert!(fixture.http.requests.lock().unwrap()[0].contains("oauth2/validate"));
-        assert!(account.lock().last_validated > 0);
-    }
-
-    #[test]
     fn counts_new_logins_but_not_refreshed_tokens() {
         let fixture = fixture(
             "generation",
@@ -886,6 +854,38 @@ mod tests {
             (logged_in.user_id.as_str(), logged_in.login_generation),
             ("42", before + 1)
         );
+    }
+
+    #[test]
+    fn credentials_do_not_validate_on_the_calling_thread() {
+        let fixture = fixture("credentials", &[]);
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 10_000),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+        assert_eq!(
+            account
+                .credentials()
+                .map(|credentials| credentials.access_token),
+            Some("old".to_owned())
+        );
+        assert!(fixture.http.requests.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn validates_tokens_during_maintenance() {
+        let fixture = fixture("validate", &[(200, VALID)]);
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 10_000),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+        account.maintain();
+        assert!(fixture.http.requests.lock().unwrap()[0].contains("oauth2/validate"));
+        assert!(account.lock().last_validated > 0);
     }
 
     #[test]
