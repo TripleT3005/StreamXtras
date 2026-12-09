@@ -37,10 +37,6 @@ body {
   text-shadow: var(--text-shadow);
 }
 
-[data-alignment="top"] body {
-  justify-content: flex-start;
-}
-
 /* Messages */
 #messages {
   display: flex;
@@ -49,6 +45,11 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The free space goes below the list until it is full; then it overflows at the top, so the newest messages stay visible. */
+[data-alignment="top"] #messages {
+  margin-bottom: auto;
 }
 
 .message {
