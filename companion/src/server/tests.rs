@@ -597,6 +597,7 @@ fn rejects_foreign_origins_on_every_write_route() {
         ("PUT", "/api/alerts/test"),
         ("PUT", "/api/alerts/control"),
         ("PUT", "/api/language"),
+        ("PUT", "/api/update"),
         ("PUT", "/api/tts"),
         ("PUT", "/api/media?name=x.png"),
         ("PUT", "/api/overlays/chatbox/settings"),
@@ -703,4 +704,43 @@ fn settings_page_uses_the_same_upload_limit() {
         .map(|factor| factor.trim().replace('_', "").parse::<usize>().unwrap())
         .product::<usize>();
     assert_eq!(limit, http::MAX_UPLOAD_BYTES);
+}
+
+#[test]
+fn turns_the_update_check_off_from_the_settings_page_only() {
+    let mut test = test_state("update-check");
+    let http = Arc::new(FakeHttp::with(&[(200, "[]")]));
+    test.state.update = Arc::new(UpdateChecker::new(http.clone(), &test.root, "0.0.0"));
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let switch = |origin: &str, body: &str| {
+        reply(
+            &put("/api/update", origin, "application/json", body),
+            &test.state,
+        )
+    };
+    assert_eq!(
+        switch("https://evil.example", r#"{"checkForUpdates":false}"#).status,
+        403
+    );
+    assert_eq!(switch(&origin, r#"{"checkForUpdates":"no"}"#).status, 400);
+
+    let turned_off = switch(&origin, r#"{"checkForUpdates":false}"#);
+    assert_eq!(turned_off.status, 200);
+    let status: serde_json::Value = serde_json::from_slice(&turned_off.body).unwrap();
+    assert_eq!(
+        (&status["enabled"], &status["available"]),
+        (&false.into(), &false.into())
+    );
+    assert!(!lock(&test.state.config).check_for_updates);
+    let (stored, _) = config::load_or_create(&test.state.config_dir).unwrap();
+    assert!(!stored.check_for_updates);
+    let status: serde_json::Value =
+        serde_json::from_slice(&reply(&get("/api/update"), &test.state).body).unwrap();
+    assert_eq!(status["enabled"], false);
+    assert!(http.requests.lock().unwrap().is_empty());
+
+    let turned_on = switch(&origin, r#"{"checkForUpdates":true}"#);
+    let status: serde_json::Value = serde_json::from_slice(&turned_on.body).unwrap();
+    assert_eq!(status["enabled"], true);
+    assert_eq!(http.requests.lock().unwrap().len(), 1);
 }

@@ -49,6 +49,13 @@
 
   <footer>
     <a id="diagnostics-link" href="../diagnostics/" data-text="page.diagnostics">Diagnostics</a>
+    <div id="update-check-field" class="update-check" hidden>
+      <label>
+        <input type="checkbox" id="update-check" aria-describedby="update-check-hint">
+        <span data-text="page.update_check">Check for updates</span>
+      </label>
+      <span id="update-check-hint" class="hint" data-text="page.update_check.hint">Asks GitHub at most once a day whether a newer version exists. Nothing is downloaded.</span>
+    </div>
   </footer>
 </body>
 </html>

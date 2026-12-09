@@ -178,7 +178,32 @@ section {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: baseline;
   font-size: 0.9rem;
+}
+
+.update-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.update-check[hidden] {
+  display: none;
+}
+
+.update-check label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.update-check .hint {
+  margin: 0;
 }
 
 .editor {
