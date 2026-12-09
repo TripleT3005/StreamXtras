@@ -67,12 +67,16 @@ pub struct Credentials {
     pub client_id: String,
     pub access_token: String,
     pub user_id: String,
+    pub login_generation: u64,
 }
 
 struct Inner {
     status: AuthStatus,
     token: Option<StoredToken>,
     attempt: u64,
+    // Counts completed logins, so a new login of the same account, for example one that
+    // grants more scopes, can be told apart from a refreshed token.
+    login_generation: u64,
     last_validated: u64,
     failed_refresh: Option<FailedRefresh>,
 }
@@ -129,6 +133,7 @@ impl TwitchAccount {
                 status,
                 token,
                 attempt: 0,
+                login_generation: 0,
                 last_validated: 0,
                 failed_refresh: None,
             }),
@@ -222,6 +227,7 @@ impl TwitchAccount {
             client_id: token.client_id.clone(),
             access_token: token.access_token.clone(),
             user_id: token.user_id.clone(),
+            login_generation: inner.login_generation,
         })
     }
 
@@ -314,6 +320,7 @@ impl TwitchAccount {
         } else {
             inner.status = logged_in(&token);
             inner.token = Some(token);
+            inner.login_generation += 1;
             inner.last_validated = clock::unix_seconds();
         }
         drop(inner);
@@ -847,6 +854,38 @@ mod tests {
         account.maintain();
         assert!(fixture.http.requests.lock().unwrap()[0].contains("oauth2/validate"));
         assert!(account.lock().last_validated > 0);
+    }
+
+    #[test]
+    fn counts_new_logins_but_not_refreshed_tokens() {
+        let fixture = fixture(
+            "generation",
+            &[(200, GRANT), (200, DEVICE), (200, GRANT), (200, VALID)],
+        );
+        save_token(
+            &fixture.directory.join(TOKEN_FILE),
+            &stored_token(clock::unix_seconds() + 60),
+        )
+        .unwrap();
+        let account = account(&fixture, Some("client"));
+        let before = account.lock().login_generation;
+
+        let refreshed = account.credentials().unwrap();
+        assert_eq!(
+            (refreshed.access_token.as_str(), refreshed.login_generation),
+            ("at", before)
+        );
+
+        account.login();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while account.lock().login_generation == before && Instant::now() < deadline {
+            thread::sleep(Duration::from_millis(5));
+        }
+        let logged_in = account.credentials().unwrap();
+        assert_eq!(
+            (logged_in.user_id.as_str(), logged_in.login_generation),
+            ("42", before + 1)
+        );
     }
 
     #[test]
