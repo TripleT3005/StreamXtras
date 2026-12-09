@@ -1,17 +1,45 @@
 # Changelog
 
-All notable changes to StreamXtras, grouped by version in the style of [Keep a Changelog](https://keepachangelog.com/). The section of each version is used as its release notes. Changes on `main` that are not released yet are collected under [Unreleased] and move into the section of the next version.
+All notable changes to StreamXtras, grouped by version in the style of [Keep a Changelog](https://keepachangelog.com/). The section of each version is used as its release notes. Changes on `dev` that are not released yet are collected under [Unreleased] and move into the section of the next version.
 
-Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `main`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
+Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet. Änderungen auf `dev`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
 
 ## [Unreleased]
 
 ### English
 
+#### Added
+- If StreamXtras cannot start, a message explains why, for example an error in config.json with line and column or a port used by another program.
+- The update check can be turned off with "Check for updates" at the bottom of the settings page; then no request goes to GitHub.
+
+#### Changed
+- The Twitch login no longer asks for permission to read channel point redemptions, which StreamXtras did not use. Existing logins keep working.
+
+#### Fixed
+- Overlays and the settings page fetch their state again when the connection to the companion app comes back, so a paused alert box no longer stays paused after the companion app restarts.
+- More than six overlays can be open at the same time: a seventh browser source loads again, and the alert box keeps loading its sounds and images.
+- With the position "Top", a full chat box shows the newest messages instead of the oldest.
+- After logging in to Twitch again, for example when an update needs a new permission, alerts and goals are subscribed again right away instead of only after a restart.
+- Error messages of the companion app on the settings page (Twitch login, replaying an alert, unsupported uploads) appear in the chosen language.
+
 #### Security
 - Updated *serde_json* in the companion app to 1.0.157, which fixes a crash on specially crafted JSON (RUSTSEC-2026-0650), such as a request to its local interface.
 
 ### Deutsch
+
+#### Neu
+- Kann StreamXtras nicht starten, erklärt eine Meldung den Grund, z. B. einen Fehler in der config.json mit Zeile und Spalte oder einen von einem anderen Programm belegten Port.
+- Die Update-Prüfung lässt sich unten auf der Einstellungsseite mit „Nach Updates suchen“ abschalten; dann geht keine Anfrage an GitHub.
+
+#### Geändert
+- Der Twitch-Login fragt nicht mehr nach der Berechtigung, Kanalpunkte-Einlösungen zu lesen; StreamXtras hat sie nicht genutzt. Bestehende Logins bleiben gültig.
+
+#### Behoben
+- Overlays und Einstellungsseite holen ihren Zustand neu, sobald die Verbindung zur Companion-App wieder steht. Eine pausierte Alertbox bleibt nach einem Neustart der Companion-App nicht mehr pausiert.
+- Mehr als sechs Overlays können gleichzeitig offen sein: Eine siebte Browserquelle lädt wieder, und die Alertbox lädt weiter ihre Sounds und Bilder.
+- Bei der Position „Oben“ zeigt eine volle Chatbox die neuesten Nachrichten statt der ältesten.
+- Nach einer erneuten Twitch-Anmeldung, etwa wenn ein Update eine neue Berechtigung braucht, werden Alerts und Ziele sofort neu abonniert statt erst nach einem Neustart.
+- Fehlermeldungen der Companion-App auf der Einstellungsseite (Twitch-Login, Alert wiederholen, nicht unterstützte Uploads) erscheinen in der gewählten Sprache.
 
 #### Sicherheit
 - *serde_json* in der Companion-App auf 1.0.157 aktualisiert, das einen Absturz bei präpariertem JSON behebt (RUSTSEC-2026-0650), etwa bei einer Anfrage an ihre lokale Schnittstelle.
