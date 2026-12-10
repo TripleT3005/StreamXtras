@@ -118,7 +118,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     event_loop::init();
     let _tray = tray::create(url.clone(), &translations)?;
     if is_first_start {
-        browser::open(&url)?;
+        // Server and tray already run, and the tray menu opens the settings too.
+        tray::open_settings(&url);
     }
     event_loop::run();
     Ok(())
