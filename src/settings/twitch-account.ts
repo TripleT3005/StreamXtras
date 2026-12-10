@@ -1,11 +1,11 @@
-import { subscribeToCompanionEvent } from "../shared/companion-events.ts";
+import { subscribeToCompanionState } from "../shared/companion-events.ts";
 import { getLocalJson, putJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { button } from "./elements.ts";
 
 // Types
-type TwitchStatus =
+export type TwitchStatus =
   | { readonly state: "notConfigured" }
   | { readonly state: "loggedOut" }
   | { readonly state: "pending"; readonly userCode: string; readonly verificationUri: string; readonly expiresAt: number }
@@ -51,6 +51,10 @@ export function twitchErrorText(code: unknown, detail: unknown): string {
 // Requests
 async function fetchStatus(): Promise<TwitchStatus | null> {
   return parseStatus(await getLocalJson("/api/twitch"));
+}
+
+export function subscribeToTwitchStatus(listener: (status: TwitchStatus) => void): () => void {
+  return subscribeToCompanionState("twitch", parseStatus, () => fetchStatus().catch(() => null), listener);
 }
 
 async function sendCommand(command: "login" | "logout"): Promise<TwitchStatus | null> {
@@ -144,12 +148,7 @@ export function setupTwitchAccount(container: HTMLElement, onLogin: (login: stri
     );
   };
 
-  subscribeToCompanionEvent("twitch", (data) => {
-    const status = parseStatus(data);
-    if (status !== null) {
-      render(status);
-    }
-  });
+  subscribeToTwitchStatus(render);
   fetchStatus().then(render, () => render(null));
 }
 
