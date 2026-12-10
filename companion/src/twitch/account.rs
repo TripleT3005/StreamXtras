@@ -17,7 +17,6 @@ pub const SCOPES: &[&str] = &[
     "bits:read",
     "user:read:chat",
     "channel:read:goals",
-    "channel:read:redemptions",
     "channel:read:subscriptions",
     "moderator:read:followers",
 ];
@@ -503,7 +502,7 @@ mod tests {
     use crate::twitch::auth::tests::FakeHttp;
 
     const DEVICE: &str = r#"{"device_code":"dc","expires_in":1800,"interval":1,"user_code":"ABCD","verification_uri":"https://www.twitch.tv/activate?device-code=ABCD"}"#;
-    const GRANT: &str = r#"{"access_token":"at","refresh_token":"rt","expires_in":14000,"scope":["bits:read","user:read:chat","channel:read:goals","channel:read:redemptions","channel:read:subscriptions","moderator:read:followers"],"token_type":"bearer"}"#;
+    const GRANT: &str = r#"{"access_token":"at","refresh_token":"rt","expires_in":14000,"scope":["bits:read","user:read:chat","channel:read:goals","channel:read:subscriptions","moderator:read:followers"],"token_type":"bearer"}"#;
     const VALID: &str = r#"{"client_id":"client","login":"streamer","scopes":[],"user_id":"42","expires_in":14000}"#;
     const PENDING: &str = r#"{"status":400,"message":"authorization_pending"}"#;
 
@@ -847,6 +846,30 @@ mod tests {
         account.maintain();
         assert!(fixture.http.requests.lock().unwrap()[0].contains("oauth2/validate"));
         assert!(account.lock().last_validated > 0);
+    }
+
+    #[test]
+    fn asks_only_for_the_scopes_in_use() {
+        let fixture = fixture("scopes", &[(200, DEVICE)]);
+        let account = account(&fixture, Some("client"));
+        account.login();
+        let request = fixture.http.requests.lock().unwrap()[0].clone();
+        account.logout();
+        assert!(request.contains(&format!("scopes={}", SCOPES.join(" "))));
+        assert!(!request.contains("redemptions"));
+    }
+
+    #[test]
+    fn keeps_logins_that_granted_a_scope_no_longer_needed() {
+        let mut token = stored_token(clock::unix_seconds() + 10_000);
+        token.scopes.push("channel:read:redemptions".to_owned());
+        assert_eq!(
+            logged_in(&token),
+            AuthStatus::LoggedIn {
+                login: "streamer".to_owned(),
+                missing_scopes: false
+            }
+        );
     }
 
     #[test]
