@@ -11,6 +11,9 @@ language.name = Hrvatski
 
 tray.open = Otvori postavke
 tray.quit = Zatvori
+start.failed = StreamXtras se nije mogao pokrenuti.
+start.config_invalid = Datoteka postavki {file} sadrži pogrešku: {error}. Ispravi pogrešku ili preimenuj datoteku kako bi se pokrenuo sa zadanim postavkama.
+start.port_unavailable = Port {port} nije dostupan: {error}. Zatvori program koji koristi ovaj port ili upiši drugi „port” u config.json i ažuriraj izvore preglednika u OBS-u.
 
 page.title = StreamXtras – Postavke
 page.version = Verzija {version}

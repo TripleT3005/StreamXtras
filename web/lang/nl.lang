@@ -11,6 +11,9 @@ language.name = Nederlands
 
 tray.open = Instellingen openen
 tray.quit = Afsluiten
+start.failed = StreamXtras kon niet starten.
+start.config_invalid = Het instellingenbestand {file} bevat een fout: {error}. Herstel de fout of geef het bestand een andere naam om met de standaardinstellingen te starten.
+start.port_unavailable = Poort {port} is niet beschikbaar: {error}. Sluit het programma dat deze poort gebruikt, of vul een andere "port" in config.json in en werk de browserbronnen in OBS bij.
 
 page.title = StreamXtras – Instellingen
 page.version = Versie {version}

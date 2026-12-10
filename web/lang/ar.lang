@@ -12,6 +12,9 @@ language.direction = rtl
 
 tray.open = فتح الإعدادات
 tray.quit = خروج
+start.failed = تعذّر تشغيل StreamXtras.
+start.config_invalid = يحتوي ملف الإعدادات {file} على خطأ: {error}. صحّح الخطأ أو غيّر اسم الملف للتشغيل بالإعدادات الافتراضية.
+start.port_unavailable = المنفذ {port} غير متاح: {error}. أغلق البرنامج الذي يستخدم هذا المنفذ، أو أدخل قيمة أخرى لـ "port" في config.json وحدّث مصادر المتصفح في OBS.
 
 page.title = StreamXtras – الإعدادات
 page.version = الإصدار {version}

@@ -11,6 +11,9 @@ language.name = Suomi
 
 tray.open = Avaa asetukset
 tray.quit = Lopeta
+start.failed = StreamXtrasin käynnistys epäonnistui.
+start.config_invalid = Asetustiedostossa {file} on virhe: {error}. Korjaa virhe tai nimeä tiedosto uudelleen, niin StreamXtras käynnistyy oletusasetuksilla.
+start.port_unavailable = Portti {port} ei ole käytettävissä: {error}. Sulje porttia käyttävä ohjelma tai anna config.json-tiedostossa toinen "port" ja päivitä OBS:n selainlähteet.
 
 page.title = StreamXtras – Asetukset
 page.version = Versio {version}

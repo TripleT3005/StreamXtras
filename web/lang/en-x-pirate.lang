@@ -11,6 +11,9 @@ language.name = Pirate English
 
 tray.open = Open the ship's log
 tray.quit = Abandon ship
+start.failed = StreamXtras couldn't set sail.
+start.config_invalid = The ship's articles {file} be torn: {error}. Mend the tear, or give the file a new name to sail with the standard articles.
+start.port_unavailable = Port {port} be taken: {error}. Scuttle the program that holds this port, or write another "port" in config.json and set the browser sources in OBS to match.
 
 page.title = StreamXtras – Ship's Log
 page.version = Voyage {version}

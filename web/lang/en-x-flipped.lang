@@ -11,6 +11,9 @@ language.name = ɥsılƃuǝ uʍop-ǝpısdn
 
 tray.open = sƃuıʇʇǝs uǝdo
 tray.quit = ʇınb
+start.failed = ˙ʇɹɐʇs ʇou plnoɔ sɐɹʇxɯɐǝɹʇs
+start.config_invalid = ˙sƃuıʇʇǝs ʇlnɐɟǝp ǝɥʇ ɥʇıʍ ʇɹɐʇs oʇ ǝlıɟ ǝɥʇ ǝɯɐuǝɹ ɹo 'ɹoɹɹǝ ǝɥʇ ʇɔǝɹɹoɔ ˙{error} :ɹoɹɹǝ uɐ suıɐʇuoɔ {file} ǝlıɟ sƃuıʇʇǝs ǝɥʇ
+start.port_unavailable = ˙sqo uı sǝɔɹnos ɹǝsʍoɹq ǝɥʇ ǝʇɐpdn puɐ config.json uı „port„ ɹǝɥʇouɐ ɹǝʇuǝ ɹo 'ʇɹod sıɥʇ sǝsn ʇɐɥʇ ɯɐɹƃoɹd ǝɥʇ ǝsolɔ ˙{error} :ǝlqɐlıɐʌɐ ʇou sı {port} ʇɹod
 
 page.title = sƃuıʇʇǝs – sɐɹʇxɯɐǝɹʇs
 page.version = {version} uoısɹǝʌ

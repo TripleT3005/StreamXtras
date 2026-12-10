@@ -11,6 +11,9 @@ language.name = Română
 
 tray.open = Deschide setările
 tray.quit = Ieșire
+start.failed = StreamXtras nu a putut porni.
+start.config_invalid = Fișierul de setări {file} conține o eroare: {error}. Corectează eroarea sau redenumește fișierul pentru a porni cu setările implicite.
+start.port_unavailable = Portul {port} nu este disponibil: {error}. Închide programul care folosește acest port sau introdu alt „port” în config.json și actualizează sursele de browser din OBS.
 
 page.title = StreamXtras – Setări
 page.version = Versiunea {version}

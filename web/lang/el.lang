@@ -11,6 +11,9 @@ language.name = Ελληνικά
 
 tray.open = Άνοιγμα ρυθμίσεων
 tray.quit = Έξοδος
+start.failed = Το StreamXtras δεν μπόρεσε να ξεκινήσει.
+start.config_invalid = Το αρχείο ρυθμίσεων {file} περιέχει σφάλμα: {error}. Διόρθωσε το σφάλμα ή μετονόμασε το αρχείο για να ξεκινήσει με τις προεπιλεγμένες ρυθμίσεις.
+start.port_unavailable = Η θύρα {port} δεν είναι διαθέσιμη: {error}. Κλείσε το πρόγραμμα που χρησιμοποιεί αυτή τη θύρα ή όρισε άλλη «port» στο config.json και ενημέρωσε τις πηγές προγράμματος περιήγησης στο OBS.
 
 page.title = StreamXtras – Ρυθμίσεις
 page.version = Έκδοση {version}

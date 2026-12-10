@@ -11,6 +11,9 @@ language.name = Igpay Atinlay
 
 tray.open = Openway ettingssay
 tray.quit = Itquay
+start.failed = StreamXtras ouldcay otnay artstay.
+start.config_invalid = Ethay ettingssay ilefay {file} ontainscay anway errorway: {error}. Orrectcay ethay errorway, orway enameray ethay ilefay otay artstay ithway ethay efaultday ettingssay.
+start.port_unavailable = Ortpay {port} isway otnay availableway: {error}. Oseclay ethay ogrampray atthay usesway isthay ortpay, orway enterway anotherway "port" inway config.json andway updateway ethay owserbray ourcessay inway OBS.
 
 page.title = StreamXtras – Ettingssay
 page.version = Ersionvay {version}

@@ -11,6 +11,9 @@ language.name = 繁體中文
 
 tray.open = 開啟設定
 tray.quit = 結束
+start.failed = StreamXtras 無法啟動。
+start.config_invalid = 設定檔 {file} 有錯誤：{error}。請修正錯誤，或重新命名該檔案以使用預設設定啟動。
+start.port_unavailable = 連接埠 {port} 無法使用：{error}。請關閉使用此連接埠的程式，或在 config.json 中填寫其他「port」，並更新 OBS 中的瀏覽器來源。
 
 page.title = StreamXtras – 設定
 page.version = 版本 {version}
