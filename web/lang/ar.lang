@@ -57,6 +57,9 @@ twitch.login_failed = فشل تسجيل الدخول: {detail}
 twitch.unreachable = تعذّر الوصول إلى Twitch: {detail}
 twitch.save_failed = فشل حفظ تسجيل الدخول: {detail}
 
+request.status = ردّ التطبيق المرافق بالخطأ {status}.
+request.unexpected_answer = أرسل التطبيق المرافق ردًّا غير متوقع.
+
 editor.url = عنوان مصدر المتصفح في OBS
 editor.url.hint = أضف هذه الطبقة إلى OBS كمصدر متصفح بهذا العنوان. اترك "ملف محلي" دون تحديد.
 editor.copy = نسخ

@@ -56,6 +56,9 @@ twitch.login_failed = Не удалось войти: {detail}
 twitch.unreachable = Twitch недоступен: {detail}
 twitch.save_failed = Не удалось сохранить вход: {detail}
 
+request.status = Приложение-компаньон ответило ошибкой {status}.
+request.unexpected_answer = Приложение-компаньон прислало неожиданный ответ.
+
 editor.url = URL источника «Браузер» в OBS
 editor.url.hint = Добавь этот оверлей в OBS как источник «Браузер» с этим URL. Флажок «Локальный файл» не ставь.
 editor.copy = Копировать

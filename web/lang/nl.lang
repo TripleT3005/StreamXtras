@@ -56,6 +56,9 @@ twitch.login_failed = Inloggen mislukt: {detail}
 twitch.unreachable = Twitch is niet bereikbaar: {detail}
 twitch.save_failed = Opslaan van de login mislukt: {detail}
 
+request.status = De companion-app antwoordde met fout {status}.
+request.unexpected_answer = De companion-app stuurde een onverwacht antwoord.
+
 editor.url = URL voor de OBS-browserbron
 editor.url.hint = Voeg deze overlay met deze URL als browserbron toe aan OBS. Laat "Lokaal bestand" uitgevinkt.
 editor.copy = Kopiëren

@@ -56,6 +56,9 @@ twitch.login_failed = Giriş başarısız: {detail}
 twitch.unreachable = Twitch'e ulaşılamıyor: {detail}
 twitch.save_failed = Giriş kaydedilemedi: {detail}
 
+request.status = Yardımcı uygulama {status} hatasıyla yanıt verdi.
+request.unexpected_answer = Yardımcı uygulama beklenmeyen bir yanıt gönderdi.
+
 editor.url = OBS tarayıcı kaynağı URL'si
 editor.url.hint = Bu katmanı bu URL ile OBS'ye tarayıcı kaynağı olarak ekle. "Yerel dosya" seçeneğini işaretleme.
 editor.copy = Kopyala

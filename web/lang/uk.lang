@@ -56,6 +56,9 @@ twitch.login_failed = Не вдалося увійти: {detail}
 twitch.unreachable = Twitch недоступний: {detail}
 twitch.save_failed = Не вдалося зберегти вхід: {detail}
 
+request.status = Супровідний застосунок відповів помилкою {status}.
+request.unexpected_answer = Супровідний застосунок надіслав неочікувану відповідь.
+
 editor.url = URL джерела «Браузер» в OBS
 editor.url.hint = Додай цей оверлей в OBS як джерело «Браузер» з цим URL. Прапорець «Локальний файл» не став.
 editor.copy = Копіювати

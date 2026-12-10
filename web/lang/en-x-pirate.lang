@@ -56,6 +56,9 @@ twitch.login_failed = Boardin' failed: {detail}
 twitch.unreachable = Twitch be out o' reach: {detail}
 twitch.save_failed = Stowin' the boardin' papers failed: {detail}
 
+request.status = The companion app hollered back error {status}.
+request.unexpected_answer = The companion app sent word in a strange tongue.
+
 editor.url = OBS browser source heading
 editor.url.hint = Add these sails to OBS as a browser source with this heading. Leave "Local file" unticked, matey.
 editor.copy = Copy

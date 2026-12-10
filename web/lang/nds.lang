@@ -57,6 +57,9 @@ twitch.login_failed = Anmellen hett nich klappt: {detail}
 twitch.unreachable = Twitch lett sik nich erreichen: {detail}
 twitch.save_failed = Anmellen spiekern hett nich klappt: {detail}
 
+request.status = De Companion-App hett mit Fehler {status} antert.
+request.unexpected_answer = De Companion-App hett en unverwachte Antwoort schickt.
+
 editor.url = URL för de OBS-Browserborn
 editor.url.hint = Do dat Overlay mit disse URL as Browserborn in OBS rin. „Lokale Datei“ laat ut.
 editor.copy = Koperen

@@ -56,6 +56,9 @@ twitch.login_failed = Autentificarea a eșuat: {detail}
 twitch.unreachable = Twitch nu poate fi accesat: {detail}
 twitch.save_failed = Salvarea autentificării a eșuat: {detail}
 
+request.status = Aplicația însoțitoare a răspuns cu eroarea {status}.
+request.unexpected_answer = Aplicația însoțitoare a trimis un răspuns neașteptat.
+
 editor.url = URL-ul sursei de browser OBS
 editor.url.hint = Adaugă acest overlay în OBS ca sursă de browser cu acest URL. Lasă „Fișier local” nebifat.
 editor.copy = Copiază

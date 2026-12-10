@@ -56,6 +56,9 @@ twitch.login_failed = The login hath failed: {detail}
 twitch.unreachable = Twitch cannot be reached: {detail}
 twitch.save_failed = The login could not be kept: {detail}
 
+request.status = The companion app hath answered with error {status}.
+request.unexpected_answer = The companion app hath sent an answer most strange.
+
 editor.url = OBS browser source URL
 editor.url.hint = Add this overlay unto OBS as a browser source with this URL. Leave "Local file" unmarked.
 editor.copy = Copy

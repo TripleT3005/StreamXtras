@@ -1,4 +1,4 @@
-import { CompanionError, getLocalJson, requestError } from "../shared/http.ts";
+import { CompanionError, getLocalJson, HttpStatusError, requestError, UnexpectedAnswerError } from "../shared/http.ts";
 import { isRecord } from "../shared/json.ts";
 import type { MediaKind } from "../shared/settings.ts";
 
@@ -70,7 +70,7 @@ export class MediaLibrary {
     }
     const stored = parseMediaFile(await response.json())[0];
     if (stored === undefined) {
-      throw new Error("Unexpected answer from the companion app");
+      throw new UnexpectedAnswerError();
     }
     await this.refresh();
     return stored;
@@ -79,7 +79,7 @@ export class MediaLibrary {
   async remove(file: string): Promise<void> {
     const response = await fetch(`/api/media/${encodeURIComponent(file)}`, { method: "DELETE" });
     if (!response.ok && response.status !== 404) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new HttpStatusError(response.status);
     }
     await this.refresh();
   }

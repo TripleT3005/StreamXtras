@@ -56,6 +56,9 @@ twitch.login_failed = Přihlášení se nezdařilo: {detail}
 twitch.unreachable = Twitch není dostupný: {detail}
 twitch.save_failed = Uložení přihlášení se nezdařilo: {detail}
 
+request.status = Doprovodná aplikace odpověděla chybou {status}.
+request.unexpected_answer = Doprovodná aplikace poslala neočekávanou odpověď.
+
 editor.url = URL zdroje prohlížeče v OBS
 editor.url.hint = Přidej tento overlay do OBS jako zdroj prohlížeče s touto URL. Políčko „Místní soubor“ nech nezaškrtnuté.
 editor.copy = Kopírovat

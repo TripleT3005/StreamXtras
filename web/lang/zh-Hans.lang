@@ -56,6 +56,9 @@ twitch.login_failed = 登录失败：{detail}
 twitch.unreachable = 无法连接 Twitch：{detail}
 twitch.save_failed = 无法保存登录信息：{detail}
 
+request.status = 配套应用返回了错误 {status}。
+request.unexpected_answer = 配套应用发送了意外的响应。
+
 editor.url = OBS 浏览器源网址
 editor.url.hint = 用此网址将这个叠加层作为浏览器源添加到 OBS。不要勾选“本地文件”。
 editor.copy = 复制

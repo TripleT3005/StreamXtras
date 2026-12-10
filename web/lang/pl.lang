@@ -56,6 +56,9 @@ twitch.login_failed = Logowanie nie powiodło się: {detail}
 twitch.unreachable = Twitch jest nieosiągalny: {detail}
 twitch.save_failed = Nie udało się zapisać logowania: {detail}
 
+request.status = Aplikacja towarzysząca odpowiedziała błędem {status}.
+request.unexpected_answer = Aplikacja towarzysząca wysłała nieoczekiwaną odpowiedź.
+
 editor.url = Adres URL źródła przeglądarki w OBS
 editor.url.hint = Dodaj tę nakładkę do OBS jako źródło przeglądarki z tym adresem URL. Pozostaw „Plik lokalny” niezaznaczony.
 editor.copy = Kopiuj

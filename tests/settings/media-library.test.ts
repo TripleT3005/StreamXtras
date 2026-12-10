@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import { MAX_UPLOAD_BYTES, MediaLibrary, UnsupportedFormatError } from "../../src/settings/media-library.ts";
+import { HttpStatusError, UnexpectedAnswerError } from "../../src/shared/http.ts";
 
 // Fake fetch
 const originalFetch = globalThis.fetch;
@@ -56,6 +57,19 @@ describe("media uploads", () => {
 
   test("reports other failures with the status", async () => {
     answerWith(() => new Response("broken", { status: 500 }));
-    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), { message: "HTTP 500" });
+    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), (error: unknown) => error instanceof HttpStatusError && error.status === 500);
+  });
+
+  test("reports an answer without the stored file as unexpected", async () => {
+    answerWith(() => Response.json({ stored: true }, { status: 201 }));
+    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), (error: unknown) => error instanceof UnexpectedAnswerError);
+  });
+});
+
+describe("media deletion", () => {
+  test("reports a failed deletion with the status", async () => {
+    answerWith(() => new Response("broken", { status: 500 }));
+    await assert.rejects(new MediaLibrary().remove("clip.mp4"), (error: unknown) => error instanceof HttpStatusError && error.status === 500);
+    assert.deepEqual(requests, ["/api/media/clip.mp4"]);
   });
 });

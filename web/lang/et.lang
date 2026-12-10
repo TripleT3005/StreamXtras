@@ -56,6 +56,9 @@ twitch.login_failed = Sisselogimine ebaõnnestus: {detail}
 twitch.unreachable = Twitch pole kättesaadav: {detail}
 twitch.save_failed = Sisselogimise salvestamine ebaõnnestus: {detail}
 
+request.status = Kaasrakendus vastas veaga {status}.
+request.unexpected_answer = Kaasrakendus saatis ootamatu vastuse.
+
 editor.url = OBS-i brauseriallika URL
 editor.url.hint = Lisa see ülekate OBS-i brauseriallikana selle URL-iga. Jäta „Kohalik fail“ märkimata.
 editor.copy = Kopeeri

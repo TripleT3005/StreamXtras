@@ -56,6 +56,9 @@ twitch.login_failed = เข้าสู่ระบบไม่สำเร็�
 twitch.unreachable = ไม่สามารถเชื่อมต่อ Twitch: {detail}
 twitch.save_failed = บันทึกการเข้าสู่ระบบไม่สำเร็จ: {detail}
 
+request.status = แอปคู่หูตอบกลับด้วยข้อผิดพลาด {status}
+request.unexpected_answer = แอปคู่หูส่งคำตอบที่ไม่คาดคิดมา
+
 editor.url = URL ของแหล่งเบราว์เซอร์ใน OBS
 editor.url.hint = เพิ่มโอเวอร์เลย์นี้ลงใน OBS เป็นแหล่งเบราว์เซอร์ด้วย URL นี้ อย่าเลือก "ไฟล์ในเครื่อง"
 editor.copy = คัดลอก

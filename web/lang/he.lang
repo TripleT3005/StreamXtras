@@ -57,6 +57,9 @@ twitch.login_failed = ההתחברות נכשלה: {detail}
 twitch.unreachable = אין גישה ל-Twitch: {detail}
 twitch.save_failed = שמירת ההתחברות נכשלה: {detail}
 
+request.status = האפליקציה הנלווית ענתה עם השגיאה {status}.
+request.unexpected_answer = האפליקציה הנלווית שלחה תשובה לא צפויה.
+
 editor.url = כתובת מקור הדפדפן ב-OBS
 editor.url.hint = יש להוסיף את השכבה הזו ל-OBS כמקור דפדפן עם הכתובת הזו. אין לסמן "קובץ מקומי".
 editor.copy = העתקה

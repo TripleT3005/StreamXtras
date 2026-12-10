@@ -57,6 +57,9 @@ twitch.login_failed = Omeidn is schiefganga: {detail}
 twitch.unreachable = Twitch is ned zum dareichn: {detail}
 twitch.save_failed = Speichan vom Login is schiefganga: {detail}
 
+request.status = De Companion-App hod mit Fehla {status} g'antwort.
+request.unexpected_answer = De Companion-App hod a unerwartete Antwort gschickt.
+
 editor.url = URL fia de OBS-Browserquelle
 editor.url.hint = Dua des Overlay mit dera URL ois Browserquelle in OBS eine. „Lokale Datei“ lasst aus.
 editor.copy = Kopiern

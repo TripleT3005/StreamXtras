@@ -56,6 +56,9 @@ twitch.login_failed = Échec de la connexion : {detail}
 twitch.unreachable = Twitch est injoignable : {detail}
 twitch.save_failed = Impossible d’enregistrer la connexion : {detail}
 
+request.status = L’application compagnon a répondu avec l’erreur {status}.
+request.unexpected_answer = L’application compagnon a envoyé une réponse inattendue.
+
 editor.url = URL de la source navigateur OBS
 editor.url.hint = Ajoute cet overlay à OBS comme source navigateur avec cette URL. Laisse « Fichier local » décoché.
 editor.copy = Copier

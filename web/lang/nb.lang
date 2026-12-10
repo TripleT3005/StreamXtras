@@ -56,6 +56,9 @@ twitch.login_failed = Innloggingen mislyktes: {detail}
 twitch.unreachable = Twitch kan ikke nås: {detail}
 twitch.save_failed = Kunne ikke lagre innloggingen: {detail}
 
+request.status = Companion-appen svarte med feil {status}.
+request.unexpected_answer = Companion-appen sendte et uventet svar.
+
 editor.url = URL for OBS-nettleserkilden
 editor.url.hint = Legg til denne overlayen i OBS som nettleserkilde med denne URL-en. La «Lokal fil» være uavkrysset.
 editor.copy = Kopier

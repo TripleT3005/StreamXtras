@@ -56,6 +56,9 @@ twitch.login_failed = Kirjautuminen epäonnistui: {detail}
 twitch.unreachable = Twitchiin ei saada yhteyttä: {detail}
 twitch.save_failed = Kirjautumisen tallentaminen epäonnistui: {detail}
 
+request.status = Companion-sovellus vastasi virheellä {status}.
+request.unexpected_answer = Companion-sovellus lähetti odottamattoman vastauksen.
+
 editor.url = OBS-selainlähteen URL
 editor.url.hint = Lisää tämä overlay OBS:ään selainlähteenä tällä URL:llä. Jätä "Paikallinen tiedosto" valitsematta.
 editor.copy = Kopioi
