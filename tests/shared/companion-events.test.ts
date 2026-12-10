@@ -1,42 +1,65 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
 import { type AlertControlStatus, subscribeToAlertControl } from "../../src/shared/alert-control.ts";
-import { onCompanionReconnect } from "../../src/shared/companion-events.ts";
+import { onCompanionReconnect, subscribeToCompanionEvent } from "../../src/shared/companion-events.ts";
 import { type ConfigSource, subscribeToSettings } from "../../src/shared/config.ts";
 import { type StreamStats, subscribeToStats } from "../../src/shared/stats.ts";
 
-// Fake event source
-class FakeEventSource {
-  static latest: FakeEventSource | null = null;
+// Fake WebSocket
+class FakeWebSocket {
+  static latest: FakeWebSocket | null = null;
   readonly url: string;
-  readonly #listeners = new Map<string, ((event: { data?: string }) => void)[]>();
+  readonly #listeners = new Map<string, ((event: { data?: unknown }) => void)[]>();
 
   constructor(url: string) {
     this.url = url;
-    FakeEventSource.latest = this;
+    FakeWebSocket.latest = this;
   }
 
-  addEventListener(name: string, listener: (event: { data?: string }) => void): void {
+  addEventListener(name: string, listener: (event: { data?: unknown }) => void): void {
     this.#listeners.set(name, [...(this.#listeners.get(name) ?? []), listener]);
   }
 
-  emit(name: string, data?: unknown): void {
+  fire(name: string, data?: unknown): void {
     for (const listener of this.#listeners.get(name) ?? []) {
-      listener(data === undefined ? {} : { data: JSON.stringify(data) });
+      listener({ data });
     }
   }
 
+  emit(event: string, data: unknown): void {
+    this.fire("message", JSON.stringify({ event, data }));
+  }
+
+  // Closes the connection and runs the reconnect the module schedules, then opens the new one.
   reconnect(): void {
-    this.emit("error");
-    this.emit("open");
+    const delays: number[] = [];
+    const retries: (() => void)[] = [];
+    const originalSetTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = ((callback: () => void, delay: number) => {
+      delays.push(delay);
+      retries.push(callback);
+      return 0;
+    }) as typeof setTimeout;
+    try {
+      this.fire("close");
+    } finally {
+      globalThis.setTimeout = originalSetTimeout;
+    }
+    assert.deepEqual(delays, [2000]);
+    for (const retry of retries) {
+      retry();
+    }
+    assert.ok(FakeWebSocket.latest !== this);
+    FakeWebSocket.latest?.fire("open");
   }
 }
 
-globalThis.EventSource = FakeEventSource as unknown as typeof EventSource;
+globalThis.WebSocket = FakeWebSocket as unknown as typeof WebSocket;
+Object.defineProperty(globalThis, "location", { value: { host: "127.0.0.1:47820" }, configurable: true });
 
-function source(): FakeEventSource {
-  assert.ok(FakeEventSource.latest !== null);
-  return FakeEventSource.latest;
+function source(): FakeWebSocket {
+  assert.ok(FakeWebSocket.latest !== null);
+  return FakeWebSocket.latest;
 }
 
 // Fake fetch
@@ -69,13 +92,21 @@ describe("companion events", () => {
   test("report a reconnect only after the connection was interrupted", () => {
     let reconnects = 0;
     cleanups.push(onCompanionReconnect(() => (reconnects += 1)));
-    assert.equal(source().url, "/api/events");
-    source().emit("open");
+    assert.equal(source().url, "ws://127.0.0.1:47820/api/events");
+    source().fire("open");
     assert.equal(reconnects, 0);
     source().reconnect();
     assert.equal(reconnects, 1);
-    source().emit("open");
-    assert.equal(reconnects, 1);
+  });
+
+  test("pass event data only to the listeners of that event", () => {
+    const received: unknown[] = [];
+    cleanups.push(subscribeToCompanionEvent("alert", (data) => received.push(data)));
+    source().emit("alert", { type: "follow" });
+    source().emit("stats", { followers: 1 });
+    source().fire("message", "not JSON");
+    source().fire("message", JSON.stringify({ data: "no event name" }));
+    assert.deepEqual(received, [{ type: "follow" }]);
   });
 
   test("fetch the alert control state again after a reconnect", async () => {

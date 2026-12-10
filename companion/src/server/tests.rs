@@ -1,6 +1,8 @@
 use std::fs;
 use std::io::Write as _;
 
+use tungstenite::client::IntoClientRequest;
+
 use super::media::query_value;
 use super::*;
 use crate::config;
@@ -83,7 +85,7 @@ fn put(path: &str, origin: &str, content_type: &str, body: &str) -> Request {
 fn reply(request: &Request, state: &AppState) -> Response {
     match route(request, state) {
         Outcome::Reply(response) => response,
-        Outcome::EventStream => panic!("unexpected event stream"),
+        Outcome::EventStream | Outcome::WebSocket { .. } => panic!("unexpected event stream"),
     }
 }
 
@@ -521,6 +523,13 @@ fn rejects_unsafe_media_requests() {
     assert_eq!(reply(&foreign_delete, &test.state).status, 403);
 }
 
+fn websocket_upgrade(origin: &str, version: &str) -> Request {
+    // The key of the example handshake in RFC 6455
+    request(&format!(
+        "GET /api/events HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\n{origin}Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: {version}\r\n\r\n"
+    ))
+}
+
 #[test]
 fn starts_event_streams() {
     let test = test_state("events");
@@ -528,6 +537,75 @@ fn starts_event_streams() {
         route(&get("/api/events"), &test.state),
         Outcome::EventStream
     ));
+    let upgrade = websocket_upgrade(&format!("Origin: http://localhost:{PORT}\r\n"), "13");
+    assert!(matches!(
+        route(&upgrade, &test.state),
+        Outcome::WebSocket { accept_key } if accept_key == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+    ));
+}
+
+#[test]
+fn accepts_websockets_from_local_pages_only() {
+    let test = test_state("websocket-origin");
+    for origin in ["Origin: https://evil.example\r\n", "Origin: null\r\n", ""] {
+        let upgrade = websocket_upgrade(origin, "13");
+        assert_eq!(reply(&upgrade, &test.state).status, 403, "{origin}");
+    }
+    let old_version = websocket_upgrade(&format!("Origin: http://127.0.0.1:{PORT}\r\n"), "8");
+    assert_eq!(reply(&old_version, &test.state).status, 400);
+}
+
+#[test]
+fn streams_events_over_a_websocket_until_the_page_closes_it() {
+    let test = test_state("websocket");
+    let state = &test.state;
+    let (client, server) = connected_pair();
+    client
+        .set_read_timeout(Some(Duration::from_millis(200)))
+        .unwrap();
+    thread::scope(|scope| {
+        let connection = scope.spawn(move || handle_connection(&server, state));
+        let mut request = format!("ws://127.0.0.1:{PORT}/api/events")
+            .into_client_request()
+            .unwrap();
+        let origin = format!("http://127.0.0.1:{PORT}").parse().unwrap();
+        request.headers_mut().insert("Origin", origin);
+        let (mut socket, _) = tungstenite::client(request, client).unwrap();
+
+        state
+            .events
+            .publish("stats", &serde_json::json!({ "followers": 3 }));
+        let message = socket.read().unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(message.to_text().unwrap()).unwrap(),
+            serde_json::json!({ "event": "stats", "data": { "followers": 3 } })
+        );
+
+        // The server reads between its writes, so further events let it see the close frame.
+        socket.close(None).unwrap();
+        let is_closed = (0..25).any(|_| {
+            state
+                .events
+                .publish("stats", &serde_json::json!({ "followers": 4 }));
+            loop {
+                match socket.read() {
+                    Ok(_) => {}
+                    Err(tungstenite::Error::ConnectionClosed) => return true,
+                    Err(tungstenite::Error::Io(error))
+                        if matches!(
+                            error.kind(),
+                            io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                        ) =>
+                    {
+                        return false;
+                    }
+                    Err(error) => panic!("{error}"),
+                }
+            }
+        });
+        assert!(is_closed, "the server should answer the close frame");
+        connection.join().unwrap();
+    });
 }
 
 #[test]
