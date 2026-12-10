@@ -1,4 +1,4 @@
-import { subscribeToCompanionEvent } from "./companion-events.ts";
+import { subscribeToCompanionState } from "./companion-events.ts";
 import { getLocalJson, putJson } from "./http.ts";
 import { isRecord } from "./json.ts";
 
@@ -19,11 +19,7 @@ export function parseAlertControl(data: unknown): AlertControlStatus {
 
 // Requests
 export async function fetchAlertControl(): Promise<AlertControlStatus> {
-  try {
-    return parseAlertControl(await getLocalJson("/api/alerts/control"));
-  } catch {
-    return parseAlertControl(null);
-  }
+  return (await requestAlertControl()) ?? parseAlertControl(null);
 }
 
 export async function sendAlertAction(action: AlertAction): Promise<AlertControlStatus> {
@@ -32,5 +28,14 @@ export async function sendAlertAction(action: AlertAction): Promise<AlertControl
 }
 
 export function subscribeToAlertControl(listener: (status: AlertControlStatus) => void): () => void {
-  return subscribeToCompanionEvent("alert-control", (data) => listener(parseAlertControl(data)));
+  return subscribeToCompanionState("alert-control", parseAlertControl, requestAlertControl, listener);
+}
+
+async function requestAlertControl(): Promise<AlertControlStatus | null> {
+  try {
+    const data = await getLocalJson("/api/alerts/control");
+    return data === null ? null : parseAlertControl(data);
+  } catch {
+    return null;
+  }
 }
