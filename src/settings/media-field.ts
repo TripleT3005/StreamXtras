@@ -3,7 +3,7 @@ import { t } from "../shared/i18n.ts";
 import type { MediaKind, MediaSetting } from "../shared/settings.ts";
 import { button } from "./elements.ts";
 import { createLabeledField, type Field } from "./form-fields.ts";
-import { MAX_UPLOAD_BYTES, type MediaLibrary, UploadTooLargeError } from "./media-library.ts";
+import { MAX_UPLOAD_BYTES, type MediaLibrary, UnsupportedFormatError, UploadTooLargeError } from "./media-library.ts";
 
 // Media field
 export function createMediaField(id: string, setting: MediaSetting, media: MediaLibrary): Field {
@@ -167,6 +167,9 @@ const uploadTypes: Readonly<Record<MediaKind, string>> = {
 function uploadErrorText(error: unknown): string {
   if (error instanceof UploadTooLargeError) {
     return t("form.media.too_large", { limit: MAX_UPLOAD_BYTES / (1024 * 1024) });
+  }
+  if (error instanceof UnsupportedFormatError) {
+    return t("form.media.unsupported", { formats: error.formats.join(", ") });
   }
   return t("form.media.upload_failed", { error: error instanceof Error ? error.message : String(error) });
 }

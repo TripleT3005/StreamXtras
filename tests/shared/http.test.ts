@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { getLocalJson, putJson } from "../../src/shared/http.ts";
+import { CompanionError, getLocalJson, putJson } from "../../src/shared/http.ts";
 
 // Fake fetch
 const originalFetch = globalThis.fetch;
@@ -38,12 +38,18 @@ describe("companion requests", () => {
     assert.deepEqual(requests[0]?.init?.headers, { "Content-Type": "application/json" });
   });
 
-  test("throws with the status, or the server's text for conflicts", async () => {
+  test("throws with the status, or with the code the companion app names", async () => {
     answerWith(new Response("Forbidden", { status: 403 }));
-    await assert.rejects(putJson("/api/language", {}), { message: "HTTP 403" });
+    await assert.rejects(
+      putJson("/api/language", {}),
+      (error: unknown) => !(error instanceof CompanionError) && error instanceof Error && error.message === "HTTP 403",
+    );
 
-    answerWith(new Response("No alert to replay yet", { status: 409 }));
-    await assert.rejects(putJson("/api/alerts/control", { action: "replay" }), { message: "No alert to replay yet" });
+    answerWith(Response.json({ error: "noAlertToReplay" }, { status: 409 }));
+    await assert.rejects(
+      putJson("/api/alerts/control", { action: "replay" }),
+      (error: unknown) => error instanceof CompanionError && error.code === "noAlertToReplay",
+    );
   });
 
   test("passes the abort signal on", async () => {

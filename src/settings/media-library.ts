@@ -1,4 +1,4 @@
-import { getLocalJson } from "../shared/http.ts";
+import { CompanionError, getLocalJson, requestError } from "../shared/http.ts";
 import { isRecord } from "../shared/json.ts";
 import type { MediaKind } from "../shared/settings.ts";
 
@@ -17,6 +17,16 @@ export class UploadTooLargeError extends Error {
   constructor() {
     super("File too large");
     this.name = "UploadTooLargeError";
+  }
+}
+
+export class UnsupportedFormatError extends Error {
+  readonly formats: readonly string[];
+
+  constructor(formats: readonly string[]) {
+    super(`Unsupported format; supported: ${formats.join(", ")}`);
+    this.name = "UnsupportedFormatError";
+    this.formats = formats;
   }
 }
 
@@ -51,7 +61,12 @@ export class MediaLibrary {
       throw new UploadTooLargeError();
     }
     if (!response.ok) {
-      throw new Error(response.status === 415 ? await response.text() : `HTTP ${response.status}`);
+      const error = await requestError(response);
+      if (error instanceof CompanionError && error.code === "unsupportedFormat") {
+        const formats = error.details["formats"];
+        throw new UnsupportedFormatError(Array.isArray(formats) ? formats.filter((format) => typeof format === "string") : []);
+      }
+      throw error;
     }
     const stored = parseMediaFile(await response.json())[0];
     if (stored === undefined) {

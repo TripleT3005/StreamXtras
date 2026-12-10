@@ -1,7 +1,7 @@
 import { alertboxOverlayId, alertboxSettings, alertTypeDefinitions, alertTypeForSection } from "../overlays/alertbox/alertbox-config.ts";
 import { type AlertAction, type AlertControlStatus, fetchAlertControl, sendAlertAction, subscribeToAlertControl } from "../shared/alert-control.ts";
 import { type AlertType, subTiers, tierLabel } from "../shared/alerts.ts";
-import { getLocalJson, putJson } from "../shared/http.ts";
+import { CompanionError, getLocalJson, putJson } from "../shared/http.ts";
 import { t } from "../shared/i18n.ts";
 import { isRecord } from "../shared/json.ts";
 import { postPreviewMessage, previewAlertMessage } from "../shared/preview-messages.ts";
@@ -106,6 +106,13 @@ async function lookUpUser(name: string): Promise<Readonly<Record<string, unknown
 }
 
 // Alert control
+function alertControlErrorText(error: unknown): string {
+  if (error instanceof CompanionError && error.code === "noAlertToReplay") {
+    return t("control.replay.none");
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
 function setupAlertControl(): HTMLElement {
   const banner = getElement("pause-banner", HTMLDivElement);
   const row = document.createElement("div");
@@ -118,7 +125,7 @@ function setupAlertControl(): HTMLElement {
   status.setAttribute("role", "status");
   const run = (action: AlertAction): void => {
     status.textContent = "";
-    sendAlertAction(action).then(render, (error: unknown) => (status.textContent = error instanceof Error ? error.message : String(error)));
+    sendAlertAction(action).then(render, (error: unknown) => (status.textContent = alertControlErrorText(error)));
   };
   const replay = button(t("control.replay"), "secondary", () => run("replay"));
   replay.title = t("control.replay.hint");

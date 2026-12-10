@@ -317,7 +317,11 @@ fn controls_alerts_from_the_settings_page_only() {
         403
     );
     assert_eq!(control(&origin, r#"{"action":"stop"}"#).status, 400);
-    assert_eq!(control(&origin, r#"{"action":"replay"}"#).status, 409);
+    let replay = control(&origin, r#"{"action":"replay"}"#);
+    assert_eq!(
+        (replay.status, replay.body.as_slice()),
+        (409, &br#"{"error":"noAlertToReplay"}"#[..])
+    );
     let paused = control(&origin, r#"{"action":"pause"}"#);
     assert_eq!(paused.status, 200);
     assert!(
@@ -492,7 +496,7 @@ fn rejects_unsafe_media_requests() {
         (unsupported.status, unsupported.body.as_slice()),
         (
             415,
-            &b"Supported formats: MP3, OGG, WAV, PNG, GIF, WebP, JPEG, MP4, WebM"[..]
+            &br#"{"error":"unsupportedFormat","formats":["MP3","OGG","WAV","PNG","GIF","WebP","JPEG","MP4","WebM"]}"#[..]
         )
     );
     assert_eq!(
