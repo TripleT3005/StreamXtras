@@ -8,6 +8,7 @@ mod static_files;
 #[cfg(test)]
 mod tests;
 mod twitch;
+mod update;
 
 use std::io::{self, Read};
 use std::net::{Shutdown, TcpListener, TcpStream};
@@ -166,7 +167,8 @@ fn route(request: &Request, state: &AppState) -> Outcome {
         (Method::Put, "/api/twitch/login", _) => twitch::twitch_status(&state.twitch.login()),
         (Method::Put, "/api/twitch/logout", _) => twitch::twitch_status(&state.twitch.logout()),
         (Method::Put, "/api/alerts/test", _) => alerts::send_test_alert(request, state),
-        (Method::Get, "/api/update", _) => Response::json(200, &state.update.status()),
+        (Method::Get, "/api/update", _) => update::update_status(state),
+        (Method::Put, "/api/update", _) => update::set_update_check(request, state),
         (Method::Get, "/api/alerts/control", _) => {
             Response::json(200, &state.alert_control.status())
         }

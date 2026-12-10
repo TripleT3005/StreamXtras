@@ -40,7 +40,17 @@ impl UpdateChecker {
         }
     }
 
-    pub fn status(&self) -> Value {
+    // Without the check nothing is sent to GitHub, and an earlier result is not shown either.
+    pub fn status(&self, is_enabled: bool) -> Value {
+        if !is_enabled {
+            return json!({
+                "current": self.current,
+                "enabled": false,
+                "available": false,
+                "version": null,
+                "url": null,
+            });
+        }
         let _guard = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
         let now = clock::unix_seconds();
         let stored = fs::read_to_string(&self.path)
@@ -67,6 +77,7 @@ impl UpdateChecker {
             .filter(|release| is_newer(&release.version, &self.current));
         json!({
             "current": self.current,
+            "enabled": true,
             "available": available.is_some(),
             "version": available.map(|release| release.version.clone()),
             "url": available.map(|release| release.url.clone()),
@@ -199,16 +210,40 @@ mod tests {
         let state_directory = directory.join("not-created-yet");
         let http = Arc::new(FakeHttp::with(&[(200, RELEASES)]));
         let checker = UpdateChecker::new(http.clone(), &state_directory, "0.4.1");
-        let first = checker.status();
+        let first = checker.status(true);
         assert_eq!(first["available"], true);
         assert_eq!(first["version"], "0.10.0");
-        assert_eq!(checker.status(), first);
+        assert_eq!(checker.status(true), first);
         assert_eq!(http.requests.lock().unwrap().len(), 1);
         assert!(http.requests.lock().unwrap()[0].contains("User-Agent: StreamXtras"));
 
         assert!(state_directory.join(STATE_FILE).is_file());
-        let current = UpdateChecker::new(http.clone(), &state_directory, "0.10.0").status();
+        let current = UpdateChecker::new(http.clone(), &state_directory, "0.10.0").status(true);
         assert_eq!(current["available"], false);
+        assert_eq!(http.requests.lock().unwrap().len(), 1);
+        let _ = fs::remove_dir_all(&directory);
+    }
+
+    #[test]
+    fn sends_nothing_when_turned_off() {
+        let directory = directory("off");
+        let http = Arc::new(FakeHttp::with(&[(200, RELEASES)]));
+        let checker = UpdateChecker::new(http.clone(), &directory, "0.4.1");
+        assert_eq!(
+            checker.status(false),
+            json!({
+                "current": "0.4.1",
+                "enabled": false,
+                "available": false,
+                "version": null,
+                "url": null,
+            })
+        );
+        assert!(http.requests.lock().unwrap().is_empty());
+        assert!(!directory.join(STATE_FILE).exists());
+
+        assert_eq!(checker.status(true)["available"], true);
+        assert_eq!(checker.status(false)["available"], false);
         assert_eq!(http.requests.lock().unwrap().len(), 1);
         let _ = fs::remove_dir_all(&directory);
     }
