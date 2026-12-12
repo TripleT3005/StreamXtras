@@ -112,6 +112,38 @@ fn rejects_foreign_hosts() {
 }
 
 #[test]
+fn rejects_api_reads_from_other_sites() {
+    let test = test_state("fetch-site");
+    let fetch = |path: &str, site: &str| {
+        request(&format!(
+            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nSec-Fetch-Site: {site}\r\n\r\n"
+        ))
+    };
+    for site in ["cross-site", "same-site", "Cross-Site"] {
+        for path in ["/api/twitch/users/abc", "/api/health", "/api/stats"] {
+            assert_eq!(
+                reply(&fetch(path, site), &test.state).status,
+                403,
+                "{site} {path}"
+            );
+        }
+        assert_eq!(
+            reply(&fetch("/chatbox/", site), &test.state).status,
+            200,
+            "{site}"
+        );
+    }
+    for site in ["same-origin", "none"] {
+        assert_eq!(
+            reply(&fetch("/api/health", site), &test.state).status,
+            200,
+            "{site}"
+        );
+    }
+    assert_eq!(reply(&get("/api/health"), &test.state).status, 200);
+}
+
+#[test]
 fn serves_static_files_and_redirects_directories() {
     let test = test_state("static");
     let page = reply(&get("/chatbox/"), &test.state);

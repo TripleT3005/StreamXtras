@@ -26,6 +26,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - If the browser cannot be opened on the first start, for example on Linux without xdg-utils, the companion app keeps running instead of quitting.
 
 #### Security
+- Other websites open in the same browser can no longer make the companion app send requests to Twitch with your login, for example through an embedded image, which could use up the Twitch request limit. The companion app now refuses requests to its interface that the browser marks as coming from another site.
 - Updated *serde_json* in the companion app to 1.0.157, which fixes a crash on specially crafted JSON (RUSTSEC-2026-0650), such as a request to its local interface.
 - The companion app now offers the hybrid post-quantum key exchange X25519MLKEM768 in its connections to Twitch and GitHub. With a server that supports it, a recorded connection is protected against being decrypted later with a quantum computer. For this, it now takes its TLS cryptography from *aws-lc-rs* instead of *ring*. The other libraries of the companion app are updated as well.
 
@@ -49,6 +50,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 - Lässt sich beim ersten Start der Browser nicht öffnen, z. B. unter Linux ohne xdg-utils, läuft die Companion-App weiter, statt sich zu beenden.
 
 #### Sicherheit
+- Andere Websites im selben Browser können die Companion-App nicht mehr dazu bringen, mit deiner Anmeldung Anfragen an Twitch zu senden, z. B. über ein eingebettetes Bild; das konnte das Anfragelimit von Twitch aufbrauchen. Die Companion-App lehnt Anfragen an ihre Schnittstelle jetzt ab, wenn der Browser sie als Anfrage einer anderen Website kennzeichnet.
 - *serde_json* in der Companion-App auf 1.0.157 aktualisiert, das einen Absturz bei präpariertem JSON behebt (RUSTSEC-2026-0650), etwa bei einer Anfrage an ihre lokale Schnittstelle.
 - Die Companion-App bietet in ihren Verbindungen zu Twitch und GitHub jetzt den hybriden Post-Quanten-Schlüsselaustausch X25519MLKEM768 an. Mit einem Server, der ihn unterstützt, ist eine mitgeschnittene Verbindung davor geschützt, später mit einem Quantencomputer entschlüsselt zu werden. Dafür nimmt sie die Kryptografie für TLS jetzt aus *aws-lc-rs* statt aus *ring*. Die übrigen Bibliotheken der Companion-App sind ebenfalls aktualisiert.
 
