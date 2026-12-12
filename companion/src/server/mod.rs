@@ -154,6 +154,9 @@ fn route(request: &Request, state: &AppState) -> Outcome {
     if let Some(rejection) = check_write_request(request, state, path) {
         return Outcome::Reply(rejection);
     }
+    if is_foreign_api_read(request, path) {
+        return Outcome::Reply(Response::text(403, "Forbidden"));
+    }
     let overlay_id = overlay_settings_id(path);
     let response = match (request.method, path, overlay_id) {
         (Method::Get, "/", _) => Response::redirect("/settings/"),
@@ -243,6 +246,18 @@ fn overlay_settings_id(path: &str) -> Option<&str> {
 }
 
 // Helpers
+// A GET needs no CORS preflight, so any website could otherwise make the companion app call the
+// Twitch API with the user's token, for example through an image. Browsers mark such requests in
+// Sec-Fetch-Site; the settings page and overlays send same-origin, a typed address none, and
+// clients other than browsers no header at all.
+fn is_foreign_api_read(request: &Request, path: &str) -> bool {
+    request.method == Method::Get
+        && path.starts_with("/api/")
+        && request.header("sec-fetch-site").is_some_and(|site| {
+            site.eq_ignore_ascii_case("cross-site") || site.eq_ignore_ascii_case("same-site")
+        })
+}
+
 fn check_write_request(request: &Request, state: &AppState, path: &str) -> Option<Response> {
     if request.method == Method::Get {
         return None;
