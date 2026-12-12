@@ -27,6 +27,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 #### Security
 - Updated *serde_json* in the companion app to 1.0.157, which fixes a crash on specially crafted JSON (RUSTSEC-2026-0650), such as a request to its local interface.
+- The companion app now offers the hybrid post-quantum key exchange X25519MLKEM768 in its connections to Twitch and GitHub. With a server that supports it, a recorded connection is protected against being decrypted later with a quantum computer. For this, it now takes its TLS cryptography from *aws-lc-rs* instead of *ring*. The other libraries of the companion app are updated as well.
 
 ### Deutsch
 
@@ -49,6 +50,7 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 #### Sicherheit
 - *serde_json* in der Companion-App auf 1.0.157 aktualisiert, das einen Absturz bei präpariertem JSON behebt (RUSTSEC-2026-0650), etwa bei einer Anfrage an ihre lokale Schnittstelle.
+- Die Companion-App bietet in ihren Verbindungen zu Twitch und GitHub jetzt den hybriden Post-Quanten-Schlüsselaustausch X25519MLKEM768 an. Mit einem Server, der ihn unterstützt, ist eine mitgeschnittene Verbindung davor geschützt, später mit einem Quantencomputer entschlüsselt zu werden. Dafür nimmt sie die Kryptografie für TLS jetzt aus *aws-lc-rs* statt aus *ring*. Die übrigen Bibliotheken der Companion-App sind ebenfalls aktualisiert.
 
 ## [1.4.5] - 2026-12-07
 
