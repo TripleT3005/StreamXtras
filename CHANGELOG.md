@@ -6,6 +6,8 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
 ### English
 
 #### Added
