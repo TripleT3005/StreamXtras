@@ -11,11 +11,16 @@ language.name = Español
 
 tray.open = Abrir ajustes
 tray.quit = Salir
+start.failed = StreamXtras no se pudo iniciar.
+start.config_invalid = El archivo de configuración {file} contiene un error: {error}. Corrige el error o cambia el nombre del archivo para iniciar con la configuración predeterminada.
+start.port_unavailable = El puerto {port} no está disponible: {error}. Cierra el programa que usa este puerto o indica otro «port» en config.json y actualiza las fuentes de navegador en OBS.
 
 page.title = StreamXtras – Ajustes
 page.version = Versión {version}
 page.unreachable = No se puede conectar con la aplicación complementaria.
 page.update = Versión {version} disponible
+page.update_check = Buscar actualizaciones
+page.update_check.hint = Consulta a GitHub como máximo una vez al día si hay una versión más reciente. No se descarga nada.
 page.account = Cuenta de Twitch
 page.overlays = Overlays
 page.diagnostics = Diagnóstico
@@ -45,6 +50,14 @@ twitch.login_again = Volver a iniciar sesión
 twitch.logout = Cerrar sesión
 twitch.request_failed = La solicitud ha fallado: {error}
 twitch.unknown_error = Error desconocido
+twitch.code_expired = El código ha caducado. Vuelve a iniciar sesión.
+twitch.login_expired = La sesión de Twitch ha caducado. Vuelve a iniciar sesión.
+twitch.login_failed = Error al iniciar sesión: {detail}
+twitch.unreachable = No se puede acceder a Twitch: {detail}
+twitch.save_failed = No se pudo guardar el inicio de sesión: {detail}
+
+request.status = La aplicación complementaria respondió con el error {status}.
+request.unexpected_answer = La aplicación complementaria envió una respuesta inesperada.
 
 editor.url = URL de la fuente de navegador de OBS
 editor.url.hint = Añade este overlay a OBS como fuente de navegador con esta URL. Deja «Archivo local» sin marcar.
@@ -85,6 +98,7 @@ form.media.uploading = Subiendo…
 form.media.uploaded = Subido.
 form.media.upload_failed = No se ha podido subir: {error}
 form.media.too_large = El archivo es demasiado grande. Se permiten hasta {limit} MB.
+form.media.unsupported = Este formato no es compatible. Formatos compatibles: {formats}
 form.media.delete = Eliminar archivo
 form.media.deleted = Archivo eliminado.
 form.media.delete_failed = No se ha podido eliminar: {error}
@@ -277,6 +291,7 @@ test.failed = No se ha podido enviar la alerta de prueba: {error}
 control.live = En vivo
 control.replay = Repetir la última alerta
 control.replay.hint = Vuelve a mostrar la última alerta real en todas las cajas de alertas abiertas, p. ej. en OBS
+control.replay.none = Todavía no hay ninguna alerta para repetir.
 control.skip = Saltar la alerta actual
 control.skip.hint = Termina la alerta que se muestra ahora en todas las cajas de alertas abiertas
 control.pause = Pausar alertas

@@ -23,9 +23,19 @@ pub const LANGUAGE_FALLBACK: &str = "language.fallback";
 pub const LANGUAGE_DIRECTION: &str = "language.direction";
 pub const TRAY_OPEN: &str = "tray.open";
 pub const TRAY_QUIT: &str = "tray.quit";
+pub const START_FAILED: &str = "start.failed";
+pub const START_CONFIG_INVALID: &str = "start.config_invalid";
+pub const START_PORT_UNAVAILABLE: &str = "start.port_unavailable";
 
 #[cfg(test)]
-const KEYS: [&str; 3] = [LANGUAGE_NAME, TRAY_OPEN, TRAY_QUIT];
+const KEYS: [&str; 6] = [
+    LANGUAGE_NAME,
+    TRAY_OPEN,
+    TRAY_QUIT,
+    START_FAILED,
+    START_CONFIG_INVALID,
+    START_PORT_UNAVAILABLE,
+];
 
 #[cfg(test)]
 const OPTIONAL_KEYS: [&str; 2] = [LANGUAGE_FALLBACK, LANGUAGE_DIRECTION];
@@ -70,6 +80,32 @@ impl Translations {
             .get(key)
             .cloned()
             .unwrap_or_else(|| key.to_owned())
+    }
+
+    // Fills placeholders such as {port} in one pass, so braces inside a value stay as they are.
+    pub fn format(&self, key: &str, values: &[(&str, &str)]) -> String {
+        let text = self.text(key);
+        let mut result = String::with_capacity(text.len());
+        let mut rest = text.as_str();
+        while let Some(start) = rest.find('{') {
+            result.push_str(&rest[..start]);
+            let placeholder = &rest[start..];
+            let value = placeholder.find('}').and_then(|end| {
+                values
+                    .iter()
+                    .find(|(name, _)| *name == &placeholder[1..end])
+                    .map(|(_, value)| (end, *value))
+            });
+            if let Some((end, value)) = value {
+                result.push_str(value);
+                rest = &placeholder[end + 1..];
+            } else {
+                result.push('{');
+                rest = &placeholder[1..];
+            }
+        }
+        result.push_str(rest);
+        result
     }
 
     pub fn is_right_to_left(&self) -> bool {
@@ -422,6 +458,25 @@ mod tests {
         let _ = fs::remove_dir_all(&directory);
         fs::create_dir_all(&directory).unwrap();
         directory
+    }
+
+    #[test]
+    fn fills_placeholders_in_one_pass() {
+        let directory = temp_directory("format");
+        fs::write(
+            directory.join("en.lang"),
+            "start.port_unavailable = Port {port} {unknown}: {error} {\n",
+        )
+        .unwrap();
+        let translations = Translations::load(Some("en"), &[directory]);
+        assert_eq!(
+            translations.format(
+                START_PORT_UNAVAILABLE,
+                &[("port", "47820"), ("error", "{port} is in use")]
+            ),
+            "Port 47820 {unknown}: {port} is in use {"
+        );
+        assert_eq!(translations.format("missing.key", &[]), "missing.key");
     }
 
     #[test]

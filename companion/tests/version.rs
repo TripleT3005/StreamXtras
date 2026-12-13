@@ -12,6 +12,10 @@ const DEBIAN_CONTROL: &str = "installer/linux/control";
 const RPM_SPEC: &str = "installer/linux/streamxtras.spec";
 const LINUX_COPYRIGHT: &str = "installer/linux/copyright";
 const MACOS_INFO: &str = "installer/macos/Info.plist";
+const PACKAGE_JSON: &str = "package.json";
+const PACKAGE_LOCK: &str = "package-lock.json";
+const RELEASE_1_2_0: &str =
+    "## [1.2.0] - 2026-12-01\n\n### English\n\n- New\n\n### Deutsch\n\n- Neu\n";
 
 // Helpers
 fn root() -> PathBuf {
@@ -67,6 +71,66 @@ fn assert_unreleased_is_valid(changelog: &str) {
     );
 }
 
+fn assert_newest_release_is(changelog: &str, version: &str) {
+    let newest = changelog_versions(changelog)
+        .into_iter()
+        .find(|name| name != UNRELEASED);
+    assert!(
+        newest.as_deref() == Some(version),
+        "the newest version section of CHANGELOG.md must be [{version}], not {newest:?}"
+    );
+    let section = changelog_section(changelog, version).unwrap_or_default();
+    let date = section
+        .lines()
+        .next()
+        .and_then(|heading| heading.strip_prefix(" - "));
+    assert!(
+        date.is_some_and(is_date),
+        "the heading of [{version}] in CHANGELOG.md must be '## [{version}] - YYYY-MM-DD'"
+    );
+    assert!(
+        is_bilingual(section),
+        "the [{version}] section of CHANGELOG.md needs English and Deutsch"
+    );
+}
+
+fn is_date(text: &str) -> bool {
+    let number = |part: &str, digits: usize| {
+        (part.len() == digits && part.bytes().all(|byte| byte.is_ascii_digit()))
+            .then(|| part.parse::<u32>().ok())
+            .flatten()
+    };
+    let parts: Vec<&str> = text.split('-').collect();
+    let [year, month, day] = parts.as_slice() else {
+        return false;
+    };
+    matches!(
+        (number(year, 4), number(month, 2), number(day, 2)),
+        (Some(_), Some(1..=12), Some(1..=31))
+    )
+}
+
+fn assert_package_versions_are(package: &str, lock: &str, version: &str) {
+    let parse = |path: &str, text: &str| -> serde_json::Value {
+        serde_json::from_str(text).unwrap_or_else(|error| panic!("{path} is not valid: {error}"))
+    };
+    let package = parse(PACKAGE_JSON, package);
+    let lock = parse(PACKAGE_LOCK, lock);
+    for (place, found) in [
+        (PACKAGE_JSON, &package["version"]),
+        (PACKAGE_LOCK, &lock["version"]),
+        (
+            "the root package in package-lock.json",
+            &lock["packages"][""]["version"],
+        ),
+    ] {
+        assert!(
+            found.as_str() == Some(version),
+            "{place} must have the version {version} of companion/Cargo.toml, not {found}"
+        );
+    }
+}
+
 fn is_semantic_version(text: &str) -> bool {
     let (core, suffix) = match text.split_once('-') {
         Some((core, suffix)) => (core, Some(suffix)),
@@ -119,6 +183,16 @@ fn lockfile_matches_the_cargo_version() {
 #[test]
 fn changelog_keeps_unreleased_on_top() {
     assert_unreleased_is_valid(&read("CHANGELOG.md"));
+}
+
+#[test]
+fn newest_changelog_section_matches_the_version() {
+    assert_newest_release_is(&read("CHANGELOG.md"), VERSION);
+}
+
+#[test]
+fn package_files_match_the_cargo_version() {
+    assert_package_versions_are(&read(PACKAGE_JSON), &read(PACKAGE_LOCK), VERSION);
 }
 
 #[test]
@@ -257,6 +331,80 @@ fn unreleased_entries_in_one_language_are_rejected() {
 }
 
 #[test]
+fn newest_release_section_is_validated() {
+    assert_newest_release_is(
+        &format!("# Changelog\n\n## [Unreleased]\n\n{RELEASE_1_2_0}\n## [1.1.0] - 2026-11-30\n"),
+        "1.2.0",
+    );
+    assert_newest_release_is(&format!("# Changelog\n\n{RELEASE_1_2_0}"), "1.2.0");
+}
+
+#[test]
+#[should_panic(expected = "must be [1.2.1], not Some(\"1.2.0\")")]
+fn version_without_changelog_section_is_rejected() {
+    assert_newest_release_is(
+        &format!("# Changelog\n\n## [Unreleased]\n\n{RELEASE_1_2_0}"),
+        "1.2.1",
+    );
+}
+
+#[test]
+#[should_panic(expected = "must be [1.2.0], not None")]
+fn changelog_without_version_sections_is_rejected() {
+    assert_newest_release_is("# Changelog\n\n## [Unreleased]\n", "1.2.0");
+}
+
+#[test]
+#[should_panic(expected = "must be '## [1.2.0] - YYYY-MM-DD'")]
+fn version_heading_without_date_is_rejected() {
+    assert_newest_release_is(
+        &format!(
+            "# Changelog\n\n{}",
+            RELEASE_1_2_0.replace(" - 2026-12-01", "")
+        ),
+        "1.2.0",
+    );
+}
+
+#[test]
+#[should_panic(expected = "[1.2.0] section of CHANGELOG.md needs English and Deutsch")]
+fn version_section_in_one_language_is_rejected() {
+    assert_newest_release_is(
+        "# Changelog\n\n## [1.2.0] - 2026-12-01\n\n### English\n\n- New\n",
+        "1.2.0",
+    );
+}
+
+#[test]
+fn package_versions_are_validated() {
+    assert_package_versions_are(
+        r#"{ "version": "1.2.0" }"#,
+        r#"{ "version": "1.2.0", "packages": { "": { "version": "1.2.0" } } }"#,
+        "1.2.0",
+    );
+}
+
+#[test]
+#[should_panic(expected = "package.json must have the version 1.2.1")]
+fn outdated_package_json_is_rejected() {
+    assert_package_versions_are(
+        r#"{ "version": "1.2.0" }"#,
+        r#"{ "version": "1.2.1", "packages": { "": { "version": "1.2.1" } } }"#,
+        "1.2.1",
+    );
+}
+
+#[test]
+#[should_panic(expected = "the root package in package-lock.json must have the version 1.2.1")]
+fn outdated_lockfile_root_package_is_rejected() {
+    assert_package_versions_are(
+        r#"{ "version": "1.2.1" }"#,
+        r#"{ "version": "1.2.1", "packages": { "": { "version": "1.2.0" } } }"#,
+        "1.2.1",
+    );
+}
+
+#[test]
 fn version_helpers_detect_versions() {
     assert!(is_semantic_version("1.4.2"));
     assert!(is_semantic_version("1.5.0-beta.1"));
@@ -265,4 +413,9 @@ fn version_helpers_detect_versions() {
     assert!(contains_version_literal("Version: 1.4.2"));
     assert!(!contains_version_literal("MinVersion=10.0"));
     assert!(!contains_version_literal("on 127.0.0.1 and"));
+    assert!(is_date("2026-12-07"));
+    assert!(!is_date("2026-13-01"));
+    assert!(!is_date("2026-12-7"));
+    assert!(!is_date("07.12.2026"));
+    assert!(!is_date("2026-12-07 (beta)"));
 }

@@ -11,11 +11,16 @@ language.name = Slovenščina
 
 tray.open = Odpri nastavitve
 tray.quit = Končaj
+start.failed = StreamXtras se ni mogel zagnati.
+start.config_invalid = Datoteka z nastavitvami {file} vsebuje napako: {error}. Popravi napako ali preimenuj datoteko, da se zažene s privzetimi nastavitvami.
+start.port_unavailable = Vrata {port} niso na voljo: {error}. Zapri program, ki uporablja ta vrata, ali vnesi drug »port« v config.json in posodobi brskalniške vire v OBS.
 
 page.title = StreamXtras – Nastavitve
 page.version = Različica {version}
 page.unreachable = Spremljevalna aplikacija ni dosegljiva.
 page.update = Na voljo je različica {version}
+page.update_check = Preverjaj posodobitve
+page.update_check.hint = Največ enkrat na dan vpraša GitHub, ali obstaja novejša različica. Nič se ne prenese.
 page.account = Račun Twitch
 page.overlays = Prekrivni sloji
 page.diagnostics = Diagnostika
@@ -45,6 +50,14 @@ twitch.login_again = Ponovna prijava
 twitch.logout = Odjava
 twitch.request_failed = Zahteva ni uspela: {error}
 twitch.unknown_error = Neznana napaka
+twitch.code_expired = Koda je potekla. Znova začni prijavo.
+twitch.login_expired = Prijava v Twitch je potekla. Znova se prijavi.
+twitch.login_failed = Prijava ni uspela: {detail}
+twitch.unreachable = Twitch ni dosegljiv: {detail}
+twitch.save_failed = Shranjevanje prijave ni uspelo: {detail}
+
+request.status = Spremljevalna aplikacija je odgovorila z napako {status}.
+request.unexpected_answer = Spremljevalna aplikacija je poslala nepričakovan odgovor.
 
 editor.url = URL vira brskalnika v OBS
 editor.url.hint = Dodaj ta prekrivni sloj v OBS kot vir brskalnika s tem URL-jem. Možnost »Lokalna datoteka« pusti neoznačeno.
@@ -85,6 +98,7 @@ form.media.uploading = Nalaganje …
 form.media.uploaded = Naloženo.
 form.media.upload_failed = Nalaganje ni uspelo: {error}
 form.media.too_large = Datoteka je prevelika. Dovoljeno je največ {limit} MB.
+form.media.unsupported = Ta oblika ni podprta. Podprte oblike: {formats}
 form.media.delete = Izbriši datoteko
 form.media.deleted = Datoteka izbrisana.
 form.media.delete_failed = Brisanje ni uspelo: {error}
@@ -277,6 +291,7 @@ test.failed = Pošiljanje preizkusnega obvestila ni uspelo: {error}
 control.live = V živo
 control.replay = Ponovi zadnje obvestilo
 control.replay.hint = Znova prikaže zadnje pravo obvestilo v vseh odprtih oknih obvestil, npr. v OBS
+control.replay.none = Še ni obvestila za ponovni prikaz.
 control.skip = Preskoči trenutno obvestilo
 control.skip.hint = Konča obvestilo, ki je trenutno prikazano v vseh odprtih oknih obvestil
 control.pause = Začasno ustavi obvestila

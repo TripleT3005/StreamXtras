@@ -11,11 +11,16 @@ language.name = Suomi
 
 tray.open = Avaa asetukset
 tray.quit = Lopeta
+start.failed = StreamXtrasin käynnistys epäonnistui.
+start.config_invalid = Asetustiedostossa {file} on virhe: {error}. Korjaa virhe tai nimeä tiedosto uudelleen, niin StreamXtras käynnistyy oletusasetuksilla.
+start.port_unavailable = Portti {port} ei ole käytettävissä: {error}. Sulje porttia käyttävä ohjelma tai anna config.json-tiedostossa toinen "port" ja päivitä OBS:n selainlähteet.
 
 page.title = StreamXtras – Asetukset
 page.version = Versio {version}
 page.unreachable = Companion-sovellukseen ei saada yhteyttä.
 page.update = Versio {version} saatavilla
+page.update_check = Tarkista päivitykset
+page.update_check.hint = Kysyy GitHubilta enintään kerran päivässä, onko uudempaa versiota. Mitään ei ladata.
 page.account = Twitch-tili
 page.overlays = Overlayt
 page.diagnostics = Vianmääritys
@@ -45,6 +50,14 @@ twitch.login_again = Kirjaudu uudelleen
 twitch.logout = Kirjaudu ulos
 twitch.request_failed = Pyyntö epäonnistui: {error}
 twitch.unknown_error = Tuntematon virhe
+twitch.code_expired = Koodi vanhentui. Aloita kirjautuminen uudelleen.
+twitch.login_expired = Twitch-kirjautuminen vanhentui. Kirjaudu uudelleen.
+twitch.login_failed = Kirjautuminen epäonnistui: {detail}
+twitch.unreachable = Twitchiin ei saada yhteyttä: {detail}
+twitch.save_failed = Kirjautumisen tallentaminen epäonnistui: {detail}
+
+request.status = Companion-sovellus vastasi virheellä {status}.
+request.unexpected_answer = Companion-sovellus lähetti odottamattoman vastauksen.
 
 editor.url = OBS-selainlähteen URL
 editor.url.hint = Lisää tämä overlay OBS:ään selainlähteenä tällä URL:llä. Jätä "Paikallinen tiedosto" valitsematta.
@@ -85,6 +98,7 @@ form.media.uploading = Ladataan…
 form.media.uploaded = Ladattu.
 form.media.upload_failed = Lataus epäonnistui: {error}
 form.media.too_large = Tiedosto on liian suuri. Enimmäiskoko on {limit} Mt.
+form.media.unsupported = Tätä muotoa ei tueta. Tuetut muodot: {formats}
 form.media.delete = Poista tiedosto
 form.media.deleted = Tiedosto poistettu.
 form.media.delete_failed = Poisto epäonnistui: {error}
@@ -277,6 +291,7 @@ test.failed = Testi-ilmoituksen lähetys epäonnistui: {error}
 control.live = Live
 control.replay = Toista viimeisin ilmoitus
 control.replay.hint = Näyttää viimeisimmän oikean ilmoituksen uudelleen kaikissa avoimissa ilmoitusruuduissa, esim. OBS:ssä
+control.replay.none = Toistettavaa ilmoitusta ei ole vielä.
 control.skip = Ohita nykyinen ilmoitus
 control.skip.hint = Lopettaa parhaillaan näytettävän ilmoituksen kaikissa avoimissa ilmoitusruuduissa
 control.pause = Keskeytä ilmoitukset

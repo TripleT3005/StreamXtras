@@ -11,11 +11,16 @@ language.name = Igpay Atinlay
 
 tray.open = Openway ettingssay
 tray.quit = Itquay
+start.failed = StreamXtras ouldcay otnay artstay.
+start.config_invalid = Ethay ettingssay ilefay {file} ontainscay anway errorway: {error}. Orrectcay ethay errorway, orway enameray ethay ilefay otay artstay ithway ethay efaultday ettingssay.
+start.port_unavailable = Ortpay {port} isway otnay availableway: {error}. Oseclay ethay ogrampray atthay usesway isthay ortpay, orway enterway anotherway "port" inway config.json andway updateway ethay owserbray ourcessay inway OBS.
 
 page.title = StreamXtras – Ettingssay
 page.version = Ersionvay {version}
 page.unreachable = Ethay ompanioncay appway isway otnay eachableray.
 page.update = Ersionvay {version} availableway
+page.update_check = Eckchay orfay updatesway
+page.update_check.hint = Asksway GitHub atway ostmay onceway away ayday etherwhay away ewernay ersionvay existsway. Othingnay isway ownloadedday.
 page.account = Itchtway accountway
 page.overlays = Overlaysway
 page.diagnostics = Iagnosticsday
@@ -45,6 +50,14 @@ twitch.login_again = Oglay inway againway
 twitch.logout = Oglay outway
 twitch.request_failed = Equestray ailedfay: {error}
 twitch.unknown_error = Unknownway errorway
+twitch.code_expired = Ethay odecay expiredway. Easeplay artstay ethay oginlay againway.
+twitch.login_expired = Ethay Itchtway oginlay expiredway. Easeplay oglay inway againway.
+twitch.login_failed = Oginlay ailedfay: {detail}
+twitch.unreachable = Itchtway isway otnay eachableray: {detail}
+twitch.save_failed = Avingsay ethay oginlay ailedfay: {detail}
+
+request.status = Ethay ompanioncay appway answeredway ithway errorway {status}.
+request.unexpected_answer = Ethay ompanioncay appway entsay anway unexpectedway answerway.
 
 editor.url = OBS owserbray ourcesay URL
 editor.url.hint = Addway isthay overlayway otay OBS asway away owserbray ourcesay ithway isthay URL. Eavelay "Ocallay ilefay" uncheckedway.
@@ -85,6 +98,7 @@ form.media.uploading = Uploadingway…
 form.media.uploaded = Uploadedway.
 form.media.upload_failed = Uploadway ailedfay: {error}
 form.media.too_large = Ethay ilefay isway ootay argelay. Ilesfay ancay ebay upway otay {limit} MB.
+form.media.unsupported = Isthay ormatfay isway otnay upportedsay. Upportedsay ormatsfay: {formats}
 form.media.delete = Eleteday ilefay
 form.media.deleted = Ilefay eletedday.
 form.media.delete_failed = Eletingday ailedfay: {error}
@@ -277,6 +291,7 @@ test.failed = Endingsay ethay esttay alertway ailedfay: {error}
 control.live = Ivelay
 control.replay = Eplayray astlay alertway
 control.replay.hint = Owsshay ethay astlay ealray alertway againway inway everyway openway alertway oxbay, eway.g. inway OBS
+control.replay.none = Onay alertway otay eplayray etyay.
 control.skip = Ipskay urrentcay alertway
 control.skip.hint = Endsway ethay alertway atthay isway ownshay ightray ownay inway everyway openway alertway oxbay
 control.pause = Ausepay alertsway

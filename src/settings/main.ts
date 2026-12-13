@@ -6,6 +6,7 @@ import { MediaLibrary } from "./media-library.ts";
 import type { OverlayEditor } from "./overlay-editor.ts";
 import { setupOverlayEditors } from "./overlay-editors.ts";
 import { setupTwitchAccount } from "./twitch-account.ts";
+import { setupUpdateCheck } from "./update-check.ts";
 
 // Constants
 const tabNames = ["chatbox", "alertbox", "goals", "recent", "topemotes"] as const;
@@ -25,20 +26,6 @@ async function showVersion(): Promise<void> {
     }
   } catch {
     target.textContent = t("page.unreachable");
-  }
-}
-
-async function showUpdate(): Promise<void> {
-  const link = getElement("update-link", HTMLAnchorElement);
-  try {
-    const data = await getLocalJson("/api/update");
-    if (isRecord(data) && data["available"] === true && typeof data["version"] === "string" && typeof data["url"] === "string") {
-      link.href = data["url"];
-      link.textContent = t("page.update", { version: data["version"] });
-      link.hidden = false;
-    }
-  } catch {
-    link.hidden = true;
   }
 }
 
@@ -141,7 +128,7 @@ async function start(): Promise<void> {
     fillOwnChannel();
   });
   void showVersion();
-  void showUpdate();
+  void setupUpdateCheck();
   const media = new MediaLibrary();
   await media.refresh().catch(() => undefined);
   await setupOverlayEditors(media, editors);

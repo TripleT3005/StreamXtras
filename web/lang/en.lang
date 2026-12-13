@@ -11,11 +11,16 @@ language.name = English
 
 tray.open = Open settings
 tray.quit = Quit
+start.failed = StreamXtras could not start.
+start.config_invalid = The settings file {file} contains an error: {error}. Correct the error, or rename the file to start with the default settings.
+start.port_unavailable = Port {port} is not available: {error}. Close the program that uses this port, or enter another "port" in config.json and update the browser sources in OBS.
 
 page.title = StreamXtras – Settings
 page.version = Version {version}
 page.unreachable = The companion app is not reachable.
 page.update = Version {version} available
+page.update_check = Check for updates
+page.update_check.hint = Asks GitHub at most once a day whether a newer version exists. Nothing is downloaded.
 page.account = Twitch account
 page.overlays = Overlays
 page.diagnostics = Diagnostics
@@ -45,6 +50,14 @@ twitch.login_again = Log in again
 twitch.logout = Log out
 twitch.request_failed = Request failed: {error}
 twitch.unknown_error = Unknown error
+twitch.code_expired = The code expired. Please start the login again.
+twitch.login_expired = The Twitch login expired. Please log in again.
+twitch.login_failed = Login failed: {detail}
+twitch.unreachable = Twitch is not reachable: {detail}
+twitch.save_failed = Saving the login failed: {detail}
+
+request.status = The companion app answered with error {status}.
+request.unexpected_answer = The companion app sent an unexpected answer.
 
 editor.url = OBS browser source URL
 editor.url.hint = Add this overlay to OBS as a browser source with this URL. Leave "Local file" unchecked.
@@ -85,6 +98,7 @@ form.media.uploading = Uploading…
 form.media.uploaded = Uploaded.
 form.media.upload_failed = Upload failed: {error}
 form.media.too_large = The file is too large. Files can be up to {limit} MB.
+form.media.unsupported = This format is not supported. Supported formats: {formats}
 form.media.delete = Delete file
 form.media.deleted = File deleted.
 form.media.delete_failed = Deleting failed: {error}
@@ -277,6 +291,7 @@ test.failed = Sending the test alert failed: {error}
 control.live = Live
 control.replay = Replay last alert
 control.replay.hint = Shows the last real alert again in every open alert box, e.g. in OBS
+control.replay.none = No alert to replay yet.
 control.skip = Skip current alert
 control.skip.hint = Ends the alert that is shown right now in every open alert box
 control.pause = Pause alerts

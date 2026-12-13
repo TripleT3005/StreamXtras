@@ -11,11 +11,16 @@ language.name = ɥsılƃuǝ uʍop-ǝpısdn
 
 tray.open = sƃuıʇʇǝs uǝdo
 tray.quit = ʇınb
+start.failed = ˙ʇɹɐʇs ʇou plnoɔ sɐɹʇxɯɐǝɹʇs
+start.config_invalid = ˙sƃuıʇʇǝs ʇlnɐɟǝp ǝɥʇ ɥʇıʍ ʇɹɐʇs oʇ ǝlıɟ ǝɥʇ ǝɯɐuǝɹ ɹo 'ɹoɹɹǝ ǝɥʇ ʇɔǝɹɹoɔ ˙{error} :ɹoɹɹǝ uɐ suıɐʇuoɔ {file} ǝlıɟ sƃuıʇʇǝs ǝɥʇ
+start.port_unavailable = ˙sqo uı sǝɔɹnos ɹǝsʍoɹq ǝɥʇ ǝʇɐpdn puɐ config.json uı „port„ ɹǝɥʇouɐ ɹǝʇuǝ ɹo 'ʇɹod sıɥʇ sǝsn ʇɐɥʇ ɯɐɹƃoɹd ǝɥʇ ǝsolɔ ˙{error} :ǝlqɐlıɐʌɐ ʇou sı {port} ʇɹod
 
 page.title = sƃuıʇʇǝs – sɐɹʇxɯɐǝɹʇs
 page.version = {version} uoısɹǝʌ
 page.unreachable = ˙ǝlqɐɥɔɐǝɹ ʇou sı ddɐ uoıuɐdɯoɔ ǝɥʇ
 page.update = ǝlqɐlıɐʌɐ {version} uoısɹǝʌ
+page.update_check = sǝʇɐpdn ɹoɟ ʞɔǝɥɔ
+page.update_check.hint = ˙pǝpɐoluʍop sı ƃuıɥʇou ˙sʇsıxǝ uoısɹǝʌ ɹǝʍǝu ɐ ɹǝɥʇǝɥʍ ʎɐp ɐ ǝɔuo ʇsoɯ ʇɐ qnɥʇıƃ sʞsɐ
 page.account = ʇunoɔɔɐ ɥɔʇıʍʇ
 page.overlays = sʎɐlɹǝʌo
 page.diagnostics = sɔıʇsouƃɐıp
@@ -45,6 +50,14 @@ twitch.login_again = uıɐƃɐ uı ƃol
 twitch.logout = ʇno ƃol
 twitch.request_failed = {error} :pǝlıɐɟ ʇsǝnbǝɹ
 twitch.unknown_error = ɹoɹɹǝ uʍouʞun
+twitch.code_expired = ˙uıɐƃɐ uıƃol ǝɥʇ ʇɹɐʇs ǝsɐǝld ˙pǝɹıdxǝ ǝpoɔ ǝɥʇ
+twitch.login_expired = ˙uıɐƃɐ uı ƃol ǝsɐǝld ˙pǝɹıdxǝ uıƃol ɥɔʇıʍʇ ǝɥʇ
+twitch.login_failed = {detail} :pǝlıɐɟ uıƃol
+twitch.unreachable = {detail} :ǝlqɐɥɔɐǝɹ ʇou sı ɥɔʇıʍʇ
+twitch.save_failed = {detail} :pǝlıɐɟ uıƃol ǝɥʇ ƃuıʌɐs
+
+request.status = ˙{status} ɹoɹɹǝ ɥʇıʍ pǝɹǝʍsuɐ ddɐ uoıuɐdɯoɔ ǝɥʇ
+request.unexpected_answer = ˙ɹǝʍsuɐ pǝʇɔǝdxǝun uɐ ʇuǝs ddɐ uoıuɐdɯoɔ ǝɥʇ
 
 editor.url = lɹn ǝɔɹnos ɹǝsʍoɹq sqo
 editor.url.hint = ˙pǝʞɔǝɥɔun „ǝlıɟ lɐɔol„ ǝʌɐǝl ˙lɹn sıɥʇ ɥʇıʍ ǝɔɹnos ɹǝsʍoɹq ɐ sɐ sqo oʇ ʎɐlɹǝʌo sıɥʇ ppɐ
@@ -85,6 +98,7 @@ form.media.uploading = …ƃuıpɐoldn
 form.media.uploaded = ˙pǝpɐoldn
 form.media.upload_failed = {error} :pǝlıɐɟ pɐoldn
 form.media.too_large = ˙qɯ {limit} oʇ dn ǝq uɐɔ sǝlıɟ ˙ǝƃɹɐl ooʇ sı ǝlıɟ ǝɥʇ
+form.media.unsupported = {formats} :sʇɐɯɹoɟ pǝʇɹoddns ˙pǝʇɹoddns ʇou sı ʇɐɯɹoɟ sıɥʇ
 form.media.delete = ǝlıɟ ǝʇǝlǝp
 form.media.deleted = ˙pǝʇǝlǝp ǝlıɟ
 form.media.delete_failed = {error} :pǝlıɐɟ ƃuıʇǝlǝp
@@ -277,6 +291,7 @@ test.failed = {error} :pǝlıɐɟ ʇɹǝlɐ ʇsǝʇ ǝɥʇ ƃuıpuǝs
 control.live = ǝʌıl
 control.replay = ʇɹǝlɐ ʇsɐl ʎɐldǝɹ
 control.replay.hint = sqo uı ˙ƃ˙ǝ 'xoq ʇɹǝlɐ uǝdo ʎɹǝʌǝ uı uıɐƃɐ ʇɹǝlɐ lɐǝɹ ʇsɐl ǝɥʇ sʍoɥs
+control.replay.none = ˙ʇǝʎ ʎɐldǝɹ oʇ ʇɹǝlɐ ou
 control.skip = ʇɹǝlɐ ʇuǝɹɹnɔ dıʞs
 control.skip.hint = xoq ʇɹǝlɐ uǝdo ʎɹǝʌǝ uı ʍou ʇɥƃıɹ uʍoɥs sı ʇɐɥʇ ʇɹǝlɐ ǝɥʇ spuǝ
 control.pause = sʇɹǝlɐ ǝsnɐd

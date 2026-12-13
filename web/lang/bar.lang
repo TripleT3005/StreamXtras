@@ -12,11 +12,16 @@ language.fallback = de
 
 tray.open = Eistellunga aufmacha
 tray.quit = Feierabend
+start.failed = StreamXtras hod ned startn kenna.
+start.config_invalid = In da Eistellungsdatei {file} is a Fehla: {error}. Bessa an Fehla aus oda benenn de Datei um, dann startet StreamXtras mit de Standardeistellunga.
+start.port_unavailable = Da Port {port} is ned frei: {error}. Moch des Programm zua, des an Port nimmt, oda trog in da config.json an andan „port“ ei und pass de Browserquelln in OBS o.
 
 page.title = StreamXtras – Eistellunga
 page.version = Version {version}
 page.unreachable = De Companion-App is ned zum Dareicha.
 page.update = Version {version} is do
+page.update_check = Nach Updates schaun
+page.update_check.hint = Frogt hechstens oamoi am Tog bei GitHub, ob's a neiere Version gibt. Obagladn werd nix.
 page.account = Twitch-Konto
 page.overlays = Overlays
 page.diagnostics = Diagnose
@@ -46,6 +51,14 @@ twitch.login_again = Nomoi omeidn
 twitch.logout = Obmeidn
 twitch.request_failed = Anfrog is schiaf ganga: {error}
 twitch.unknown_error = Unbekannta Fehla
+twitch.code_expired = Da Code is obgloffn. Fang 's Omeidn nomoi o.
+twitch.login_expired = De Twitch-Omeidung is obgloffn. Meid di nomoi o.
+twitch.login_failed = Omeidn is schiefganga: {detail}
+twitch.unreachable = Twitch is ned zum dareichn: {detail}
+twitch.save_failed = Speichan vom Login is schiefganga: {detail}
+
+request.status = De Companion-App hod mit Fehla {status} g'antwort.
+request.unexpected_answer = De Companion-App hod a unerwartete Antwort gschickt.
 
 editor.url = URL fia de OBS-Browserquelle
 editor.url.hint = Dua des Overlay mit dera URL ois Browserquelle in OBS eine. „Lokale Datei“ lasst aus.
@@ -86,6 +99,7 @@ form.media.uploading = Werd hochglodn …
 form.media.uploaded = Hochglodn.
 form.media.upload_failed = Hochladn is schiaf ganga: {error}
 form.media.too_large = De Datei is z'groß. Erlaubt san bis {limit} MB.
+form.media.unsupported = Des Format geht ned. Des geht: {formats}
 form.media.delete = Datei löschn
 form.media.deleted = Datei is weg.
 form.media.delete_failed = Löschn is schiaf ganga: {error}
@@ -278,6 +292,7 @@ test.failed = Test-Alert schicka is schiaf ganga: {error}
 control.live = Live
 control.replay = Letztn Alert nomoi
 control.replay.hint = Zoagt an letztn echtn Alert nomoi in jeda offana Alertbox, z. B. in OBS
+control.replay.none = 's gibt no koan Alert zum Wiedahoin.
 control.skip = Aktuelln Alert übaspringa
 control.skip.hint = Beendt an Alert, der grad in jeda offana Alertbox lafft
 control.pause = Alerts pausiern

@@ -11,11 +11,16 @@ language.name = Русский
 
 tray.open = Открыть настройки
 tray.quit = Выход
+start.failed = Не удалось запустить StreamXtras.
+start.config_invalid = Файл настроек {file} содержит ошибку: {error}. Исправь ошибку или переименуй файл, чтобы запустить программу с настройками по умолчанию.
+start.port_unavailable = Порт {port} недоступен: {error}. Закрой программу, которая использует этот порт, или укажи другой «port» в config.json и обнови источники браузера в OBS.
 
 page.title = StreamXtras – Настройки
 page.version = Версия {version}
 page.unreachable = Приложение-компаньон недоступно.
 page.update = Доступна версия {version}
+page.update_check = Проверять обновления
+page.update_check.hint = Не чаще раза в день спрашивает у GitHub, есть ли более новая версия. Ничего не скачивается.
 page.account = Аккаунт Twitch
 page.overlays = Оверлеи
 page.diagnostics = Диагностика
@@ -45,6 +50,14 @@ twitch.login_again = Войти снова
 twitch.logout = Выйти
 twitch.request_failed = Ошибка запроса: {error}
 twitch.unknown_error = Неизвестная ошибка
+twitch.code_expired = Срок действия кода истёк. Начни вход заново.
+twitch.login_expired = Срок входа в Twitch истёк. Войди снова.
+twitch.login_failed = Не удалось войти: {detail}
+twitch.unreachable = Twitch недоступен: {detail}
+twitch.save_failed = Не удалось сохранить вход: {detail}
+
+request.status = Приложение-компаньон ответило ошибкой {status}.
+request.unexpected_answer = Приложение-компаньон прислало неожиданный ответ.
 
 editor.url = URL источника «Браузер» в OBS
 editor.url.hint = Добавь этот оверлей в OBS как источник «Браузер» с этим URL. Флажок «Локальный файл» не ставь.
@@ -85,6 +98,7 @@ form.media.uploading = Загрузка…
 form.media.uploaded = Загружено.
 form.media.upload_failed = Не удалось загрузить: {error}
 form.media.too_large = Файл слишком большой. Допустимо не более {limit} МБ.
+form.media.unsupported = Этот формат не поддерживается. Поддерживаемые форматы: {formats}
 form.media.delete = Удалить файл
 form.media.deleted = Файл удалён.
 form.media.delete_failed = Не удалось удалить: {error}
@@ -277,6 +291,7 @@ test.failed = Не удалось отправить тестовое опове
 control.live = Эфир
 control.replay = Повторить последнее оповещение
 control.replay.hint = Снова показывает последнее настоящее оповещение во всех открытых окнах оповещений, например в OBS
+control.replay.none = Пока нет оповещения для повтора.
 control.skip = Пропустить текущее оповещение
 control.skip.hint = Завершает оповещение, которое сейчас показывается во всех открытых окнах оповещений
 control.pause = Приостановить оповещения

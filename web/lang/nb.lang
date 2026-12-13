@@ -11,11 +11,16 @@ language.name = Norsk bokmål
 
 tray.open = Åpne innstillinger
 tray.quit = Avslutt
+start.failed = StreamXtras kunne ikke starte.
+start.config_invalid = Innstillingsfilen {file} inneholder en feil: {error}. Rett feilen, eller gi filen et nytt navn for å starte med standardinnstillingene.
+start.port_unavailable = Port {port} er ikke tilgjengelig: {error}. Lukk programmet som bruker porten, eller angi en annen «port» i config.json og oppdater nettleserkildene i OBS.
 
 page.title = StreamXtras – Innstillinger
 page.version = Versjon {version}
 page.unreachable = Companion-appen kan ikke nås.
 page.update = Versjon {version} er tilgjengelig
+page.update_check = Se etter oppdateringer
+page.update_check.hint = Spør GitHub høyst én gang om dagen om det finnes en nyere versjon. Ingenting lastes ned.
 page.account = Twitch-konto
 page.overlays = Overlays
 page.diagnostics = Diagnose
@@ -45,6 +50,14 @@ twitch.login_again = Logg inn igjen
 twitch.logout = Logg ut
 twitch.request_failed = Forespørselen mislyktes: {error}
 twitch.unknown_error = Ukjent feil
+twitch.code_expired = Koden er utløpt. Start innloggingen på nytt.
+twitch.login_expired = Twitch-innloggingen er utløpt. Logg inn igjen.
+twitch.login_failed = Innloggingen mislyktes: {detail}
+twitch.unreachable = Twitch kan ikke nås: {detail}
+twitch.save_failed = Kunne ikke lagre innloggingen: {detail}
+
+request.status = Companion-appen svarte med feil {status}.
+request.unexpected_answer = Companion-appen sendte et uventet svar.
 
 editor.url = URL for OBS-nettleserkilden
 editor.url.hint = Legg til denne overlayen i OBS som nettleserkilde med denne URL-en. La «Lokal fil» være uavkrysset.
@@ -85,6 +98,7 @@ form.media.uploading = Laster opp…
 form.media.uploaded = Lastet opp.
 form.media.upload_failed = Opplasting mislyktes: {error}
 form.media.too_large = Filen er for stor. Filer kan være opptil {limit} MB.
+form.media.unsupported = Dette formatet støttes ikke. Støttede formater: {formats}
 form.media.delete = Slett fil
 form.media.deleted = Filen er slettet.
 form.media.delete_failed = Sletting mislyktes: {error}
@@ -277,6 +291,7 @@ test.failed = Sending av testvarselet mislyktes: {error}
 control.live = Live
 control.replay = Spill av siste varsel igjen
 control.replay.hint = Viser det siste ekte varselet igjen i alle åpne varselbokser, f.eks. i OBS
+control.replay.none = Det finnes ikke noe varsel å vise igjen ennå.
 control.skip = Hopp over gjeldende varsel
 control.skip.hint = Avslutter varselet som vises akkurat nå i alle åpne varselbokser
 control.pause = Sett varsler på pause

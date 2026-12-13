@@ -19,6 +19,7 @@ pub struct Config {
     pub twitch_client_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    pub check_for_updates: bool,
     pub overlays: BTreeMap<String, serde_json::Map<String, serde_json::Value>>,
 }
 
@@ -28,6 +29,7 @@ impl Default for Config {
             port: DEFAULT_PORT,
             twitch_client_id: None,
             language: None,
+            check_for_updates: true,
             overlays: BTreeMap::new(),
         }
     }
@@ -59,19 +61,24 @@ pub fn config_path(directory: &Path) -> PathBuf {
     directory.join(CONFIG_FILE)
 }
 
-pub fn load_or_create(directory: &Path) -> Result<(Config, bool), ConfigError> {
+pub fn load(directory: &Path) -> Result<Option<Config>, ConfigError> {
     let path = config_path(directory);
     match fs::read_to_string(&path) {
         Ok(content) => serde_json::from_str(content.trim_start_matches('\u{feff}'))
-            .map(|config| (config, false))
+            .map(Some)
             .map_err(|error| ConfigError::Invalid(path, error)),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            let config = Config::default();
-            save(directory, &config)?;
-            Ok((config, true))
-        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
         Err(error) => Err(ConfigError::Io(path, error)),
     }
+}
+
+pub fn load_or_create(directory: &Path) -> Result<(Config, bool), ConfigError> {
+    if let Some(config) = load(directory)? {
+        return Ok((config, false));
+    }
+    let config = Config::default();
+    save(directory, &config)?;
+    Ok((config, true))
 }
 
 pub fn save(directory: &Path, config: &Config) -> Result<(), ConfigError> {
@@ -159,7 +166,11 @@ mod tests {
         .unwrap();
         assert_eq!(load_or_create(&directory).unwrap().0.port, 50_000);
         fs::write(config_path(&directory), "{}").unwrap();
-        assert_eq!(load_or_create(&directory).unwrap().0.port, DEFAULT_PORT);
+        let (config, _) = load_or_create(&directory).unwrap();
+        assert_eq!(config.port, DEFAULT_PORT);
+        assert!(config.check_for_updates);
+        fs::write(config_path(&directory), r#"{ "checkForUpdates": false }"#).unwrap();
+        assert!(!load_or_create(&directory).unwrap().0.check_for_updates);
         fs::remove_dir_all(directory).unwrap();
     }
 

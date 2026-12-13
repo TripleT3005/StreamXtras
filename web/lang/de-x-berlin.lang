@@ -12,11 +12,16 @@ language.fallback = de
 
 tray.open = Einstellungen uffmachen
 tray.quit = Feierabend
+start.failed = StreamXtras konnte nich starten.
+start.config_invalid = In der Einstellungsdatei {file} is een Fehler: {error}. Mach den Fehler weg oder benenn die Datei um, denn startet StreamXtras mit de Standardeinstellungen.
+start.port_unavailable = Port {port} is nich frei: {error}. Mach det Programm zu, det den Port benutzt, oder trag inne config.json een andern „port“ ein und pass de Browserquellen in OBS an.
 
 page.title = StreamXtras – Einstellungen
 page.version = Version {version}
 page.unreachable = Die Companion-App is nich zu erreichen.
 page.update = Version {version} is da
+page.update_check = Nach Updates kieken
+page.update_check.hint = Fragt höchstens eenmal am Tach bei GitHub, ob et ne neuere Version jibt. Runterjeladen wird nüscht.
 page.account = Twitch-Konto
 page.overlays = Overlays
 page.diagnostics = Diagnose
@@ -46,6 +51,14 @@ twitch.login_again = Nochma anmelden
 twitch.logout = Abmelden
 twitch.request_failed = Anfraje is schiefjeloofen: {error}
 twitch.unknown_error = Unbekannter Fehler
+twitch.code_expired = Der Code is abjeloofen. Fang die Anmeldung nochma an.
+twitch.login_expired = Die Twitch-Anmeldung is abjeloofen. Melde dir nochma an.
+twitch.login_failed = Anmeldung hat nich jeklappt: {detail}
+twitch.unreachable = Twitch is nich zu erreichen: {detail}
+twitch.save_failed = Anmeldung speichern hat nich jeklappt: {detail}
+
+request.status = Die Companion-App hat mit Fehler {status} jeantwortet.
+request.unexpected_answer = Die Companion-App hat 'ne komische Antwort jeschickt.
 
 editor.url = URL für de OBS-Browserquelle
 editor.url.hint = Pack det Overlay mit dieser URL als Browserquelle in OBS rin. „Lokale Datei“ lässte aus.
@@ -86,6 +99,7 @@ form.media.uploading = Wird hochjeladen …
 form.media.uploaded = Hochjeladen.
 form.media.upload_failed = Hochladen is schiefjeloofen: {error}
 form.media.too_large = Die Datei is zu jroß. Bis {limit} MB jeht.
+form.media.unsupported = Det Format jeht nich. Det jeht: {formats}
 form.media.delete = Datei löschen
 form.media.deleted = Datei is wech.
 form.media.delete_failed = Löschen is schiefjeloofen: {error}
@@ -278,6 +292,7 @@ test.failed = Test-Alert schicken is schiefjeloofen: {error}
 control.live = Live
 control.replay = Letzten Alert nochma
 control.replay.hint = Zeigt den letzten echten Alert nochma in jede offene Alertbox, z. B. in OBS
+control.replay.none = Noch keen Alert zum Wiederholen da.
 control.skip = Aktuellen Alert überspringen
 control.skip.hint = Beendet den Alert, der jrade in jede offene Alertbox looft
 control.pause = Alerts pausieren

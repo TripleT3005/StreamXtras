@@ -11,11 +11,16 @@ language.name = Svenska
 
 tray.open = Öppna inställningar
 tray.quit = Avsluta
+start.failed = StreamXtras kunde inte starta.
+start.config_invalid = Inställningsfilen {file} innehåller ett fel: {error}. Rätta felet eller byt namn på filen för att starta med standardinställningarna.
+start.port_unavailable = Port {port} är inte tillgänglig: {error}. Stäng programmet som använder porten, eller ange en annan ”port” i config.json och uppdatera webbläsarkällorna i OBS.
 
 page.title = StreamXtras – Inställningar
 page.version = Version {version}
 page.unreachable = Companion-appen går inte att nå.
 page.update = Version {version} finns
+page.update_check = Sök efter uppdateringar
+page.update_check.hint = Frågar GitHub högst en gång om dagen om det finns en nyare version. Inget laddas ned.
 page.account = Twitch-konto
 page.overlays = Overlays
 page.diagnostics = Diagnostik
@@ -45,6 +50,14 @@ twitch.login_again = Logga in igen
 twitch.logout = Logga ut
 twitch.request_failed = Begäran misslyckades: {error}
 twitch.unknown_error = Okänt fel
+twitch.code_expired = Koden har gått ut. Starta inloggningen igen.
+twitch.login_expired = Twitch-inloggningen har gått ut. Logga in igen.
+twitch.login_failed = Inloggningen misslyckades: {detail}
+twitch.unreachable = Twitch går inte att nå: {detail}
+twitch.save_failed = Det gick inte att spara inloggningen: {detail}
+
+request.status = Companion-appen svarade med fel {status}.
+request.unexpected_answer = Companion-appen skickade ett oväntat svar.
 
 editor.url = URL för OBS-webbläsarkällan
 editor.url.hint = Lägg till den här overlayen i OBS som webbläsarkälla med denna URL. Lämna ”Lokal fil” omarkerad.
@@ -85,6 +98,7 @@ form.media.uploading = Laddar upp…
 form.media.uploaded = Uppladdat.
 form.media.upload_failed = Uppladdningen misslyckades: {error}
 form.media.too_large = Filen är för stor. Filer får vara högst {limit} MB.
+form.media.unsupported = Formatet stöds inte. Format som stöds: {formats}
 form.media.delete = Radera fil
 form.media.deleted = Filen har raderats.
 form.media.delete_failed = Det gick inte att radera: {error}
@@ -277,6 +291,7 @@ test.failed = Det gick inte att skicka testaviseringen: {error}
 control.live = Live
 control.replay = Spela senaste aviseringen igen
 control.replay.hint = Visar den senaste riktiga aviseringen igen i alla öppna aviseringsrutor, t.ex. i OBS
+control.replay.none = Det finns ingen avisering att visa igen än.
 control.skip = Hoppa över aktuell avisering
 control.skip.hint = Avslutar aviseringen som just nu visas i alla öppna aviseringsrutor
 control.pause = Pausa aviseringar

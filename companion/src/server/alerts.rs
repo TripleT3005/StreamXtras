@@ -32,6 +32,6 @@ pub(super) fn control_alerts(request: &Request, state: &AppState) -> Response {
     };
     match state.alert_control.apply(action) {
         Ok(status) => Response::json(200, &status),
-        Err(message) => Response::text(409, message),
+        Err(error) => Response::json(409, &serde_json::json!({ "error": error })),
     }
 }

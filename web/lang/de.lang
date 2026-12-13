@@ -11,11 +11,16 @@ language.name = Deutsch
 
 tray.open = Einstellungen öffnen
 tray.quit = Beenden
+start.failed = StreamXtras konnte nicht starten.
+start.config_invalid = Die Einstellungsdatei {file} enthält einen Fehler: {error}. Korrigiere den Fehler oder benenne die Datei um, um mit den Standardeinstellungen zu starten.
+start.port_unavailable = Port {port} ist nicht verfügbar: {error}. Beende das Programm, das diesen Port nutzt, oder trage in der config.json einen anderen „port“ ein und passe die Browserquellen in OBS an.
 
 page.title = StreamXtras – Einstellungen
 page.version = Version {version}
 page.unreachable = Die Companion-App ist nicht erreichbar.
 page.update = Version {version} verfügbar
+page.update_check = Nach Updates suchen
+page.update_check.hint = Fragt höchstens einmal am Tag bei GitHub nach, ob es eine neuere Version gibt. Heruntergeladen wird nichts.
 page.account = Twitch-Konto
 page.overlays = Overlays
 page.diagnostics = Diagnose
@@ -45,6 +50,14 @@ twitch.login_again = Erneut anmelden
 twitch.logout = Abmelden
 twitch.request_failed = Anfrage fehlgeschlagen: {error}
 twitch.unknown_error = Unbekannter Fehler
+twitch.code_expired = Der Code ist abgelaufen. Starte die Anmeldung bitte neu.
+twitch.login_expired = Die Twitch-Anmeldung ist abgelaufen. Bitte melde dich erneut an.
+twitch.login_failed = Anmeldung fehlgeschlagen: {detail}
+twitch.unreachable = Twitch ist nicht erreichbar: {detail}
+twitch.save_failed = Die Anmeldung konnte nicht gespeichert werden: {detail}
+
+request.status = Die Companion-App hat mit Fehler {status} geantwortet.
+request.unexpected_answer = Die Companion-App hat eine unerwartete Antwort geschickt.
 
 editor.url = URL für die OBS-Browserquelle
 editor.url.hint = Füge dieses Overlay mit dieser URL als Browserquelle in OBS hinzu. Lass „Lokale Datei“ dabei ausgeschaltet.
@@ -85,6 +98,7 @@ form.media.uploading = Wird hochgeladen …
 form.media.uploaded = Hochgeladen.
 form.media.upload_failed = Hochladen fehlgeschlagen: {error}
 form.media.too_large = Die Datei ist zu groß. Erlaubt sind bis zu {limit} MB.
+form.media.unsupported = Dieses Format wird nicht unterstützt. Unterstützte Formate: {formats}
 form.media.delete = Datei löschen
 form.media.deleted = Datei gelöscht.
 form.media.delete_failed = Löschen fehlgeschlagen: {error}
@@ -277,6 +291,7 @@ test.failed = Senden des Test-Alerts fehlgeschlagen: {error}
 control.live = Live
 control.replay = Letzten Alert wiederholen
 control.replay.hint = Zeigt den letzten echten Alert erneut in jeder offenen Alertbox, z. B. in OBS
+control.replay.none = Noch kein Alert zum Wiederholen vorhanden.
 control.skip = Aktuellen Alert überspringen
 control.skip.hint = Beendet den Alert, der gerade in jeder offenen Alertbox läuft
 control.pause = Alerts pausieren

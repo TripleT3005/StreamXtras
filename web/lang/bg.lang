@@ -11,11 +11,16 @@ language.name = Български
 
 tray.open = Отвори настройките
 tray.quit = Изход
+start.failed = StreamXtras не можа да стартира.
+start.config_invalid = Файлът с настройки {file} съдържа грешка: {error}. Поправи грешката или преименувай файла, за да стартираш с настройките по подразбиране.
+start.port_unavailable = Портът {port} не е наличен: {error}. Затвори програмата, която използва този порт, или въведи друг „port“ в config.json и обнови браузърните източници в OBS.
 
 page.title = StreamXtras – Настройки
 page.version = Версия {version}
 page.unreachable = Придружаващото приложение не е достъпно.
 page.update = Налична е версия {version}
+page.update_check = Проверка за обновления
+page.update_check.hint = Пита GitHub най-много веднъж на ден дали има по-нова версия. Нищо не се изтегля.
 page.account = Профил в Twitch
 page.overlays = Наслагвания
 page.diagnostics = Диагностика
@@ -45,6 +50,14 @@ twitch.login_again = Влез отново
 twitch.logout = Изход от профила
 twitch.request_failed = Заявката е неуспешна: {error}
 twitch.unknown_error = Неизвестна грешка
+twitch.code_expired = Кодът изтече. Започни влизането отново.
+twitch.login_expired = Входът в Twitch изтече. Влез отново.
+twitch.login_failed = Входът не бе успешен: {detail}
+twitch.unreachable = Twitch не е достъпен: {detail}
+twitch.save_failed = Запазването на входа не бе успешно: {detail}
+
+request.status = Придружаващото приложение отговори с грешка {status}.
+request.unexpected_answer = Придружаващото приложение изпрати неочакван отговор.
 
 editor.url = URL на браузърния източник в OBS
 editor.url.hint = Добави това наслагване в OBS като браузърен източник с този URL. Остави „Локален файл“ без отметка.
@@ -85,6 +98,7 @@ form.media.uploading = Качване…
 form.media.uploaded = Качено.
 form.media.upload_failed = Качването е неуспешно: {error}
 form.media.too_large = Файлът е твърде голям. Разрешени са до {limit} MB.
+form.media.unsupported = Този формат не се поддържа. Поддържани формати: {formats}
 form.media.delete = Изтрий файла
 form.media.deleted = Файлът е изтрит.
 form.media.delete_failed = Изтриването е неуспешно: {error}
@@ -277,6 +291,7 @@ test.failed = Изпращането на тестовото известие е
 control.live = На живо
 control.replay = Повтори последното известие
 control.replay.hint = Показва отново последното истинско известие във всички отворени прозорци за известия, напр. в OBS
+control.replay.none = Все още няма известие за повторно показване.
 control.skip = Пропусни текущото известие
 control.skip.hint = Прекратява известието, което се показва в момента във всички отворени прозорци за известия
 control.pause = Постави известията на пауза

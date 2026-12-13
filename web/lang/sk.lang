@@ -11,11 +11,16 @@ language.name = Slovenčina
 
 tray.open = Otvoriť nastavenia
 tray.quit = Ukončiť
+start.failed = StreamXtras sa nepodarilo spustiť.
+start.config_invalid = Súbor nastavení {file} obsahuje chybu: {error}. Oprav chybu alebo súbor premenuj, aby sa StreamXtras spustil s predvoleným nastavením.
+start.port_unavailable = Port {port} nie je k dispozícii: {error}. Zatvor program, ktorý tento port používa, alebo zadaj v config.json iný „port“ a uprav zdroje prehliadača v OBS.
 
 page.title = StreamXtras – Nastavenia
 page.version = Verzia {version}
 page.unreachable = Sprievodná aplikácia nie je dostupná.
 page.update = K dispozícii je verzia {version}
+page.update_check = Hľadať aktualizácie
+page.update_check.hint = Najviac raz denne sa opýta GitHubu, či existuje novšia verzia. Nič sa nesťahuje.
 page.account = Účet Twitch
 page.overlays = Overlaye
 page.diagnostics = Diagnostika
@@ -45,6 +50,14 @@ twitch.login_again = Prihlásiť znova
 twitch.logout = Odhlásiť
 twitch.request_failed = Požiadavka zlyhala: {error}
 twitch.unknown_error = Neznáma chyba
+twitch.code_expired = Platnosť kódu vypršala. Začni prihlásenie znova.
+twitch.login_expired = Prihlásenie na Twitch vypršalo. Prihlás sa znova.
+twitch.login_failed = Prihlásenie zlyhalo: {detail}
+twitch.unreachable = Twitch nie je dostupný: {detail}
+twitch.save_failed = Uloženie prihlásenia zlyhalo: {detail}
+
+request.status = Sprievodná aplikácia odpovedala chybou {status}.
+request.unexpected_answer = Sprievodná aplikácia poslala neočakávanú odpoveď.
 
 editor.url = URL zdroja prehliadača v OBS
 editor.url.hint = Pridaj tento overlay do OBS ako zdroj prehliadača s touto URL. Políčko „Lokálny súbor“ nechaj nezaškrtnuté.
@@ -85,6 +98,7 @@ form.media.uploading = Nahráva sa…
 form.media.uploaded = Nahrané.
 form.media.upload_failed = Nahrávanie zlyhalo: {error}
 form.media.too_large = Súbor je príliš veľký. Povolených je najviac {limit} MB.
+form.media.unsupported = Tento formát nie je podporovaný. Podporované formáty: {formats}
 form.media.delete = Odstrániť súbor
 form.media.deleted = Súbor odstránený.
 form.media.delete_failed = Odstránenie zlyhalo: {error}
@@ -277,6 +291,7 @@ test.failed = Odoslanie testovacieho upozornenia zlyhalo: {error}
 control.live = Naživo
 control.replay = Prehrať posledné upozornenie znova
 control.replay.hint = Znova zobrazí posledné skutočné upozornenie vo všetkých otvorených oknách upozornení, napr. v OBS
+control.replay.none = Zatiaľ nie je žiadne upozornenie na opätovné zobrazenie.
 control.skip = Preskočiť aktuálne upozornenie
 control.skip.hint = Ukončí upozornenie, ktoré sa práve zobrazuje vo všetkých otvorených oknách upozornení
 control.pause = Pozastaviť upozornenia

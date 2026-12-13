@@ -11,11 +11,16 @@ language.name = Čeština
 
 tray.open = Otevřít nastavení
 tray.quit = Ukončit
+start.failed = StreamXtras se nepodařilo spustit.
+start.config_invalid = Soubor nastavení {file} obsahuje chybu: {error}. Oprav chybu nebo soubor přejmenuj, aby se StreamXtras spustil s výchozím nastavením.
+start.port_unavailable = Port {port} není k dispozici: {error}. Zavři program, který tento port používá, nebo zadej v config.json jiný „port“ a uprav zdroje prohlížeče v OBS.
 
 page.title = StreamXtras – Nastavení
 page.version = Verze {version}
 page.unreachable = Doprovodná aplikace není dostupná.
 page.update = K dispozici je verze {version}
+page.update_check = Hledat aktualizace
+page.update_check.hint = Nejvýše jednou denně se zeptá GitHubu, zda existuje novější verze. Nic se nestahuje.
 page.account = Účet Twitch
 page.overlays = Overlaye
 page.diagnostics = Diagnostika
@@ -45,6 +50,14 @@ twitch.login_again = Přihlásit znovu
 twitch.logout = Odhlásit
 twitch.request_failed = Požadavek selhal: {error}
 twitch.unknown_error = Neznámá chyba
+twitch.code_expired = Platnost kódu vypršela. Začni přihlášení znovu.
+twitch.login_expired = Přihlášení k Twitchi vypršelo. Přihlas se znovu.
+twitch.login_failed = Přihlášení se nezdařilo: {detail}
+twitch.unreachable = Twitch není dostupný: {detail}
+twitch.save_failed = Uložení přihlášení se nezdařilo: {detail}
+
+request.status = Doprovodná aplikace odpověděla chybou {status}.
+request.unexpected_answer = Doprovodná aplikace poslala neočekávanou odpověď.
 
 editor.url = URL zdroje prohlížeče v OBS
 editor.url.hint = Přidej tento overlay do OBS jako zdroj prohlížeče s touto URL. Políčko „Místní soubor“ nech nezaškrtnuté.
@@ -85,6 +98,7 @@ form.media.uploading = Nahrávání…
 form.media.uploaded = Nahráno.
 form.media.upload_failed = Nahrání selhalo: {error}
 form.media.too_large = Soubor je příliš velký. Povoleno je až {limit} MB.
+form.media.unsupported = Tento formát není podporován. Podporované formáty: {formats}
 form.media.delete = Smazat soubor
 form.media.deleted = Soubor smazán.
 form.media.delete_failed = Smazání selhalo: {error}
@@ -277,6 +291,7 @@ test.failed = Odeslání testovacího upozornění selhalo: {error}
 control.live = Živě
 control.replay = Přehrát poslední upozornění znovu
 control.replay.hint = Znovu zobrazí poslední skutečné upozornění ve všech otevřených oknech upozornění, např. v OBS
+control.replay.none = Zatím není žádné upozornění k opětovnému zobrazení.
 control.skip = Přeskočit aktuální upozornění
 control.skip.hint = Ukončí upozornění, které se právě zobrazuje ve všech otevřených oknech upozornění
 control.pause = Pozastavit upozornění

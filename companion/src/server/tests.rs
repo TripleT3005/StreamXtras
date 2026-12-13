@@ -1,6 +1,8 @@
 use std::fs;
 use std::io::Write as _;
 
+use tungstenite::client::IntoClientRequest;
+
 use super::media::query_value;
 use super::*;
 use crate::config;
@@ -83,7 +85,7 @@ fn put(path: &str, origin: &str, content_type: &str, body: &str) -> Request {
 fn reply(request: &Request, state: &AppState) -> Response {
     match route(request, state) {
         Outcome::Reply(response) => response,
-        Outcome::EventStream => panic!("unexpected event stream"),
+        Outcome::EventStream | Outcome::WebSocket { .. } => panic!("unexpected event stream"),
     }
 }
 
@@ -106,6 +108,38 @@ fn rejects_foreign_hosts() {
     assert_eq!(reply(&foreign, &test.state).status, 421);
     let missing = request("GET /api/health HTTP/1.1\r\n\r\n");
     assert_eq!(reply(&missing, &test.state).status, 421);
+    assert_eq!(reply(&get("/api/health"), &test.state).status, 200);
+}
+
+#[test]
+fn rejects_api_reads_from_other_sites() {
+    let test = test_state("fetch-site");
+    let fetch = |path: &str, site: &str| {
+        request(&format!(
+            "GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nSec-Fetch-Site: {site}\r\n\r\n"
+        ))
+    };
+    for site in ["cross-site", "same-site", "Cross-Site"] {
+        for path in ["/api/twitch/users/abc", "/api/health", "/api/stats"] {
+            assert_eq!(
+                reply(&fetch(path, site), &test.state).status,
+                403,
+                "{site} {path}"
+            );
+        }
+        assert_eq!(
+            reply(&fetch("/chatbox/", site), &test.state).status,
+            200,
+            "{site}"
+        );
+    }
+    for site in ["same-origin", "none"] {
+        assert_eq!(
+            reply(&fetch("/api/health", site), &test.state).status,
+            200,
+            "{site}"
+        );
+    }
     assert_eq!(reply(&get("/api/health"), &test.state).status, 200);
 }
 
@@ -317,7 +351,11 @@ fn controls_alerts_from_the_settings_page_only() {
         403
     );
     assert_eq!(control(&origin, r#"{"action":"stop"}"#).status, 400);
-    assert_eq!(control(&origin, r#"{"action":"replay"}"#).status, 409);
+    let replay = control(&origin, r#"{"action":"replay"}"#);
+    assert_eq!(
+        (replay.status, replay.body.as_slice()),
+        (409, &br#"{"error":"noAlertToReplay"}"#[..])
+    );
     let paused = control(&origin, r#"{"action":"pause"}"#);
     assert_eq!(paused.status, 200);
     assert!(
@@ -492,7 +530,7 @@ fn rejects_unsafe_media_requests() {
         (unsupported.status, unsupported.body.as_slice()),
         (
             415,
-            &b"Supported formats: MP3, OGG, WAV, PNG, GIF, WebP, JPEG, MP4, WebM"[..]
+            &br#"{"error":"unsupportedFormat","formats":["MP3","OGG","WAV","PNG","GIF","WebP","JPEG","MP4","WebM"]}"#[..]
         )
     );
     assert_eq!(
@@ -517,6 +555,13 @@ fn rejects_unsafe_media_requests() {
     assert_eq!(reply(&foreign_delete, &test.state).status, 403);
 }
 
+fn websocket_upgrade(origin: &str, version: &str) -> Request {
+    // The key of the example handshake in RFC 6455
+    request(&format!(
+        "GET /api/events HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\n{origin}Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: {version}\r\n\r\n"
+    ))
+}
+
 #[test]
 fn starts_event_streams() {
     let test = test_state("events");
@@ -524,6 +569,75 @@ fn starts_event_streams() {
         route(&get("/api/events"), &test.state),
         Outcome::EventStream
     ));
+    let upgrade = websocket_upgrade(&format!("Origin: http://localhost:{PORT}\r\n"), "13");
+    assert!(matches!(
+        route(&upgrade, &test.state),
+        Outcome::WebSocket { accept_key } if accept_key == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+    ));
+}
+
+#[test]
+fn accepts_websockets_from_local_pages_only() {
+    let test = test_state("websocket-origin");
+    for origin in ["Origin: https://evil.example\r\n", "Origin: null\r\n", ""] {
+        let upgrade = websocket_upgrade(origin, "13");
+        assert_eq!(reply(&upgrade, &test.state).status, 403, "{origin}");
+    }
+    let old_version = websocket_upgrade(&format!("Origin: http://127.0.0.1:{PORT}\r\n"), "8");
+    assert_eq!(reply(&old_version, &test.state).status, 400);
+}
+
+#[test]
+fn streams_events_over_a_websocket_until_the_page_closes_it() {
+    let test = test_state("websocket");
+    let state = &test.state;
+    let (client, server) = connected_pair();
+    client
+        .set_read_timeout(Some(Duration::from_millis(200)))
+        .unwrap();
+    thread::scope(|scope| {
+        let connection = scope.spawn(move || handle_connection(&server, state));
+        let mut request = format!("ws://127.0.0.1:{PORT}/api/events")
+            .into_client_request()
+            .unwrap();
+        let origin = format!("http://127.0.0.1:{PORT}").parse().unwrap();
+        request.headers_mut().insert("Origin", origin);
+        let (mut socket, _) = tungstenite::client(request, client).unwrap();
+
+        state
+            .events
+            .publish("stats", &serde_json::json!({ "followers": 3 }));
+        let message = socket.read().unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(message.to_text().unwrap()).unwrap(),
+            serde_json::json!({ "event": "stats", "data": { "followers": 3 } })
+        );
+
+        // The server reads between its writes, so further events let it see the close frame.
+        socket.close(None).unwrap();
+        let is_closed = (0..25).any(|_| {
+            state
+                .events
+                .publish("stats", &serde_json::json!({ "followers": 4 }));
+            loop {
+                match socket.read() {
+                    Ok(_) => {}
+                    Err(tungstenite::Error::ConnectionClosed) => return true,
+                    Err(tungstenite::Error::Io(error))
+                        if matches!(
+                            error.kind(),
+                            io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                        ) =>
+                    {
+                        return false;
+                    }
+                    Err(error) => panic!("{error}"),
+                }
+            }
+        });
+        assert!(is_closed, "the server should answer the close frame");
+        connection.join().unwrap();
+    });
 }
 
 #[test]
@@ -597,6 +711,7 @@ fn rejects_foreign_origins_on_every_write_route() {
         ("PUT", "/api/alerts/test"),
         ("PUT", "/api/alerts/control"),
         ("PUT", "/api/language"),
+        ("PUT", "/api/update"),
         ("PUT", "/api/tts"),
         ("PUT", "/api/media?name=x.png"),
         ("PUT", "/api/overlays/chatbox/settings"),
@@ -703,4 +818,43 @@ fn settings_page_uses_the_same_upload_limit() {
         .map(|factor| factor.trim().replace('_', "").parse::<usize>().unwrap())
         .product::<usize>();
     assert_eq!(limit, http::MAX_UPLOAD_BYTES);
+}
+
+#[test]
+fn turns_the_update_check_off_from_the_settings_page_only() {
+    let mut test = test_state("update-check");
+    let http = Arc::new(FakeHttp::with(&[(200, "[]")]));
+    test.state.update = Arc::new(UpdateChecker::new(http.clone(), &test.root, "0.0.0"));
+    let origin = format!("http://127.0.0.1:{PORT}");
+    let switch = |origin: &str, body: &str| {
+        reply(
+            &put("/api/update", origin, "application/json", body),
+            &test.state,
+        )
+    };
+    assert_eq!(
+        switch("https://evil.example", r#"{"checkForUpdates":false}"#).status,
+        403
+    );
+    assert_eq!(switch(&origin, r#"{"checkForUpdates":"no"}"#).status, 400);
+
+    let turned_off = switch(&origin, r#"{"checkForUpdates":false}"#);
+    assert_eq!(turned_off.status, 200);
+    let status: serde_json::Value = serde_json::from_slice(&turned_off.body).unwrap();
+    assert_eq!(
+        (&status["enabled"], &status["available"]),
+        (&false.into(), &false.into())
+    );
+    assert!(!lock(&test.state.config).check_for_updates);
+    let (stored, _) = config::load_or_create(&test.state.config_dir).unwrap();
+    assert!(!stored.check_for_updates);
+    let status: serde_json::Value =
+        serde_json::from_slice(&reply(&get("/api/update"), &test.state).body).unwrap();
+    assert_eq!(status["enabled"], false);
+    assert!(http.requests.lock().unwrap().is_empty());
+
+    let turned_on = switch(&origin, r#"{"checkForUpdates":true}"#);
+    let status: serde_json::Value = serde_json::from_slice(&turned_on.body).unwrap();
+    assert_eq!(status["enabled"], true);
+    assert_eq!(http.requests.lock().unwrap().len(), 1);
 }

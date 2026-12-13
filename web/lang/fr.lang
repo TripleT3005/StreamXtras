@@ -11,11 +11,16 @@ language.name = Français
 
 tray.open = Ouvrir les paramètres
 tray.quit = Quitter
+start.failed = StreamXtras n’a pas pu démarrer.
+start.config_invalid = Le fichier de paramètres {file} contient une erreur : {error}. Corrige l’erreur ou renomme le fichier pour démarrer avec les paramètres par défaut.
+start.port_unavailable = Le port {port} n’est pas disponible : {error}. Ferme le programme qui utilise ce port, ou indique un autre « port » dans config.json et mets à jour les sources navigateur dans OBS.
 
 page.title = StreamXtras – Paramètres
 page.version = Version {version}
 page.unreachable = L’application compagnon est injoignable.
 page.update = Version {version} disponible
+page.update_check = Rechercher des mises à jour
+page.update_check.hint = Demande à GitHub au plus une fois par jour si une version plus récente existe. Rien n’est téléchargé.
 page.account = Compte Twitch
 page.overlays = Overlays
 page.diagnostics = Diagnostic
@@ -45,6 +50,14 @@ twitch.login_again = Se reconnecter
 twitch.logout = Se déconnecter
 twitch.request_failed = La requête a échoué : {error}
 twitch.unknown_error = Erreur inconnue
+twitch.code_expired = Le code a expiré. Recommence la connexion.
+twitch.login_expired = La connexion Twitch a expiré. Reconnecte-toi.
+twitch.login_failed = Échec de la connexion : {detail}
+twitch.unreachable = Twitch est injoignable : {detail}
+twitch.save_failed = Impossible d’enregistrer la connexion : {detail}
+
+request.status = L’application compagnon a répondu avec l’erreur {status}.
+request.unexpected_answer = L’application compagnon a envoyé une réponse inattendue.
 
 editor.url = URL de la source navigateur OBS
 editor.url.hint = Ajoute cet overlay à OBS comme source navigateur avec cette URL. Laisse « Fichier local » décoché.
@@ -85,6 +98,7 @@ form.media.uploading = Import en cours…
 form.media.uploaded = Importé.
 form.media.upload_failed = L’import a échoué : {error}
 form.media.too_large = Le fichier est trop volumineux. La taille maximale est de {limit} Mo.
+form.media.unsupported = Ce format n’est pas pris en charge. Formats pris en charge : {formats}
 form.media.delete = Supprimer le fichier
 form.media.deleted = Fichier supprimé.
 form.media.delete_failed = La suppression a échoué : {error}
@@ -277,6 +291,7 @@ test.failed = L’envoi de l’alerte de test a échoué : {error}
 control.live = En direct
 control.replay = Rejouer la dernière alerte
 control.replay.hint = Réaffiche la dernière vraie alerte dans toutes les boîtes d’alertes ouvertes, par ex. dans OBS
+control.replay.none = Aucune alerte à rejouer pour l’instant.
 control.skip = Passer l’alerte en cours
 control.skip.hint = Termine l’alerte affichée en ce moment dans toutes les boîtes d’alertes ouvertes
 control.pause = Mettre les alertes en pause

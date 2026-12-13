@@ -12,11 +12,16 @@ language.direction = rtl
 
 tray.open = פתיחת ההגדרות
 tray.quit = יציאה
+start.failed = לא ניתן היה להפעיל את StreamXtras.
+start.config_invalid = קובץ ההגדרות {file} מכיל שגיאה: {error}. יש לתקן את השגיאה או לשנות את שם הקובץ כדי להפעיל עם הגדרות ברירת המחדל.
+start.port_unavailable = הפורט {port} אינו זמין: {error}. יש לסגור את התוכנה שמשתמשת בפורט הזה, או להזין "port" אחר ב-config.json ולעדכן את מקורות הדפדפן ב-OBS.
 
 page.title = StreamXtras – הגדרות
 page.version = גרסה {version}
 page.unreachable = אין גישה לאפליקציה הנלווית.
 page.update = גרסה {version} זמינה
+page.update_check = בדיקת עדכונים
+page.update_check.hint = שואל את GitHub לכל היותר פעם ביום אם קיימת גרסה חדשה יותר. שום דבר לא מורד.
 page.account = חשבון Twitch
 page.overlays = שכבות
 page.diagnostics = אבחון
@@ -46,6 +51,14 @@ twitch.login_again = התחברות מחדש
 twitch.logout = התנתקות
 twitch.request_failed = הבקשה נכשלה: {error}
 twitch.unknown_error = שגיאה לא ידועה
+twitch.code_expired = תוקף הקוד פג. יש להתחיל את ההתחברות מחדש.
+twitch.login_expired = תוקף ההתחברות ל-Twitch פג. יש להתחבר מחדש.
+twitch.login_failed = ההתחברות נכשלה: {detail}
+twitch.unreachable = אין גישה ל-Twitch: {detail}
+twitch.save_failed = שמירת ההתחברות נכשלה: {detail}
+
+request.status = האפליקציה הנלווית ענתה עם השגיאה {status}.
+request.unexpected_answer = האפליקציה הנלווית שלחה תשובה לא צפויה.
 
 editor.url = כתובת מקור הדפדפן ב-OBS
 editor.url.hint = יש להוסיף את השכבה הזו ל-OBS כמקור דפדפן עם הכתובת הזו. אין לסמן "קובץ מקומי".
@@ -86,6 +99,7 @@ form.media.uploading = מעלה…
 form.media.uploaded = הועלה.
 form.media.upload_failed = ההעלאה נכשלה: {error}
 form.media.too_large = הקובץ גדול מדי. הגודל המרבי הוא {limit} MB.
+form.media.unsupported = הפורמט הזה אינו נתמך. פורמטים נתמכים: {formats}
 form.media.delete = מחיקת הקובץ
 form.media.deleted = הקובץ נמחק.
 form.media.delete_failed = המחיקה נכשלה: {error}
@@ -278,6 +292,7 @@ test.failed = שליחת התראת הבדיקה נכשלה: {error}
 control.live = שידור חי
 control.replay = הצגה חוזרת של ההתראה האחרונה
 control.replay.hint = מציג שוב את ההתראה האמיתית האחרונה בכל תיבות ההתראות הפתוחות, למשל ב-OBS
+control.replay.none = עדיין אין התראה להצגה חוזרת.
 control.skip = דילוג על ההתראה הנוכחית
 control.skip.hint = מסיים את ההתראה שמוצגת כעת בכל תיבות ההתראות הפתוחות
 control.pause = השהיית התראות

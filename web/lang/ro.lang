@@ -11,11 +11,16 @@ language.name = Română
 
 tray.open = Deschide setările
 tray.quit = Ieșire
+start.failed = StreamXtras nu a putut porni.
+start.config_invalid = Fișierul de setări {file} conține o eroare: {error}. Corectează eroarea sau redenumește fișierul pentru a porni cu setările implicite.
+start.port_unavailable = Portul {port} nu este disponibil: {error}. Închide programul care folosește acest port sau introdu alt „port” în config.json și actualizează sursele de browser din OBS.
 
 page.title = StreamXtras – Setări
 page.version = Versiunea {version}
 page.unreachable = Aplicația însoțitoare nu poate fi accesată.
 page.update = Versiunea {version} este disponibilă
+page.update_check = Caută actualizări
+page.update_check.hint = Întreabă GitHub cel mult o dată pe zi dacă există o versiune mai nouă. Nu se descarcă nimic.
 page.account = Cont Twitch
 page.overlays = Overlay-uri
 page.diagnostics = Diagnosticare
@@ -45,6 +50,14 @@ twitch.login_again = Autentifică-te din nou
 twitch.logout = Deconectare
 twitch.request_failed = Cererea a eșuat: {error}
 twitch.unknown_error = Eroare necunoscută
+twitch.code_expired = Codul a expirat. Pornește din nou autentificarea.
+twitch.login_expired = Autentificarea Twitch a expirat. Autentifică-te din nou.
+twitch.login_failed = Autentificarea a eșuat: {detail}
+twitch.unreachable = Twitch nu poate fi accesat: {detail}
+twitch.save_failed = Salvarea autentificării a eșuat: {detail}
+
+request.status = Aplicația însoțitoare a răspuns cu eroarea {status}.
+request.unexpected_answer = Aplicația însoțitoare a trimis un răspuns neașteptat.
 
 editor.url = URL-ul sursei de browser OBS
 editor.url.hint = Adaugă acest overlay în OBS ca sursă de browser cu acest URL. Lasă „Fișier local” nebifat.
@@ -85,6 +98,7 @@ form.media.uploading = Se încarcă…
 form.media.uploaded = Încărcat.
 form.media.upload_failed = Încărcarea a eșuat: {error}
 form.media.too_large = Fișierul este prea mare. Sunt permiși cel mult {limit} MB.
+form.media.unsupported = Acest format nu este acceptat. Formate acceptate: {formats}
 form.media.delete = Șterge fișierul
 form.media.deleted = Fișier șters.
 form.media.delete_failed = Ștergerea a eșuat: {error}
@@ -277,6 +291,7 @@ test.failed = Trimiterea alertei de test a eșuat: {error}
 control.live = Live
 control.replay = Repetă ultima alertă
 control.replay.hint = Afișează din nou ultima alertă reală în toate ferestrele de alerte deschise, de ex. în OBS
+control.replay.none = Încă nu există nicio alertă de reafișat.
 control.skip = Sari peste alerta curentă
 control.skip.hint = Încheie alerta afișată acum în toate ferestrele de alerte deschise
 control.pause = Întrerupe alertele

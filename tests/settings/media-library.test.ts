@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { MAX_UPLOAD_BYTES, MediaLibrary } from "../../src/settings/media-library.ts";
+import { MAX_UPLOAD_BYTES, MediaLibrary, UnsupportedFormatError } from "../../src/settings/media-library.ts";
+import { HttpStatusError, UnexpectedAnswerError } from "../../src/shared/http.ts";
 
 // Fake fetch
 const originalFetch = globalThis.fetch;
@@ -44,5 +45,31 @@ describe("media uploads", () => {
   test("reports a 413 answer as a file that is too large", async () => {
     answerWith(() => new Response("Request too large", { status: 413 }));
     await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), { message: "File too large" });
+  });
+
+  test("reports an unsupported format with the formats the companion app accepts", async () => {
+    answerWith(() => Response.json({ error: "unsupportedFormat", formats: ["PNG", "MP4"] }, { status: 415 }));
+    await assert.rejects(
+      new MediaLibrary().upload(fileOfSize(1)),
+      (error: unknown) => error instanceof UnsupportedFormatError && error.formats.join(", ") === "PNG, MP4",
+    );
+  });
+
+  test("reports other failures with the status", async () => {
+    answerWith(() => new Response("broken", { status: 500 }));
+    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), (error: unknown) => error instanceof HttpStatusError && error.status === 500);
+  });
+
+  test("reports an answer without the stored file as unexpected", async () => {
+    answerWith(() => Response.json({ stored: true }, { status: 201 }));
+    await assert.rejects(new MediaLibrary().upload(fileOfSize(1)), (error: unknown) => error instanceof UnexpectedAnswerError);
+  });
+});
+
+describe("media deletion", () => {
+  test("reports a failed deletion with the status", async () => {
+    answerWith(() => new Response("broken", { status: 500 }));
+    await assert.rejects(new MediaLibrary().remove("clip.mp4"), (error: unknown) => error instanceof HttpStatusError && error.status === 500);
+    assert.deepEqual(requests, ["/api/media/clip.mp4"]);
   });
 });

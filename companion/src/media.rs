@@ -134,12 +134,8 @@ pub fn detect_format(bytes: &[u8]) -> Option<MediaFormat> {
     format_for_extension(extension)
 }
 
-pub fn supported_formats() -> String {
-    FORMATS
-        .iter()
-        .map(|format| format.name)
-        .collect::<Vec<_>>()
-        .join(", ")
+pub fn supported_formats() -> Vec<&'static str> {
+    FORMATS.iter().map(|format| format.name).collect()
 }
 
 fn format_for_extension(extension: &str) -> Option<MediaFormat> {

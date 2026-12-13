@@ -219,6 +219,14 @@ pub fn write_event_stream_head(mut stream: impl Write) -> io::Result<()> {
     stream.flush()
 }
 
+pub fn write_websocket_head(mut stream: impl Write, accept_key: &str) -> io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept_key}\r\n\r\n"
+    );
+    stream.write_all(head.as_bytes())?;
+    stream.flush()
+}
+
 fn common_headers() -> &'static str {
     "Cache-Control: no-store\r\n\
      X-Content-Type-Options: nosniff\r\n\

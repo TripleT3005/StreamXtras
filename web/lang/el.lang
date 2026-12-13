@@ -11,11 +11,16 @@ language.name = Ελληνικά
 
 tray.open = Άνοιγμα ρυθμίσεων
 tray.quit = Έξοδος
+start.failed = Το StreamXtras δεν μπόρεσε να ξεκινήσει.
+start.config_invalid = Το αρχείο ρυθμίσεων {file} περιέχει σφάλμα: {error}. Διόρθωσε το σφάλμα ή μετονόμασε το αρχείο για να ξεκινήσει με τις προεπιλεγμένες ρυθμίσεις.
+start.port_unavailable = Η θύρα {port} δεν είναι διαθέσιμη: {error}. Κλείσε το πρόγραμμα που χρησιμοποιεί αυτή τη θύρα ή όρισε άλλη «port» στο config.json και ενημέρωσε τις πηγές προγράμματος περιήγησης στο OBS.
 
 page.title = StreamXtras – Ρυθμίσεις
 page.version = Έκδοση {version}
 page.unreachable = Η συνοδευτική εφαρμογή δεν είναι προσβάσιμη.
 page.update = Διαθέσιμη η έκδοση {version}
+page.update_check = Έλεγχος για ενημερώσεις
+page.update_check.hint = Ρωτά το GitHub το πολύ μία φορά την ημέρα αν υπάρχει νεότερη έκδοση. Δεν γίνεται λήψη τίποτα.
 page.account = Λογαριασμός Twitch
 page.overlays = Επικαλύψεις
 page.diagnostics = Διαγνωστικά
@@ -45,6 +50,14 @@ twitch.login_again = Νέα σύνδεση
 twitch.logout = Αποσύνδεση
 twitch.request_failed = Το αίτημα απέτυχε: {error}
 twitch.unknown_error = Άγνωστο σφάλμα
+twitch.code_expired = Ο κωδικός έληξε. Ξεκίνα ξανά τη σύνδεση.
+twitch.login_expired = Η σύνδεση στο Twitch έληξε. Συνδέσου ξανά.
+twitch.login_failed = Η σύνδεση απέτυχε: {detail}
+twitch.unreachable = Το Twitch δεν είναι προσβάσιμο: {detail}
+twitch.save_failed = Η αποθήκευση της σύνδεσης απέτυχε: {detail}
+
+request.status = Η συνοδευτική εφαρμογή απάντησε με σφάλμα {status}.
+request.unexpected_answer = Η συνοδευτική εφαρμογή έστειλε μια μη αναμενόμενη απάντηση.
 
 editor.url = URL πηγής προγράμματος περιήγησης στο OBS
 editor.url.hint = Πρόσθεσε αυτή την επικάλυψη στο OBS ως πηγή προγράμματος περιήγησης με αυτό το URL. Άφησε το «Τοπικό αρχείο» ανεπίλεκτο.
@@ -85,6 +98,7 @@ form.media.uploading = Μεταφόρτωση σε εξέλιξη…
 form.media.uploaded = Μεταφορτώθηκε.
 form.media.upload_failed = Η μεταφόρτωση απέτυχε: {error}
 form.media.too_large = Το αρχείο είναι πολύ μεγάλο. Επιτρέπονται έως {limit} MB.
+form.media.unsupported = Αυτή η μορφή δεν υποστηρίζεται. Υποστηριζόμενες μορφές: {formats}
 form.media.delete = Διαγραφή αρχείου
 form.media.deleted = Το αρχείο διαγράφηκε.
 form.media.delete_failed = Η διαγραφή απέτυχε: {error}
@@ -277,6 +291,7 @@ test.failed = Η αποστολή της δοκιμαστικής ειδοποί
 control.live = Ζωντανά
 control.replay = Επανάληψη τελευταίας ειδοποίησης
 control.replay.hint = Εμφανίζει ξανά την τελευταία πραγματική ειδοποίηση σε όλα τα ανοιχτά πλαίσια ειδοποιήσεων, π.χ. στο OBS
+control.replay.none = Δεν υπάρχει ακόμη ειδοποίηση για επανάληψη.
 control.skip = Παράλειψη τρέχουσας ειδοποίησης
 control.skip.hint = Τερματίζει την ειδοποίηση που εμφανίζεται τώρα σε όλα τα ανοιχτά πλαίσια ειδοποιήσεων
 control.pause = Παύση ειδοποιήσεων

@@ -11,11 +11,16 @@ language.name = Eesti
 
 tray.open = Ava seaded
 tray.quit = Välju
+start.failed = StreamXtrasi ei õnnestunud käivitada.
+start.config_invalid = Seadete fail {file} sisaldab viga: {error}. Paranda viga või nimeta fail ümber, et käivitada vaikeseadetega.
+start.port_unavailable = Port {port} pole saadaval: {error}. Sulge programm, mis seda porti kasutab, või sisesta config.json-is muu „port“ ja uuenda OBS-i brauseriallikaid.
 
 page.title = StreamXtras – Seaded
 page.version = Versioon {version}
 page.unreachable = Kaasrakendus pole kättesaadav.
 page.update = Saadaval on versioon {version}
+page.update_check = Otsi uuendusi
+page.update_check.hint = Küsib GitHubilt kõige rohkem kord päevas, kas on uuem versioon. Midagi ei laadita alla.
 page.account = Twitchi konto
 page.overlays = Ülekatted
 page.diagnostics = Diagnostika
@@ -45,6 +50,14 @@ twitch.login_again = Logi uuesti sisse
 twitch.logout = Logi välja
 twitch.request_failed = Päring ebaõnnestus: {error}
 twitch.unknown_error = Tundmatu viga
+twitch.code_expired = Kood aegus. Alusta sisselogimist uuesti.
+twitch.login_expired = Twitchi sisselogimine aegus. Logi uuesti sisse.
+twitch.login_failed = Sisselogimine ebaõnnestus: {detail}
+twitch.unreachable = Twitch pole kättesaadav: {detail}
+twitch.save_failed = Sisselogimise salvestamine ebaõnnestus: {detail}
+
+request.status = Kaasrakendus vastas veaga {status}.
+request.unexpected_answer = Kaasrakendus saatis ootamatu vastuse.
 
 editor.url = OBS-i brauseriallika URL
 editor.url.hint = Lisa see ülekate OBS-i brauseriallikana selle URL-iga. Jäta „Kohalik fail“ märkimata.
@@ -85,6 +98,7 @@ form.media.uploading = Üleslaadimine…
 form.media.uploaded = Üles laaditud.
 form.media.upload_failed = Üleslaadimine ebaõnnestus: {error}
 form.media.too_large = Fail on liiga suur. Lubatud on kuni {limit} MB.
+form.media.unsupported = Seda vormingut ei toetata. Toetatud vormingud: {formats}
 form.media.delete = Kustuta fail
 form.media.deleted = Fail kustutatud.
 form.media.delete_failed = Kustutamine ebaõnnestus: {error}
@@ -277,6 +291,7 @@ test.failed = Testteate saatmine ebaõnnestus: {error}
 control.live = Otse
 control.replay = Korda viimast teadet
 control.replay.hint = Näitab viimast päris teadet uuesti kõigis avatud teatekastides, nt OBS-is
+control.replay.none = Kordamiseks pole veel ühtegi teadet.
 control.skip = Jäta praegune teade vahele
 control.skip.hint = Lõpetab kõigis avatud teatekastides parasjagu kuvatava teate
 control.pause = Peata teated

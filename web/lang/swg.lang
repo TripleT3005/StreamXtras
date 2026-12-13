@@ -12,11 +12,16 @@ language.fallback = de
 
 tray.open = Eischtellonga aufmache
 tray.quit = Feierobend
+start.failed = StreamXtras hot net starta kenna.
+start.config_invalid = En dr Eischtellongsdatei {file} isch a Fehler: {error}. Mach dr Fehler weg oder benenn d' Datei om, no startet StreamXtras mit de Standardeischtellonga.
+start.port_unavailable = Dr Port {port} isch net frei: {error}. Mach des Programm zua, des den Port nemmt, oder trag en dr config.json en andra „port“ ei ond pass d' Browserquella en OBS a.
 
 page.title = StreamXtras – Eischtellonga
 page.version = Version {version}
 page.unreachable = D' Companion-App isch net zom erreicha.
 page.update = Version {version} isch do
+page.update_check = Nach Updates gucka
+page.update_check.hint = Frogt hechschdens oimol am Dag bei GitHub, ob's a neiere Version gibt. Ronderglada wird nix.
 page.account = Twitch-Konto
 page.overlays = Overlays
 page.diagnostics = Diagnos
@@ -46,6 +51,14 @@ twitch.login_again = Nomol amelda
 twitch.logout = Abmelda
 twitch.request_failed = Afrog isch schiaf ganga: {error}
 twitch.unknown_error = Ubekannter Fehler
+twitch.code_expired = Dr Code isch abglaufa. Fang 's Amelda nomol a.
+twitch.login_expired = D'Twitch-Ameldung isch abglaufa. Meld di nomol a.
+twitch.login_failed = Amelda hot ned klappt: {detail}
+twitch.unreachable = Twitch isch ned z'erreicha: {detail}
+twitch.save_failed = 's Login speichra hot ned klappt: {detail}
+
+request.status = D' Companion-App hot mit Fehler {status} gantwortet.
+request.unexpected_answer = D' Companion-App hot a unerwartete Antwort gschickt.
 
 editor.url = URL fir d' OBS-Browserquell
 editor.url.hint = Duh des Overlay mit dära URL als Browserquell en OBS nei. „Lokale Datei“ lasch weg.
@@ -86,6 +99,7 @@ form.media.uploading = Wird naufglada …
 form.media.uploaded = Naufglada.
 form.media.upload_failed = Nauflada isch schiaf ganga: {error}
 form.media.too_large = D'Datei isch z'groß. Bis {limit} MB goht's.
+form.media.unsupported = Des Format goht ned. Des goht: {formats}
 form.media.delete = Datei lösche
 form.media.deleted = Datei isch weg.
 form.media.delete_failed = Lösche isch schiaf ganga: {error}
@@ -278,6 +292,7 @@ test.failed = Test-Alert schicka isch schiaf ganga: {error}
 control.live = Live
 control.replay = Letschta Alert nomol
 control.replay.hint = Zeigt da letschta echta Alert nomol en jeder offena Alertbox, z. B. en OBS
+control.replay.none = 's gibt no koin Alert zom Wiederhola.
 control.skip = Aktuella Alert überschpringa
 control.skip.hint = Beendet da Alert, wo grad en jeder offena Alertbox lauft
 control.pause = Alerts pausiera

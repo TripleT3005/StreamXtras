@@ -11,11 +11,16 @@ language.name = Türkçe
 
 tray.open = Ayarları aç
 tray.quit = Çık
+start.failed = StreamXtras başlatılamadı.
+start.config_invalid = Ayar dosyası {file} bir hata içeriyor: {error}. Hatayı düzelt ya da varsayılan ayarlarla başlatmak için dosyanın adını değiştir.
+start.port_unavailable = Port {port} kullanılamıyor: {error}. Bu portu kullanan programı kapat ya da config.json içinde başka bir "port" gir ve OBS'deki tarayıcı kaynaklarını güncelle.
 
 page.title = StreamXtras – Ayarlar
 page.version = Sürüm {version}
 page.unreachable = Yardımcı uygulamaya ulaşılamıyor.
 page.update = {version} sürümü mevcut
+page.update_check = Güncellemeleri denetle
+page.update_check.hint = Daha yeni bir sürüm olup olmadığını GitHub'a günde en fazla bir kez sorar. Hiçbir şey indirilmez.
 page.account = Twitch hesabı
 page.overlays = Katmanlar
 page.diagnostics = Tanılama
@@ -45,6 +50,14 @@ twitch.login_again = Yeniden giriş yap
 twitch.logout = Çıkış yap
 twitch.request_failed = İstek başarısız oldu: {error}
 twitch.unknown_error = Bilinmeyen hata
+twitch.code_expired = Kodun süresi doldu. Girişi yeniden başlat.
+twitch.login_expired = Twitch girişinin süresi doldu. Yeniden giriş yap.
+twitch.login_failed = Giriş başarısız: {detail}
+twitch.unreachable = Twitch'e ulaşılamıyor: {detail}
+twitch.save_failed = Giriş kaydedilemedi: {detail}
+
+request.status = Yardımcı uygulama {status} hatasıyla yanıt verdi.
+request.unexpected_answer = Yardımcı uygulama beklenmeyen bir yanıt gönderdi.
 
 editor.url = OBS tarayıcı kaynağı URL'si
 editor.url.hint = Bu katmanı bu URL ile OBS'ye tarayıcı kaynağı olarak ekle. "Yerel dosya" seçeneğini işaretleme.
@@ -85,6 +98,7 @@ form.media.uploading = Yükleniyor…
 form.media.uploaded = Yüklendi.
 form.media.upload_failed = Yükleme başarısız oldu: {error}
 form.media.too_large = Dosya çok büyük. En fazla {limit} MB yüklenebilir.
+form.media.unsupported = Bu biçim desteklenmiyor. Desteklenen biçimler: {formats}
 form.media.delete = Dosyayı sil
 form.media.deleted = Dosya silindi.
 form.media.delete_failed = Silme başarısız oldu: {error}
@@ -277,6 +291,7 @@ test.failed = Test uyarısı gönderilemedi: {error}
 control.live = Canlı
 control.replay = Son uyarıyı tekrarla
 control.replay.hint = Son gerçek uyarıyı tüm açık uyarı kutularında yeniden gösterir, ör. OBS'de
+control.replay.none = Henüz yeniden gösterilecek uyarı yok.
 control.skip = Mevcut uyarıyı atla
 control.skip.hint = Şu anda tüm açık uyarı kutularında gösterilen uyarıyı bitirir
 control.pause = Uyarıları duraklat

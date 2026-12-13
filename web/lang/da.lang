@@ -11,11 +11,16 @@ language.name = Dansk
 
 tray.open = Åbn indstillinger
 tray.quit = Afslut
+start.failed = StreamXtras kunne ikke starte.
+start.config_invalid = Indstillingsfilen {file} indeholder en fejl: {error}. Ret fejlen, eller omdøb filen for at starte med standardindstillingerne.
+start.port_unavailable = Port {port} er ikke tilgængelig: {error}. Luk det program, der bruger porten, eller angiv en anden "port" i config.json, og opdater browserkilderne i OBS.
 
 page.title = StreamXtras – Indstillinger
 page.version = Version {version}
 page.unreachable = Companion-appen kan ikke nås.
 page.update = Version {version} er tilgængelig
+page.update_check = Søg efter opdateringer
+page.update_check.hint = Spørger GitHub højst én gang om dagen, om der findes en nyere version. Intet bliver downloadet.
 page.account = Twitch-konto
 page.overlays = Overlays
 page.diagnostics = Diagnose
@@ -45,6 +50,14 @@ twitch.login_again = Log ind igen
 twitch.logout = Log ud
 twitch.request_failed = Forespørgslen mislykkedes: {error}
 twitch.unknown_error = Ukendt fejl
+twitch.code_expired = Koden er udløbet. Start login igen.
+twitch.login_expired = Twitch-login er udløbet. Log ind igen.
+twitch.login_failed = Login mislykkedes: {detail}
+twitch.unreachable = Twitch kan ikke nås: {detail}
+twitch.save_failed = Login kunne ikke gemmes: {detail}
+
+request.status = Companion-appen svarede med fejl {status}.
+request.unexpected_answer = Companion-appen sendte et uventet svar.
 
 editor.url = URL til OBS-browserkilden
 editor.url.hint = Tilføj dette overlay i OBS som browserkilde med denne URL. Lad "Lokal fil" være fravalgt.
@@ -85,6 +98,7 @@ form.media.uploading = Uploader…
 form.media.uploaded = Uploadet.
 form.media.upload_failed = Upload mislykkedes: {error}
 form.media.too_large = Filen er for stor. Filer må højst være på {limit} MB.
+form.media.unsupported = Formatet understøttes ikke. Understøttede formater: {formats}
 form.media.delete = Slet fil
 form.media.deleted = Filen er slettet.
 form.media.delete_failed = Sletning mislykkedes: {error}
@@ -277,6 +291,7 @@ test.failed = Kunne ikke sende testalerten: {error}
 control.live = Live
 control.replay = Gentag seneste alert
 control.replay.hint = Viser den seneste rigtige alert igen i alle åbne alertbokse, f.eks. i OBS
+control.replay.none = Der er endnu ingen alert at vise igen.
 control.skip = Spring aktuel alert over
 control.skip.hint = Afslutter den alert, der vises lige nu i alle åbne alertbokse
 control.pause = Sæt alerts på pause

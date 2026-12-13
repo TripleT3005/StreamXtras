@@ -11,7 +11,7 @@ use tungstenite::http::Uri;
 use tungstenite::stream::MaybeTlsStream;
 use tungstenite::{HandshakeError, Message, WebSocket};
 
-use super::account::TwitchAccount;
+use super::account::{Credentials, TwitchAccount};
 use super::alerts::{add_avatar, alert_from_event, goal_event, strip_cheermotes};
 use super::helix::HelixClient;
 use crate::events::EventBroadcaster;
@@ -170,7 +170,7 @@ impl EventSubClient {
                 thread::sleep(LOGGED_OUT_POLL_INTERVAL);
                 continue;
             };
-            match self.run_session(&credentials.user_id, &mut failures) {
+            match self.run_session(&credentials, &mut failures) {
                 Ok(()) => failures = 0,
                 Err(error) => {
                     eprintln!("EventSub: {error}");
@@ -184,8 +184,9 @@ impl EventSubClient {
     }
 
     // Resets the failure count once the session is subscribed, so a session that ran
-    // and later dropped reconnects quickly.
-    fn run_session(&self, user_id: &str, failures: &mut u32) -> Result<(), String> {
+    // and later dropped reconnects quickly. Ends without error after a logout or a new
+    // login, so the next session subscribes again with the new token.
+    fn run_session(&self, login: &Credentials, failures: &mut u32) -> Result<(), String> {
         let mut socket = connect(&self.url)?;
         let mut is_subscribed = false;
         loop {
@@ -199,7 +200,7 @@ impl EventSubClient {
                 } => {
                     set_read_timeout(&socket, keepalive_timeout + KEEPALIVE_GRACE)?;
                     if !is_subscribed {
-                        self.subscribe(&session_id, user_id)?;
+                        self.subscribe(&session_id, &login.user_id)?;
                         is_subscribed = true;
                         *failures = 0;
                     }
@@ -228,15 +229,17 @@ impl EventSubClient {
                 }
                 EventSubMessage::Keepalive | EventSubMessage::Other => {}
             }
-            let current_user = self
-                .account
-                .credentials()
-                .map(|credentials| credentials.user_id);
-            if current_user.as_deref() != Some(user_id) {
+            if !self.is_current_login(login) {
                 let _ = socket.close(None);
                 return Ok(());
             }
         }
+    }
+
+    fn is_current_login(&self, login: &Credentials) -> bool {
+        self.account.credentials().is_some_and(|current| {
+            current.user_id == login.user_id && current.login_generation == login.login_generation
+        })
     }
 
     fn subscribe(&self, session_id: &str, user_id: &str) -> Result<(), String> {
@@ -386,7 +389,7 @@ fn set_read_timeout(socket: &Socket, timeout: Duration) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use std::net::TcpListener;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use super::*;
     use crate::twitch::test_support::account_fixture;
@@ -422,6 +425,35 @@ mod tests {
             thread::sleep(Duration::from_millis(300));
         });
         (url, handle)
+    }
+
+    fn keepalive_server() -> (String, thread::JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("ws://{}", listener.local_addr().unwrap());
+        let handle = thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut socket = tungstenite::accept(stream).unwrap();
+            socket.send(Message::text(welcome("session"))).unwrap();
+            let keepalive = json!({
+                "metadata": { "message_type": "session_keepalive" },
+                "payload": {},
+            })
+            .to_string();
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while Instant::now() < deadline && socket.send(Message::text(keepalive.clone())).is_ok()
+            {
+                thread::sleep(Duration::from_millis(20));
+            }
+        });
+        (url, handle)
+    }
+
+    fn wait_until(condition: impl Fn() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !condition() {
+            assert!(Instant::now() < deadline, "the condition was never met");
+            thread::sleep(Duration::from_millis(5));
+        }
     }
 
     #[test]
@@ -500,7 +532,8 @@ mod tests {
             &url,
         );
         let mut failures = 0;
-        let error = client.run_session("42", &mut failures).unwrap_err();
+        let login = fixture.account.credentials().unwrap();
+        let error = client.run_session(&login, &mut failures).unwrap_err();
         assert!(
             error.contains("unexpected address: ws://127.0.0.1:1/ws"),
             "{error}"
@@ -558,9 +591,10 @@ mod tests {
         ));
         let mut client = EventSubClient::new(fixture.account.clone(), helix, events, &first_url);
         client.is_allowed_reconnect = |url| url.starts_with("ws://127.0.0.1:");
+        let login = fixture.account.credentials().unwrap();
         let session = thread::spawn(move || {
             let mut failures = 3;
-            let result = client.run_session("42", &mut failures);
+            let result = client.run_session(&login, &mut failures);
             (result, failures)
         });
 
@@ -594,6 +628,77 @@ mod tests {
     }
 
     #[test]
+    fn ends_the_session_after_a_new_login_of_the_same_account() {
+        let accepted = (202, r#"{"data":[]}"#);
+        let fixture = account_fixture("eventsub-relogin", true, &[accepted; 7]);
+        let account = TwitchAccount::with_time_unit(
+            fixture.http.clone(),
+            Some("client".to_owned()),
+            &fixture.directory,
+            Arc::new(EventBroadcaster::default()),
+            Duration::from_millis(5),
+        );
+        let helix = Arc::new(HelixClient::new(fixture.http.clone(), account.clone()));
+        let (url, server) = keepalive_server();
+        let client = EventSubClient::new(
+            account.clone(),
+            helix,
+            Arc::new(EventBroadcaster::default()),
+            &url,
+        );
+        let login = account.credentials().unwrap();
+        let session = {
+            let login = login.clone();
+            thread::spawn(move || client.run_session(&login, &mut 0))
+        };
+        let subscription_count = || {
+            fixture
+                .http
+                .requests
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|request| request.contains("eventsub/subscriptions"))
+                .count()
+        };
+        wait_until(|| subscription_count() == 7);
+        thread::sleep(Duration::from_millis(100));
+        assert!(
+            !session.is_finished(),
+            "keepalives must not end the session"
+        );
+
+        for (status, body) in [
+            (
+                200,
+                r#"{"device_code":"dc","expires_in":1800,"interval":1,"user_code":"ABCD","verification_uri":"https://www.twitch.tv/activate?device-code=ABCD"}"#,
+            ),
+            (
+                200,
+                r#"{"access_token":"new","refresh_token":"new-refresh","expires_in":14000,"scope":[],"token_type":"bearer"}"#,
+            ),
+            (
+                200,
+                r#"{"client_id":"client","login":"streamer","scopes":[],"user_id":"42","expires_in":14000}"#,
+            ),
+        ] {
+            fixture.http.push(status, body);
+        }
+        account.login();
+        wait_until(|| session.is_finished());
+
+        assert_eq!(session.join().unwrap(), Ok(()));
+        let current = account.credentials().unwrap();
+        assert_eq!(
+            (current.user_id.as_str(), current.access_token.as_str()),
+            ("42", "new")
+        );
+        assert_ne!(current.login_generation, login.login_generation);
+        assert_eq!(subscription_count(), 7);
+        server.join().unwrap();
+    }
+
+    #[test]
     fn fails_only_when_every_subscription_fails() {
         let (url, server) = fake_server(vec![welcome("session")]);
         let fixture = account_fixture(
@@ -612,7 +717,8 @@ mod tests {
             &url,
         );
         let mut failures = 3;
-        let error = client.run_session("42", &mut failures).unwrap_err();
+        let login = fixture.account.credentials().unwrap();
+        let error = client.run_session(&login, &mut failures).unwrap_err();
         assert!(error.contains("channel.follow: the login lacks the permission"));
         assert_eq!(failures, 3);
         server.join().unwrap();

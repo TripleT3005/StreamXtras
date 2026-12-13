@@ -12,11 +12,16 @@ language.direction = rtl
 
 tray.open = فتح الإعدادات
 tray.quit = خروج
+start.failed = تعذّر تشغيل StreamXtras.
+start.config_invalid = يحتوي ملف الإعدادات {file} على خطأ: {error}. صحّح الخطأ أو غيّر اسم الملف للتشغيل بالإعدادات الافتراضية.
+start.port_unavailable = المنفذ {port} غير متاح: {error}. أغلق البرنامج الذي يستخدم هذا المنفذ، أو أدخل قيمة أخرى لـ "port" في config.json وحدّث مصادر المتصفح في OBS.
 
 page.title = StreamXtras – الإعدادات
 page.version = الإصدار {version}
 page.unreachable = تعذّر الوصول إلى التطبيق المرافق.
 page.update = الإصدار {version} متاح
+page.update_check = البحث عن تحديثات
+page.update_check.hint = يسأل GitHub مرة واحدة يوميًا على الأكثر عن وجود إصدار أحدث. لا يُنزَّل أي شيء.
 page.account = حساب Twitch
 page.overlays = الطبقات
 page.diagnostics = التشخيص
@@ -46,6 +51,14 @@ twitch.login_again = تسجيل الدخول مجددًا
 twitch.logout = تسجيل الخروج
 twitch.request_failed = فشل الطلب: {error}
 twitch.unknown_error = خطأ غير معروف
+twitch.code_expired = انتهت صلاحية الرمز. ابدأ تسجيل الدخول من جديد.
+twitch.login_expired = انتهت صلاحية تسجيل الدخول عبر Twitch. سجّل الدخول مجددًا.
+twitch.login_failed = فشل تسجيل الدخول: {detail}
+twitch.unreachable = تعذّر الوصول إلى Twitch: {detail}
+twitch.save_failed = فشل حفظ تسجيل الدخول: {detail}
+
+request.status = ردّ التطبيق المرافق بالخطأ {status}.
+request.unexpected_answer = أرسل التطبيق المرافق ردًّا غير متوقع.
 
 editor.url = عنوان مصدر المتصفح في OBS
 editor.url.hint = أضف هذه الطبقة إلى OBS كمصدر متصفح بهذا العنوان. اترك "ملف محلي" دون تحديد.
@@ -86,6 +99,7 @@ form.media.uploading = جارٍ الرفع…
 form.media.uploaded = تم الرفع.
 form.media.upload_failed = فشل الرفع: {error}
 form.media.too_large = الملف كبير جدًا. الحد الأقصى {limit} ميغابايت.
+form.media.unsupported = هذه الصيغة غير مدعومة. الصيغ المدعومة: {formats}
 form.media.delete = حذف الملف
 form.media.deleted = تم حذف الملف.
 form.media.delete_failed = فشل الحذف: {error}
@@ -278,6 +292,7 @@ test.failed = فشل إرسال تنبيه الاختبار: {error}
 control.live = مباشر
 control.replay = إعادة آخر تنبيه
 control.replay.hint = يعرض آخر تنبيه حقيقي مجددًا في كل صناديق التنبيهات المفتوحة، مثلًا في OBS
+control.replay.none = لا يوجد تنبيه لإعادة عرضه بعد.
 control.skip = تخطي التنبيه الحالي
 control.skip.hint = ينهي التنبيه المعروض الآن في كل صناديق التنبيهات المفتوحة
 control.pause = إيقاف التنبيهات مؤقتًا

@@ -11,11 +11,16 @@ language.name = ไทย
 
 tray.open = เปิดการตั้งค่า
 tray.quit = ออก
+start.failed = ไม่สามารถเริ่ม StreamXtras ได้
+start.config_invalid = ไฟล์การตั้งค่า {file} มีข้อผิดพลาด: {error} แก้ไขข้อผิดพลาด หรือเปลี่ยนชื่อไฟล์เพื่อเริ่มด้วยการตั้งค่าเริ่มต้น
+start.port_unavailable = พอร์ต {port} ใช้งานไม่ได้: {error} ปิดโปรแกรมที่ใช้พอร์ตนี้ หรือกำหนด "port" อื่นใน config.json แล้วอัปเดตแหล่งเบราว์เซอร์ใน OBS
 
 page.title = StreamXtras – การตั้งค่า
 page.version = เวอร์ชัน {version}
 page.unreachable = ไม่สามารถเชื่อมต่อแอปคู่หูได้
 page.update = มีเวอร์ชัน {version} แล้ว
+page.update_check = ตรวจหาอัปเดต
+page.update_check.hint = ถาม GitHub ไม่เกินวันละครั้งว่ามีเวอร์ชันใหม่กว่าหรือไม่ โดยไม่ดาวน์โหลดอะไร
 page.account = บัญชี Twitch
 page.overlays = โอเวอร์เลย์
 page.diagnostics = การวินิจฉัย
@@ -45,6 +50,14 @@ twitch.login_again = เข้าสู่ระบบอีกครั้ง
 twitch.logout = ออกจากระบบ
 twitch.request_failed = คำขอล้มเหลว: {error}
 twitch.unknown_error = ข้อผิดพลาดที่ไม่รู้จัก
+twitch.code_expired = รหัสหมดอายุแล้ว เริ่มเข้าสู่ระบบใหม่อีกครั้ง
+twitch.login_expired = การเข้าสู่ระบบ Twitch หมดอายุแล้ว เข้าสู่ระบบอีกครั้ง
+twitch.login_failed = เข้าสู่ระบบไม่สำเร็จ: {detail}
+twitch.unreachable = ไม่สามารถเชื่อมต่อ Twitch: {detail}
+twitch.save_failed = บันทึกการเข้าสู่ระบบไม่สำเร็จ: {detail}
+
+request.status = แอปคู่หูตอบกลับด้วยข้อผิดพลาด {status}
+request.unexpected_answer = แอปคู่หูส่งคำตอบที่ไม่คาดคิดมา
 
 editor.url = URL ของแหล่งเบราว์เซอร์ใน OBS
 editor.url.hint = เพิ่มโอเวอร์เลย์นี้ลงใน OBS เป็นแหล่งเบราว์เซอร์ด้วย URL นี้ อย่าเลือก "ไฟล์ในเครื่อง"
@@ -85,6 +98,7 @@ form.media.uploading = กำลังอัปโหลด…
 form.media.uploaded = อัปโหลดแล้ว
 form.media.upload_failed = อัปโหลดไม่สำเร็จ: {error}
 form.media.too_large = ไฟล์มีขนาดใหญ่เกินไป อัปโหลดได้สูงสุด {limit} MB
+form.media.unsupported = ไม่รองรับรูปแบบนี้ รูปแบบที่รองรับ: {formats}
 form.media.delete = ลบไฟล์
 form.media.deleted = ลบไฟล์แล้ว
 form.media.delete_failed = ลบไม่สำเร็จ: {error}
@@ -277,6 +291,7 @@ test.failed = ส่งการแจ้งเตือนทดสอบไม
 control.live = สด
 control.replay = เล่นการแจ้งเตือนล่าสุดซ้ำ
 control.replay.hint = แสดงการแจ้งเตือนจริงล่าสุดอีกครั้งในกล่องแจ้งเตือนที่เปิดอยู่ทั้งหมด เช่น ใน OBS
+control.replay.none = ยังไม่มีการแจ้งเตือนให้แสดงซ้ำ
 control.skip = ข้ามการแจ้งเตือนปัจจุบัน
 control.skip.hint = จบการแจ้งเตือนที่กำลังแสดงอยู่ในกล่องแจ้งเตือนที่เปิดอยู่ทั้งหมด
 control.pause = หยุดการแจ้งเตือนชั่วคราว

@@ -11,11 +11,16 @@ language.name = Português (Portugal)
 
 tray.open = Abrir definições
 tray.quit = Sair
+start.failed = Não foi possível iniciar o StreamXtras.
+start.config_invalid = O ficheiro de definições {file} contém um erro: {error}. Corrija o erro ou mude o nome do ficheiro para iniciar com as definições predefinidas.
+start.port_unavailable = A porta {port} não está disponível: {error}. Feche o programa que usa esta porta ou indique outra "port" no config.json e atualize as fontes de navegador no OBS.
 
 page.title = StreamXtras – Definições
 page.version = Versão {version}
 page.unreachable = A aplicação complementar não está acessível.
 page.update = Versão {version} disponível
+page.update_check = Procurar atualizações
+page.update_check.hint = Pergunta ao GitHub no máximo uma vez por dia se existe uma versão mais recente. Nada é transferido.
 page.account = Conta da Twitch
 page.overlays = Overlays
 page.diagnostics = Diagnóstico
@@ -45,6 +50,14 @@ twitch.login_again = Iniciar sessão novamente
 twitch.logout = Terminar sessão
 twitch.request_failed = A solicitação falhou: {error}
 twitch.unknown_error = Erro desconhecido
+twitch.code_expired = O código expirou. Inicie a sessão novamente.
+twitch.login_expired = A sessão da Twitch expirou. Inicie sessão novamente.
+twitch.login_failed = Falha ao iniciar sessão: {detail}
+twitch.unreachable = A Twitch não está acessível: {detail}
+twitch.save_failed = Não foi possível guardar a sessão: {detail}
+
+request.status = A aplicação complementar respondeu com o erro {status}.
+request.unexpected_answer = A aplicação complementar enviou uma resposta inesperada.
 
 editor.url = URL da fonte de navegador do OBS
 editor.url.hint = Adicione este overlay ao OBS como fonte de navegador com esta URL. Deixe "Ficheiro local" desmarcado.
@@ -85,6 +98,7 @@ form.media.uploading = A carregar…
 form.media.uploaded = Carregado.
 form.media.upload_failed = Falha ao carregar: {error}
 form.media.too_large = O ficheiro é demasiado grande. O limite é de {limit} MB.
+form.media.unsupported = Este formato não é suportado. Formatos suportados: {formats}
 form.media.delete = Eliminar ficheiro
 form.media.deleted = Ficheiro eliminado.
 form.media.delete_failed = Falha ao eliminar: {error}
@@ -277,6 +291,7 @@ test.failed = Falha ao enviar o alerta de teste: {error}
 control.live = Em direto
 control.replay = Repetir o último alerta
 control.replay.hint = Volta a mostrar o último alerta real em todas as caixas de alerta abertas, por ex., no OBS
+control.replay.none = Ainda não há nenhum alerta para repetir.
 control.skip = Pular o alerta atual
 control.skip.hint = Encerra o alerta exibido agora em todas as caixas de alerta abertas
 control.pause = Pausar alertas

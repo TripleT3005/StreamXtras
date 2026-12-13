@@ -4,6 +4,7 @@ mod alert_control;
 mod browser;
 mod clock;
 mod config;
+mod dialog;
 mod event_loop;
 mod events;
 mod http;
@@ -14,6 +15,7 @@ mod instance;
 mod media;
 mod paths;
 mod server;
+mod start_error;
 mod stats;
 mod tray;
 mod tts;
@@ -39,7 +41,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("streamxtras: {error}");
+            start_error::report(&*error, &web_root());
             ExitCode::FAILURE
         }
     }
@@ -66,7 +68,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             browser::open(&url)?;
             return Ok(());
         }
-        Err(error) => return Err(format!("port {port} is not available: {error}").into()),
+        Err(error) => return Err(start_error::PortUnavailable { port, error }.into()),
     };
     let events = Arc::new(EventBroadcaster::default());
     let client_id = config
@@ -116,7 +118,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     event_loop::init();
     let _tray = tray::create(url.clone(), &translations)?;
     if is_first_start {
-        browser::open(&url)?;
+        // Server and tray already run, and the tray menu opens the settings too.
+        tray::open_settings(&url);
     }
     event_loop::run();
     Ok(())

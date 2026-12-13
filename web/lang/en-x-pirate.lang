@@ -11,11 +11,16 @@ language.name = Pirate English
 
 tray.open = Open the ship's log
 tray.quit = Abandon ship
+start.failed = StreamXtras couldn't set sail.
+start.config_invalid = The ship's articles {file} be torn: {error}. Mend the tear, or give the file a new name to sail with the standard articles.
+start.port_unavailable = Port {port} be taken: {error}. Scuttle the program that holds this port, or write another "port" in config.json and set the browser sources in OBS to match.
 
 page.title = StreamXtras – Ship's Log
 page.version = Voyage {version}
 page.unreachable = The companion app be lost at sea.
 page.update = A new voyage {version} be on the horizon
+page.update_check = Watch for new voyages
+page.update_check.hint = Hails GitHub no more than once a day to see if a newer voyage be on the horizon. Nothing be hauled aboard.
 page.account = Twitch berth
 page.overlays = Sails
 page.diagnostics = Spyglass
@@ -45,6 +50,14 @@ twitch.login_again = Board again
 twitch.logout = Go ashore
 twitch.request_failed = The request sank: {error}
 twitch.unknown_error = A mystery of the deep
+twitch.code_expired = The code be expired. Start the boardin' again.
+twitch.login_expired = Yer Twitch boardin' be expired. Board again.
+twitch.login_failed = Boardin' failed: {detail}
+twitch.unreachable = Twitch be out o' reach: {detail}
+twitch.save_failed = Stowin' the boardin' papers failed: {detail}
+
+request.status = The companion app hollered back error {status}.
+request.unexpected_answer = The companion app sent word in a strange tongue.
 
 editor.url = OBS browser source heading
 editor.url.hint = Add these sails to OBS as a browser source with this heading. Leave "Local file" unticked, matey.
@@ -85,6 +98,7 @@ form.media.uploading = Haulin' aboard…
 form.media.uploaded = Aboard.
 form.media.upload_failed = Haulin' failed: {error}
 form.media.too_large = That cargo be too heavy! Ye can haul up to {limit} MB.
+form.media.unsupported = That cargo be of a strange kind. We haul: {formats}
 form.media.delete = Throw file overboard
 form.media.deleted = Sent to Davy Jones.
 form.media.delete_failed = Couldn't throw it overboard: {error}
@@ -277,6 +291,7 @@ test.failed = The test cannon misfired: {error}
 control.live = Live
 control.replay = Fire the last cannon again
 control.replay.hint = Shows the last real cannon again in every open cannon box, e.g. in OBS
+control.replay.none = No cannon to fire again yet.
 control.skip = Skip this cannon
 control.skip.hint = Ends the cannon firin' right now in every open cannon box
 control.pause = Hold fire

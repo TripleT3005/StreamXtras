@@ -11,11 +11,16 @@ language.name = 日本語
 
 tray.open = 設定を開く
 tray.quit = 終了
+start.failed = StreamXtras を起動できませんでした。
+start.config_invalid = 設定ファイル {file} にエラーがあります: {error}。エラーを修正するか、ファイル名を変更して既定の設定で起動してください。
+start.port_unavailable = ポート {port} は使用できません: {error}。このポートを使っているプログラムを終了するか、config.json で別の「port」を指定し、OBS のブラウザソースを更新してください。
 
 page.title = StreamXtras – 設定
 page.version = バージョン {version}
 page.unreachable = コンパニオンアプリに接続できません。
 page.update = バージョン {version} が利用可能です
+page.update_check = アップデートを確認
+page.update_check.hint = 新しいバージョンがあるかを GitHub に 1 日 1 回まで問い合わせます。何もダウンロードしません。
 page.account = Twitch アカウント
 page.overlays = オーバーレイ
 page.diagnostics = 診断
@@ -45,6 +50,14 @@ twitch.login_again = 再ログイン
 twitch.logout = ログアウト
 twitch.request_failed = リクエストに失敗しました: {error}
 twitch.unknown_error = 不明なエラー
+twitch.code_expired = コードの有効期限が切れました。もう一度ログインを始めてください。
+twitch.login_expired = Twitch のログインの有効期限が切れました。もう一度ログインしてください。
+twitch.login_failed = ログインに失敗しました: {detail}
+twitch.unreachable = Twitch に接続できません: {detail}
+twitch.save_failed = ログイン情報を保存できませんでした: {detail}
+
+request.status = コンパニオンアプリがエラー {status} を返しました。
+request.unexpected_answer = コンパニオンアプリから予期しない応答がありました。
 
 editor.url = OBS ブラウザソースの URL
 editor.url.hint = この URL でこのオーバーレイを OBS にブラウザソースとして追加してください。「ローカルファイル」はオフのままにします。
@@ -85,6 +98,7 @@ form.media.uploading = アップロード中…
 form.media.uploaded = アップロードしました。
 form.media.upload_failed = アップロードに失敗しました: {error}
 form.media.too_large = ファイルが大きすぎます。最大 {limit} MB までです。
+form.media.unsupported = この形式には対応していません。対応形式: {formats}
 form.media.delete = ファイルを削除
 form.media.deleted = ファイルを削除しました。
 form.media.delete_failed = 削除に失敗しました: {error}
@@ -277,6 +291,7 @@ test.failed = テストアラートの送信に失敗しました: {error}
 control.live = ライブ
 control.replay = 最後のアラートを再表示
 control.replay.hint = 最後の実際のアラートを開いているすべてのアラートボックス (例: OBS) で再表示します
+control.replay.none = 再表示できるアラートはまだありません。
 control.skip = 現在のアラートをスキップ
 control.skip.hint = 開いているすべてのアラートボックスで表示中のアラートを終了します
 control.pause = アラートを一時停止

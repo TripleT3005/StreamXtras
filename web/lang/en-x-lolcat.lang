@@ -11,11 +11,16 @@ language.name = LOLcat
 
 tray.open = OPEN TEH SETTINGZ
 tray.quit = I GO NAP NAO
+start.failed = STREAMXTRAS NO CAN START.
+start.config_invalid = TEH SETTINGZ FILE {file} HAZ A OOPS: {error}. FIX TEH OOPS OR GIV TEH FILE NEW NAEM AN I START WIF DEFAULT SETTINGZ.
+start.port_unavailable = PORT {port} NO FREE: {error}. CLOSE TEH PROGRAM DAT USEZ IT, OR PUT OTHER "port" IN config.json AN FIX TEH BROWZR SOURCEZ IN OBS.
 
 page.title = StreamXtras – SETTINGZ
 page.version = VURZHUN {version}
 page.unreachable = CAN HAS COMPANION APP? NO CAN HAS.
 page.update = VURZHUN {version} IZ HEER
+page.update_check = CHEK 4 UPDATEZ
+page.update_check.hint = I ASK GITHUB MAX 1 TIEM A DAI IF NEWER VURZHUN IZ HEER. I NO DOWNLOADZ NUTHIN.
 page.account = TWITCH AKOWNT
 page.overlays = OVRLAYZ
 page.diagnostics = DOKTOR KITTEH
@@ -45,6 +50,14 @@ twitch.login_again = LOG IN AGAIN PLZ
 twitch.logout = LOG OUT
 twitch.request_failed = OOPS, REQUEST FAIL: {error}
 twitch.unknown_error = I DUNNO WUT HAPPEND
+twitch.code_expired = TEH CODE IZ EXPIRD. START TEH LOGIN AGAIN PLZ.
+twitch.login_expired = TEH TWITCH LOGIN IZ EXPIRD. LOG IN AGAIN PLZ.
+twitch.login_failed = LOGIN FAILD: {detail}
+twitch.unreachable = I CANT REECH TWITCH: {detail}
+twitch.save_failed = I CUDNT SAEV TEH LOGIN: {detail}
+
+request.status = COMPANION APP SED ERRUR {status}. OH NOES.
+request.unexpected_answer = COMPANION APP SENDED WEIRD ANSWR. WUT.
 
 editor.url = OBS BROWZR SOURCE URL
 editor.url.hint = PUT DIS OVRLAY IN OBS AS BROWZR SOURCE WIF DIS URL. NO CHEK "LOCAL FILE".
@@ -85,6 +98,7 @@ form.media.uploading = UPLOEDIN…
 form.media.uploaded = UPLOEDED.
 form.media.upload_failed = UPLOED FAIL: {error}
 form.media.too_large = DIS FILE IZ 2 BIG. MAX {limit} MB PLZ.
+form.media.unsupported = I NO CAN HAZ DIS FORMAT. FORMATZ I CAN HAZ: {formats}
 form.media.delete = KNOCK FILE OFF TABUL
 form.media.deleted = FILE IZ ON TEH FLOOR NAO.
 form.media.delete_failed = NO CAN KNOCK OFF: {error}
@@ -277,6 +291,7 @@ test.failed = TEST ALURT SEND FAIL: {error}
 control.live = LIEV
 control.replay = PLAI LAST ALURT AGAIN
 control.replay.hint = SHOWZ LAST REEL ALURT AGAIN IN ALL OPEN ALURT BOKSEZ, LIEK IN OBS
+control.replay.none = NO ALURT 2 REPLAY YET.
 control.skip = SKIP DIS ALURT
 control.skip.hint = ENDZ ALURT SHOWIN RITE NAO IN ALL OPEN ALURT BOKSEZ
 control.pause = PAWS ALURTZ
