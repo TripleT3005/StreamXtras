@@ -11,8 +11,8 @@ use crate::http_client::{HttpClient, HttpResponse};
 
 // Constants
 const API_URL: &str = "https://api.twitch.tv/helix";
-const BADGE_CACHE_DURATION: Duration = Duration::from_secs(60 * 60);
-const USER_CACHE_DURATION: Duration = Duration::from_secs(6 * 60 * 60);
+const BADGE_CACHE_DURATION: Duration = Duration::from_hours(1);
+const USER_CACHE_DURATION: Duration = Duration::from_hours(6);
 const MAX_CACHE_ENTRIES: usize = 500;
 
 // Types
