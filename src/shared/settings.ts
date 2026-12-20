@@ -73,15 +73,7 @@ export interface ListSetting<S extends SettingsSchema = SettingsSchema> extends 
 }
 
 export type Setting =
-  | ListSetting
-  | TextSetting
-  | FontSetting
-  | NumberSetting
-  | BooleanSetting
-  | ColorSetting
-  | MediaSetting
-  | ChoiceSetting
-  | MultiChoiceSetting;
+  ListSetting | TextSetting | FontSetting | NumberSetting | BooleanSetting | ColorSetting | MediaSetting | ChoiceSetting | MultiChoiceSetting;
 
 export type SettingsSchema = Readonly<Record<string, Setting>>;
 
