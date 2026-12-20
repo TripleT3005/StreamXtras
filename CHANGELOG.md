@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 
 ## [Unreleased]
 
+### English
+
+#### Changed
+- Updated third-party components: tray-icon 0.28.0 with muda 0.22.3. On Windows, the companion app no longer keeps using processor time after the mouse pointer has hovered over its tray icon.
+
+### Deutsch
+
+#### Geändert
+- Fremdkomponenten aktualisiert: tray-icon 0.28.0 mit muda 0.22.3. Unter Windows braucht die Companion-App keine Rechenzeit mehr, nachdem der Mauszeiger über ihrem Tray-Icon war.
+
 ## [1.5.0] - 2026-12-13
 
 ### English
