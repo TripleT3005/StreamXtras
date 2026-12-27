@@ -17,7 +17,7 @@ use crate::twitch::helix::HelixClient;
 // Constants
 const HISTORY_FILE: &str = "history.json";
 const MAX_RECENT: usize = 20;
-const REFRESH_INTERVAL: Duration = Duration::from_secs(5 * 60);
+const REFRESH_INTERVAL: Duration = Duration::from_mins(5);
 const LOGIN_POLL_INTERVAL: Duration = Duration::from_secs(30);
 const REFRESH_DELAY_AFTER_SUB: Duration = Duration::from_secs(10);
 const RECENT_FIELDS: [&str; 6] = ["type", "userName", "userLogin", "amount", "tier", "at"];
