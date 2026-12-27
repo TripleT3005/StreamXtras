@@ -11,10 +11,16 @@ Alle wichtigen Änderungen an StreamXtras, gegliedert nach Version im Stil von [
 #### Changed
 - Updated third-party components: tray-icon 0.29.0 with muda 0.22.3, ureq 3.6.1. On Windows, the companion app no longer keeps using processor time after the mouse pointer has hovered over its tray icon.
 
+#### Security
+- Linux: updated rustix to 1.1.7, which fixes three security advisories rated low.
+
 ### Deutsch
 
 #### Geändert
 - Fremdkomponenten aktualisiert: tray-icon 0.29.0 mit muda 0.22.3, ureq 3.6.1. Unter Windows braucht die Companion-App keine Rechenzeit mehr, nachdem der Mauszeiger über ihrem Tray-Icon war.
+
+#### Sicherheit
+- Linux: rustix auf 1.1.7 aktualisiert; das behebt drei niedrig eingestufte Sicherheitsmeldungen.
 
 ## [1.5.0] - 2026-12-13
 
